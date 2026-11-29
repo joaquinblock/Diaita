@@ -1,0 +1,1314 @@
+<title>Diaita</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: una columna de celular (máx. 440px). Barra con tres ecosistemas: Inicio (dashboard), Comida (Hoy · Platos · Medidas) y Gasto (ADR 0004). */
+:root{
+  --bg:#F8F5F0;        /* blanco cálido, apenas crema: el crema fuerte cansaba la vista */
+  --surface:#FFFCF7;   /* blanco plato */
+  --fg:#2D2017;        /* tostado oscuro */
+  --muted:#6B5848;
+  --line:#E9E1D6;      /* separadores decorativos */
+  --border:#968069;    /* borde de lo que se toca: 3:1 sobre blanco y crema */
+  --zone-ok:#59BD5B;   /* colores vivos elegidos por el usuario; van de fondo con texto oscuro encima */
+  --zone-mid:#FFC50C;
+  --macro:#5ABCF7;
+  --macro-carbo:#E8A25C;
+  --macro-grasa:#9B7BD8;     /* celeste de las barras de macros */
+  --zone-warn:#FF8A1F;
+  --zone-bad:#F93D2B;
+  --text-min:.875rem;  /* 14px: mínimo para texto que informa */
+  --accent:#9C5418;    /* borde dorado del panqueque */
+  --on-accent:#FFF8EE;
+  --accent-soft:#F2E9DD;
+  --accent-on-soft:#86460F; /* acento legible sobre --accent-soft (5,5:1) */
+  --warn:#8A3B12;
+  --warn-soft:#F8E4D0;
+  --shadow:rgba(60,35,15,.14);
+  --toast:#2D2017;
+  --on-toast:#F5ECE1;
+  --crust:#B97A3C;
+  --crumb:#E2B57A;
+  --yolk:#EDC25A;
+  --coffee:#C49568;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:440px;margin:0 auto;padding-block:12px 140px;display:flex;flex-direction:column;gap:20px}
+.app.con-total{padding-bottom:260px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;font-weight:700}
+h1{font-size:2rem;letter-spacing:-.02em}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+p{margin:0}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+
+/* Botones */
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:0;font-weight:600}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1.5px solid var(--border)}
+.link-btn{background:none;border:0;color:var(--accent);font-weight:600;min-height:44px;padding:0 4px;text-align:left}
+
+/* Inicio */
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;border:0;background:var(--surface);text-align:left;box-shadow:0 4px 18px var(--shadow)}
+.choice svg{width:72px;height:72px;flex:none}
+.choice .title{font-family:var(--font-display);font-size:1.3rem;font-weight:700;display:block}
+.choice:disabled{box-shadow:none;background:transparent;border:1.5px dashed var(--line);cursor:not-allowed}
+.choice:disabled .title,.choice:disabled svg{opacity:.5}
+.soon{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);font-size:var(--text-min);font-weight:600}
+
+/* Plantillas */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;border:0;background:var(--surface);font-weight:600;min-width:0}
+.tpl svg,.tpl img{width:72px;height:72px;object-fit:contain}
+
+/* Listas de platos */
+.list{display:flex;flex-direction:column;gap:2px;background:var(--line);border-radius:18px;overflow:hidden}
+.plato-row{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--surface);border:0;text-align:left;min-height:72px}
+.plato-row svg,.plato-row img{width:52px;height:52px;object-fit:contain;flex:none}
+.plato-row .info{flex:1;min-width:0}
+.plato-row .name{font-weight:600}
+.plato-row .kcal{font-family:var(--font-display);font-size:1.2rem;font-weight:700;white-space:nowrap}
+.example{font-size:.85rem;color:var(--muted)}
+
+/* Armador */
+.topbar{display:flex;align-items:center;gap:8px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);font-size:1.3rem;display:grid;place-items:center}
+.hero{display:grid;place-items:center;margin-top:-8px}
+.hero img,.hero svg{width:min(70%,260px);height:auto;transition:transform .25s ease}
+.capas{position:relative;width:min(80%,320px);aspect-ratio:1}
+.capas img{position:absolute;inset:0;width:100%;height:100%}
+.mesa{display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%}
+.mesa .capas{width:min(72%,300px)}
+.hero .vaso{width:auto;height:min(36vw,150px);margin-bottom:6%}
+.chip-falta{font-size:var(--text-min);color:var(--muted)}
+.hero .bump{transform:scale(1.03) rotate(-2deg)}
+.hero-title{text-align:center;margin-top:-6px;display:flex;flex-direction:column;gap:2px}
+.section{display:flex;flex-direction:column;gap:8px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline}
+.rows{background:var(--surface);border-radius:16px;padding:4px 0}
+.row{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;min-height:56px}
+.row + .row{border-top:1px solid var(--line)}
+.row .info{flex:1;min-width:0}
+.row .name{font-weight:500}
+.row.on .name{font-weight:600}
+.row .meta{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.row .contrib{font-size:.85rem;color:var(--accent);font-weight:600}
+.talla{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-on-soft);font-size:var(--text-min);font-weight:600;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:2px;flex:none}
+.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent-soft);font-size:1.3rem;font-weight:600;display:grid;place-items:center}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper .q{min-width:34px;text-align:center;font-family:var(--font-display);font-size:1.2rem;font-weight:700}
+.empty{padding:16px 14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+
+/* Total abajo */
+.totalbar{position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--surface);box-shadow:0 -6px 24px var(--shadow);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.totalbar-inner{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.total-main{display:flex;align-items:center;gap:8px}
+.total-toggle{flex:1;background:none;border:0;text-align:left;padding:0;min-height:48px;min-width:0}
+.total-kcal{font-family:var(--font-display);font-size:1.8rem;font-weight:700;line-height:1}
+.total-prot{font-size:.9rem;color:var(--muted)}
+.total-main .btn{padding:0 16px}
+.macros{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:var(--text-min)}
+.macros b{display:block;font-family:var(--font-display);font-size:1rem}
+
+/* Comida */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);font-weight:500;text-align:left}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.summary{padding:18px;border-radius:22px;background:var(--surface);box-shadow:0 4px 18px var(--shadow);display:flex;flex-direction:column;gap:12px}
+.summary .total-kcal{font-size:2.4rem}
+.later{padding:12px 14px;border-radius:14px;background:var(--accent-soft);font-size:.9rem}
+
+/* Barra de pestañas: tres ecosistemas (ADR 0004) */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.tabs-inner{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{min-height:60px;border:0;background:none;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:var(--accent)}
+
+/* Pantallas internas: "‹ Pantalla anterior" (ADR 0004) */
+.nav-top{display:flex;align-items:center;margin-bottom:-12px}
+.back-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 0;border:0;background:none;color:var(--accent-on-soft);font-weight:600;max-width:100%}
+.back-link .chevron{font-size:1.8rem;line-height:1;margin-top:-3px}
+.page-title{display:flex;flex-direction:column;gap:6px}
+
+/* Encabezado con Perfil arriba a la derecha */
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.perfil{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);display:grid;place-items:center;flex:none}
+.perfil svg{width:22px;height:22px}
+
+/* Control segmentado: cambia de vista dentro de Comida. Una sola cápsula, no chips sueltos */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:var(--accent-soft);position:sticky;top:8px;z-index:10}
+.seg button{min-height:44px;border:0;border-radius:999px;background:none;font-weight:600;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 2px 8px var(--shadow)}
+
+/* Inicio: dashboard */
+.card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:22px;background:var(--surface);box-shadow:0 4px 18px var(--shadow)}
+.card-soon{background:transparent;box-shadow:none;border:1.5px dashed var(--border)}
+.card .soon{align-self:flex-start}
+.card-label{font-size:var(--text-min);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mini-list{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:var(--text-min);margin:4px 0}
+.mini{display:flex;gap:6px;align-items:baseline}
+.mini-hecho .mini-marca{color:var(--zone-ok);font-weight:700}
+.mini-siguiente{font-weight:600}
+
+/* Hoy: cada momento es una fila con su círculo de progreso y el + a la derecha */
+.m-fila{display:flex;align-items:center;gap:8px}
+.m-ver{flex:1;display:flex;align-items:center;gap:12px;min-height:60px;min-width:0;padding:0;border:0;background:none;text-align:left}
+.m-icono{position:relative;width:52px;height:52px;flex:none}
+.m-icono > svg{position:absolute;inset:0;width:100%;height:100%}
+.m-dibujo{position:absolute;inset:6px;border-radius:50%;background:var(--bg);color:var(--accent);display:grid;place-items:center}
+.m-dibujo svg{width:24px;height:24px}
+.m-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.m-nombre{font-family:var(--font-display);font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.m-kcal{font-size:var(--text-min);color:var(--muted)}
+.chev{width:32px;display:grid;place-items:center;color:var(--muted);font-size:1.6rem;line-height:1;transition:transform .2s;flex:none}
+[aria-expanded="true"] .chev{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.m-lista{padding:8px 0 0;border-top:1px solid var(--line)}
+.m-lista .row{padding-left:0}
+.momento-hecho .m-nombre,.momento-salteado .m-nombre{color:var(--muted)}
+/* Hoy: un bloque por momento de la comida */
+.momento{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.momento-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.momento-hecho h2,.momento-salteado h2,.momento-despues h2{color:var(--muted)}
+.momento-hecho .marca{color:var(--zone-ok)}
+.momento-hecho .entrada img,.momento-hecho .entrada svg{filter:grayscale(.7);opacity:.8}
+.momento-salteado{border:1.5px dashed var(--line)}
+.momento-siguiente .rows{background:var(--bg)}
+.sigue{padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:var(--text-min);font-weight:600}
+.entrada img,.entrada svg,.sugerencia img,.sugerencia svg{width:44px;height:44px;object-fit:contain;flex:none}
+.sugerencias{display:flex;flex-direction:column;gap:6px}
+.sugerencia{padding:6px 6px 6px 10px}
+.sugerencia-info{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;min-height:52px;min-width:0}
+.sugerencia-info .info{display:flex;flex-direction:column}
+.anotado{min-width:44px;text-align:center;color:var(--muted);font-size:var(--text-min);font-weight:600}
+.plato-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plato-card{display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);text-align:left;min-width:0}
+.plato-card img,.plato-card svg{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:var(--bg)}
+.plato-card .name{font-weight:600;line-height:1.25}
+.detail-actions.una{grid-template-columns:1fr}
+button.sugerencia{width:100%;border:0;text-align:left;font:inherit;color:inherit;background:none}
+.sugerencia.sumado{background:var(--accent-soft);border-radius:14px}
+.cantidad-plato{display:flex;align-items:center;gap:4px;flex:none}
+.cantidad-plato b{min-width:24px;text-align:center;font-family:var(--font-display);font-size:1.15rem}
+.menos{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent-on-soft);font-size:1.4rem;font-weight:600;display:grid;place-items:center}
+.acciones-fila{display:flex;flex:none}
+.icono-btn{width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:12px}
+.icono-btn svg{width:20px;height:20px}
+.icono-btn.guardar{color:var(--accent)}
+.calcular{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.calcular svg{width:20px;height:20px}.toast button{margin-left:12px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:1.4rem;font-weight:600;display:grid;place-items:center;flex:none}
+.add-suave{width:52px;height:52px;background:var(--accent-soft);color:var(--accent-on-soft);font-size:1.6rem;font-weight:400}
+.del{min-height:44px;border:0;background:none;color:var(--muted);padding:0 10px}
+
+/* Detalle del plato, como el PropertyDetail de Hestia */
+.detail-hero{display:grid;place-items:center;background:var(--surface);border-radius:18px;padding:12px}
+.detail-hero img,.detail-hero svg{width:min(70%,240px);height:auto}
+.detail-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.momento-select{align-self:flex-start;min-height:40px;padding:0 34px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386460F' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--accent-on-soft);font:inherit;font-weight:600;appearance:none}
+.nutri{display:flex;flex-direction:column;gap:14px;padding:20px 18px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.nutri-kcal{text-align:center}
+.nutri-kcal b{display:block;font-family:var(--font-display);font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+.nutri-kcal span{font-size:var(--text-min);color:var(--muted)}
+.reparto{display:flex;height:10px;border-radius:10px;overflow:hidden;gap:2px}
+.reparto span{display:block}
+.m-prot{background:var(--macro)}.m-carbo{background:var(--macro-carbo)}.m-grasa{background:var(--macro-grasa)}
+.nutri-macros{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.nutri-macros div + div{border-left:1px solid var(--line)}
+.nutri-macros b{display:block;font-family:var(--font-display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.nutri-macros span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--text-min);color:var(--muted)}
+.nutri-macros i{width:8px;height:8px;border-radius:50%}
+.nutri-extra{font-size:var(--text-min);color:var(--muted);text-align:center}
+.lleva{list-style:none;padding:0;gap:0;background:var(--surface);border-radius:16px}
+.lleva li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px}
+.lleva li b{font-family:var(--font-display);font-size:1.1rem}
+.lleva li + li{border-top:1px solid var(--line)}
+.detail-actions{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom,0px));padding-bottom:8px;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding-top:12px;background:var(--bg)}
+
+/* Semana arriba de Hoy (ADR 0004) */
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dia{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:76px;padding:6px 0;border:1.5px solid transparent;border-radius:14px;background:none}
+.dia-letra{font-size:var(--text-min);color:var(--muted);font-weight:600}
+.dia-num{font-family:var(--font-display);font-size:1.15rem;font-weight:700}
+.dia-kcal{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dia-marca{font-size:.8rem;font-weight:700;line-height:1;min-height:1em}
+.dia[aria-selected="true"]{background:var(--surface);border-color:var(--fg);box-shadow:0 2px 8px var(--shadow)}
+.dia-futuro .dia-num,.dia-futuro .dia-kcal{opacity:.55}
+.dia-hoy .dia-letra{color:var(--accent)}
+.dia-punto{width:9px;height:9px;border-radius:50%;margin-top:3px}
+.punto-abierto{border:1.5px solid var(--muted)}
+
+/* Medidor de nafta: la aguja del ADR 0001, con los colores vivos */
+.medidor{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 18px;border-radius:22px;background:var(--surface);box-shadow:0 4px 18px var(--shadow)}
+/* Tablero: Consumidas | medidor con Restantes debajo | Quemadas */
+.tablero{display:grid;grid-template-columns:1fr 2.4fr 1fr;align-items:end;width:100%}
+.tablero svg{width:100%;height:auto;display:block;overflow:visible}
+.aguja{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:120px 120px}
+@media (prefers-reduced-motion:reduce){.aguja{transition:none}}
+.dato{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding-bottom:28px}
+.dato b{font-family:var(--font-display);font-size:1.2rem;font-variant-numeric:tabular-nums}
+.dato span{font-size:var(--text-min);color:var(--muted)}
+.centro{display:flex;flex-direction:column;align-items:center;margin-top:-4px}
+.centro b{font-family:var(--font-display);font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.centro span{font-size:var(--text-min);color:var(--muted)}
+.veredicto{font-family:var(--font-display);font-size:1.1rem;font-weight:700;text-align:center;color:var(--fg);padding:6px 16px;border-radius:999px}
+.medidor-sub{font-size:var(--text-min);color:var(--muted);text-align:center}
+.zona-ok{background:var(--zone-ok)}.zona-mid{background:var(--zone-mid)}.zona-warn{background:var(--zone-warn)}.zona-bad{background:var(--zone-bad)}
+.barras{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
+.barra{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--text-min);text-align:center}
+.barra-track{width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.barra-fill{height:100%;border-radius:9px;background:var(--macro)}
+.barra b{font-variant-numeric:tabular-nums}
+.cierre{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;margin-top:4px}
+.ejemplo{font-size:var(--text-min);color:var(--muted);text-align:center}
+.porque{display:flex;flex-direction:column;gap:8px}
+
+/* Medidas: tabla universal de recipientes (ADR 0004) */
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info-btn{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--accent-on-soft);display:grid;place-items:center;flex:none}
+.info-btn svg{width:22px;height:22px}
+.tabla-wrap{overflow-x:auto;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.tabla{border-collapse:separate;border-spacing:0;width:100%}
+.tabla th,.tabla td{padding:8px 12px;white-space:nowrap;text-align:right;border-bottom:1px solid var(--line)}
+.tabla tbody tr:last-child th,.tabla tbody tr:last-child td{border-bottom:0}
+.tabla thead th{font-size:var(--text-min);font-weight:600;color:var(--muted)}
+.tabla th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;box-shadow:1px 0 0 var(--line)}
+.tabla tbody th{font-weight:500}
+.rec-btn{display:flex;align-items:center;gap:10px;min-height:48px;background:none;border:0;padding:0;text-align:left}
+.rec-btn > span:last-child{display:flex;flex-direction:column}
+.rec-nombre{font-weight:600}
+.ricon{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-on-soft);display:grid;place-items:center;flex:none}
+
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tipo{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);font-weight:500}
+.cucharas{display:flex;flex-direction:column;gap:8px}
+.cuchara{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);text-align:left}
+.cuchara > span:last-child{display:flex;flex-direction:column}
+.tipo[aria-pressed="true"],.cuchara[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+
+/* Formularios */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600}
+.field input[type=text]{min-height:52px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--fg);padding:0 14px;font:inherit;font-size:1.1rem}
+.weight{display:flex;align-items:center;gap:10px}
+.weight input{flex:1;min-width:0}
+.switch{display:flex;align-items:center;gap:12px;min-height:48px}
+.switch input{width:24px;height:24px;accent-color:var(--accent)}
+.result{padding:14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.result strong{font-family:var(--font-display);font-size:1.3rem}
+.sheet-actions{display:flex;flex-direction:column;gap:10px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--toast);color:var(--on-toast);padding:12px 18px;border-radius:999px;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
+
+<script>
+// ---- Datos (copiados de alimento.csv, por 100 g o 100 ml; null = PENDIENTE) ----
+// Orden de los nutrientes: kcal, proteínas, grasas, carbohidratos disponibles, azúcares, fibra
+const NUTRIENTES=['kcal','prot','grasa','carbo','azucar','fibra'];
+const ALIMENTOS={
+  huevo:{nombre:'Huevo',cat:'huevo',rango:'huevo',partes:{entero:{nombre:'Huevo entero',f:.88,n:[143,12.56,9.51,.72,.37,0]},clara:{nombre:'Clara',f:.58,n:[52,10.7,0,2.36,null,0]},yema:{nombre:'Yema',f:.30,n:[322,15.86,26.54,3.59,.56,0]}}},
+  banana:{nombre:'Banana',cat:'fruta',rango:'banana',f:.64,descarte:'cáscara',n:[89,1.09,.33,20.24,12.23,2.6]},
+  bananaMadura:{nombre:'Banana muy madura',cat:'fruta',rango:'banana',f:.64,descarte:'cáscara',n:[85,.73,.22,18.4,null,1.7]},
+  manzana:{nombre:'Manzana',cat:'fruta',rango:'manzana',f:.9,descarte:'centro',n:[52,.26,.17,11.41,10.39,2.4]},
+  redDelicious:{nombre:'Manzana Red Delicious',cat:'fruta',rango:'manzana',f:.9,descarte:'centro',n:[61.8,.19,.21,12.76,12.2,2.04]},
+  grannySmith:{nombre:'Manzana Granny Smith',cat:'fruta',rango:'manzana',f:.9,descarte:'centro',n:[58.9,.27,.14,11.59,10.6,2.51]},
+  gala:{nombre:'Manzana Gala',cat:'fruta',rango:'manzana',f:.9,descarte:'centro',n:[61,.13,.15,12.69,11.8,2.11]},
+  avena:{nombre:'Avena Quaker',cat:'carbo',n:[350,13,8,56.67,1,11]},
+  panFargo:{nombre:'Lactal Integral Fargo',cat:'pan',pieza:'rebanada',n:[242.3,11.54,3.08,42.31,6.54,5.38]},
+  panCeroCero:{nombre:'Integral Cero & Cero Bimbo',cat:'pan',pieza:'rebanada',n:[228,11.4,.8,44,0,7]},
+  panArtesano:{nombre:'Artesano Integral Bimbo',cat:'pan',pieza:'rebanada',n:[246,10.88,2.98,43.86,8.6,5.44]},
+  panPanacity:{nombre:'Integral con Semillas Panacity',cat:'pan',pieza:'rebanada',n:[242,8.6,8,34,null,6]},
+  pan5Semillas:{nombre:'Integral 5 Semillas',cat:'pan',pieza:'rebanada',n:[248,15,3.2,40,7.2,10.6]},
+  panGranoEntero:{nombre:'Integral Grano Entero Bimbo',cat:'pan',pieza:'rebanada',n:[272,12.8,5.2,43.6,3,6.8]},
+  panPanchos:{nombre:'Pan para Panchos Bimbo',cat:'pan_sandwich',pieza:'unidad',n:[271,10.3,5.1,45.7,7.1,2.3]},
+  panHamburguesaArtesano:{nombre:'Pan de Hamburguesa Artesano Bimbo',cat:'pan_sandwich',pieza:'unidad',n:[247,10,1.9,45.3,5.9,4.7]},
+  panHamburguesa:{nombre:'Pan de Hamburguesa Bimbo',cat:'pan_sandwich',pieza:'unidad',n:[277.4,9.81,6.23,45.28,7.17,2.26]},
+  panCasero:{nombre:'Pan casero de premezcla',cat:'pan',pieza:'rodaja',n:[421,9.8,11.8,67.5,6.3,1.3]},
+  mignon:{nombre:'Mignon tostado',cat:'pan',pieza:'tostadita',n:[298,9.6,null,null,null,null]},
+  cremonDobleCrema:{nombre:'Cremón Doble Crema',cat:'queso',rango:'queso',n:[358,14,33,1,1,0]},
+  cremonCremoso:{nombre:'Cremón Cremoso',cat:'queso',rango:'queso',n:[289,18,24,0,0,0]},
+  dulceDeLeche:{nombre:'Dulce de leche',cat:'untable',n:[310,5.5,7,55,44,null]},
+  miel:{nombre:'Miel',cat:'untable',n:[304,.3,0,82.2,82.1,.2]},
+  mermeladaCiruela:{nombre:'Mermelada de ciruela',cat:'untable',n:[154,.42,.08,37.7,34.57,1.5]},
+  mermeladaFrutilla:{nombre:'Mermelada de frutilla',cat:'untable',n:[275,0,0,68,58,0]},
+  mermeladaDurazno:{nombre:'Mermelada de durazno light',cat:'untable',n:[245,0,0,60,55,0]},
+  mix:{nombre:'Mix de frutos secos',cat:'acompanante',n:[462,13.8,29.4,null,null,null]},
+  aceite:{nombre:'Aceite de girasol Natura',cat:'grasa',liquido:true,densidad:.923,n:[831,0,92.3,0,0,0]},
+  leche:{nombre:'Leche Protein',cat:'leche',liquido:true,n:[42,5.2,0,4.6,4.6,0]},
+  azucar:{nombre:'Azúcar',cat:'endulzante',n:[387,0,0,99.98,99.8,0]},
+  coca:{nombre:'Coca-Cola',cat:'bebida_almuerzo_cena',liquido:true,foto:'bebida/vaso-coca.png',n:[30,0,0,7.5,7.5,0]},
+  aquarius:{nombre:'Aquarius Pera',cat:'bebida_almuerzo_cena',liquido:true,foto:'bebida/aquarius-pera.png',n:[30,0,0,7.5,7.5,0]},
+};
+// Rangos en peso de balanza (rango_tamano.csv)
+const RANGOS={
+  huevo:[['Chico',42,48],['Mediano',48,54],['Grande',54,62],['Extra grande',62,null]],
+  banana:[['Extra chica',null,142],['Chica',142,171],['Mediana',171,198],['Grande',198,225],['Extra grande',225,null]],
+  manzana:[['Extra chica',null,139],['Chica',139,184],['Mediana',184,225],['Grande',225,null]],
+  // Referencia de uso común, no oficial; solo los 30 g son la porción del rótulo
+  queso:[['Feta chica',null,17.5],['Feta mediana',17.5,27.5],['Porción del rótulo',27.5,35],['Feta grande',35,null]],
+};
+const CATEGORIAS=[['huevo','Huevo'],['fruta','Fruta'],['carbo','Carbo'],['pan','Pan'],['pan_sandwich','Pan de pancho y hamburguesa'],['queso','Queso'],['untable','Untables'],['grasa','Aceite'],['acompanante','Acompañantes'],['leche','Leche'],['endulzante','Endulzantes'],['bebida_desayuno_merienda','Bebidas de desayuno y merienda'],['bebida_almuerzo_cena','Bebidas de almuerzo y cena']];
+const nombreCategoria=c=>CATEGORIAS.find(x=>x[0]===c)[1];
+// Cada plantilla es una lista de secciones; cada sección muestra tus medidas de esas categorías
+const PLANTILLAS={
+  panqueque:{nombre:'Panqueque',secciones:[['Huevo',['huevo']],['Fruta',['fruta']],['Carbo',['carbo']],['Aceite',['grasa']],['Acompañantes',['untable','acompanante']]]},
+  tostadas:{nombre:'Tostadas',secciones:[['Pan',['pan']],['Queso',['queso']],['Aderezo',['untable']]]},
+  omelette:{nombre:'Omelette',secciones:[['Huevo',['huevo']],['Queso',['queso']],['Aceite',['grasa']]]},
+  bebida:{nombre:'Café con leche',secciones:[['Leche',['leche']],['Endulzante',['endulzante']]]},
+  snack:{nombre:'Snack',secciones:[['Fruta',['fruta']],['Frutos secos',['acompanante']],['Queso',['queso']],['Pan',['pan']]]},
+};
+// El huevo, el pan y el queso se suman de a uno; la fruta, los untables y el azúcar de a medio; tazas y cucharas de a cuarto
+const PASO_POR_CATEGORIA={huevo:1,pan:1,queso:1,fruta:.5,untable:.5,endulzante:.5};
+const PASO_RECIPIENTE=.25;
+
+// Capacidad medida con agua, al ras (recipiente.csv). Las cucharas toman la capacidad de su tipo (ADR 0003)
+let recipientes=[
+  {id:1,nombre:'Taza sapito',tipo:'taza',ml:300},
+  {id:2,nombre:'Taza pera con florcitas',tipo:'taza',ml:220},
+  {id:3,nombre:'Vaso',tipo:'vaso',ml:200},
+  {id:4,nombre:'Taza grande de mariposa',tipo:'taza',ml:370},
+  {id:5,nombre:'Cuchara sopera',tipo:'cuchara',cuchara:'soperaGrande',ml:15},
+  {id:6,nombre:'Cuchara de postre',tipo:'cuchara',cuchara:'postre',ml:10},
+  {id:7,nombre:'Cuchara de servir',tipo:'cuchara',cuchara:'soperaEstandar',ml:12.5},
+  {id:8,nombre:'Cuchara verde de Tang',tipo:'medidor',ml:11},
+  {id:10,nombre:'Taza blanca',tipo:'taza',ml:300},
+  {id:11,nombre:'Taza de Mafalda',tipo:'taza',ml:350},
+  {id:12,nombre:'Taza que dice Café',tipo:'taza',ml:240},
+];
+// medida.csv: verificada = false muestra la alerta hasta que la pesás
+let medidas=[
+  {id:1,alimento:'huevo',peso:80,conDescarte:true,verificada:true},
+  {id:2,alimento:'huevo',peso:70,conDescarte:true,verificada:true},
+  {id:8,alimento:'banana',peso:172,conDescarte:true,verificada:true},
+  {id:7,alimento:'manzana',peso:179,conDescarte:true,verificada:true},
+  {id:10,alimento:'avena',recipiente:1,peso:100,variante:'mín',verificada:true},
+  {id:11,alimento:'avena',recipiente:1,peso:110,variante:'máx',verificada:true},
+  {id:12,alimento:'avena',recipiente:2,peso:80,verificada:true},
+  {id:21,alimento:'mignon',peso:7,verificada:true},
+  {id:22,alimento:'panFargo',peso:26,verificada:true},
+  {id:23,alimento:'panCeroCero',peso:25,verificada:true},
+  {id:24,alimento:'panArtesano',peso:38,verificada:true},
+  {id:25,alimento:'panPanacity',peso:25,verificada:true},
+  {id:26,alimento:'pan5Semillas',peso:33,verificada:true},
+  {id:27,alimento:'panGranoEntero',peso:25,verificada:true},
+  {id:39,alimento:'panPanchos',peso:35,verificada:true},
+  {id:40,alimento:'panHamburguesaArtesano',peso:90,verificada:true},
+  {id:41,alimento:'panHamburguesa',peso:53,verificada:true},
+  {id:28,alimento:'panCasero',peso:75,verificada:false},
+  {id:42,alimento:'cremonDobleCrema',peso:10,verificada:true},
+  {id:29,alimento:'cremonDobleCrema',peso:20,verificada:true},
+  {id:44,alimento:'cremonDobleCrema',peso:30,verificada:true},
+  {id:43,alimento:'cremonCremoso',peso:10,verificada:true},
+  {id:30,alimento:'cremonCremoso',peso:20,verificada:true},
+  {id:45,alimento:'cremonCremoso',peso:30,verificada:true},
+  {id:31,alimento:'dulceDeLeche',recipiente:7,peso:25,variante:'colmada',verificada:false},
+  {id:32,alimento:'miel',recipiente:7,peso:25,variante:'colmada',verificada:false},
+  {id:33,alimento:'mermeladaCiruela',recipiente:7,peso:25,variante:'colmada',verificada:false},
+  {id:34,alimento:'mermeladaFrutilla',recipiente:7,peso:25,variante:'colmada',verificada:false},
+  {id:35,alimento:'mermeladaDurazno',recipiente:7,peso:25,variante:'colmada',verificada:false},
+  {id:15,alimento:'aceite',recipiente:5,peso:15,verificada:true},
+  {id:16,alimento:'aceite',recipiente:6,peso:10,verificada:true},
+  {id:37,alimento:'aceite',peso:30,nombre:'Chorro a ojo',verificada:false},
+  {id:14,alimento:'leche',recipiente:4,peso:370,verificada:true},
+  {id:20,alimento:'leche',recipiente:11,peso:350,verificada:true},
+  {id:19,alimento:'leche',recipiente:10,peso:300,verificada:true},
+  {id:17,alimento:'leche',recipiente:1,peso:300,verificada:true},
+  {id:13,alimento:'leche',recipiente:3,peso:200,verificada:true},
+  {id:38,alimento:'leche',recipiente:12,peso:240,verificada:true},
+  {id:36,alimento:'azucar',recipiente:8,peso:10,verificada:false},
+  {id:46,alimento:'coca',recipiente:3,peso:200,verificada:true},
+  {id:47,alimento:'aquarius',recipiente:3,peso:200,verificada:true},
+];
+let platos=[
+  {id:101,plantilla:'panqueque',nombre:'Panqueque banana avena',items:{'1:entero':2,'12':.5,'8':1}},
+  {id:102,plantilla:'panqueque',nombre:'Panqueque con banana',items:{'1:entero':2,'1:clara':2,'8':1}},
+  {id:103,plantilla:'panqueque',nombre:'Panqueque 4 huevos',items:{'1:entero':4}},
+  {id:104,plantilla:'tostadas',nombre:'Tostadas integrales con dulce de leche',items:{'27':2,'31':1}},
+  {id:105,plantilla:'tostadas',nombre:'Tostaditas de mignon con cremón y mermelada',items:{'21':3,'30':1,'34':1}},
+  {id:106,plantilla:'omelette',nombre:'Omelette con claras y cremón',items:{'1:entero':2,'1:clara':1,'29':2,'37':1}},
+  {id:107,plantilla:'bebida',nombre:'Café con leche, taza de mariposa',items:{'14':1}},
+  {id:108,plantilla:'bebida',nombre:'Café con ¼ de leche y azúcar',items:{'14':.25,'36':1}},
+  // Bebidas en vaso, con foto, para desayuno o merienda
+  {id:109,plantilla:'bebida',nombre:'Vaso de leche',items:{'13':1},foto:'bebida/vaso-leche.png'},
+  {id:110,plantilla:'bebida',nombre:'Chocolatada',items:{'13':1},foto:'bebida/vaso-chocolatada.png',falta:'el cacao'},
+  // Snacks de media mañana
+  {id:111,plantilla:'snack',nombre:'Banana mediana',items:{'8':1}},
+  {id:112,plantilla:'snack',nombre:'Manzana',items:{'7':1}},
+];
+let nextId=200;
+
+// ---- Cálculo ----
+function clasificar(rango,pesoBalanza){
+  const r=RANGOS[rango].find(([,min,max])=>(min==null||pesoBalanza>=min)&&(max==null||pesoBalanza<max));
+  return r?r[0]:null;
+}
+function describirRango(rango,nombre){
+  const [,min,max]=RANGOS[rango].find(r=>r[0]===nombre);
+  if(min==null)return `menos de ${max} g`; if(max==null)return `${min} g o más`; return `${min} a ${max} g`;
+}
+function talla(m){const a=ALIMENTOS[m.alimento];if(!a.rango)return null;
+  const bruto=m.conDescarte||a.partes||!a.f?m.peso:m.peso/a.f;return clasificar(a.rango,bruto);}
+// Nombra el tamaño junto con lo que es: "Huevo grande", "Banana mediana", "Feta chica"
+const ALIMENTO_DEL_RANGO={huevo:'Huevo',banana:'Banana',manzana:'Manzana'};
+function nombrarTalla(rango,nombre){
+  if(!nombre)return 'Sin clasificar';
+  return ALIMENTO_DEL_RANGO[rango]?`${ALIMENTO_DEL_RANGO[rango]} ${nombre.toLowerCase()}`:nombre;
+}
+const etiquetaTalla=m=>nombrarTalla(ALIMENTOS[m.alimento].rango,talla(m));
+const tallaHtml=m=>ALIMENTOS[m.alimento].rango?`<span class="talla">${esc(etiquetaTalla(m))}</span>`:'';
+const recipienteDe=m=>recipientes.find(r=>r.id===m.recipiente);
+const capitalizar=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function nombreMedida(m){const a=ALIMENTOS[m.alimento];
+  if(m.nombre)return m.nombre;
+  if(m.recipiente)return recipienteDe(m).nombre+(m.variante?` (${m.variante})`:'');
+  if(a.pieza)return capitalizar(a.pieza);
+  return etiquetaTalla(m);}
+const unidad=a=>a.liquido?'ml':'g';
+const num=v=>parseFloat(String(v).replace(',','.'));
+// Filas que aporta una medida al armador (el huevo deriva entero, clara y yema)
+function filas(m){const a=ALIMENTOS[m.alimento];
+  if(a.partes)return Object.entries(a.partes).map(([k,p])=>({key:`${m.id}:${k}`,medida:m,nombre:p.nombre,meta:`${m.peso} g con cáscara`,neto:m.peso*p.f,n:p.n}));
+  const factor=m.conDescarte&&a.f?a.f:1;
+  const meta=`${m.peso} ${unidad(a)}${m.conDescarte&&a.descarte?' con '+a.descarte:''}`;
+  return [{key:`${m.id}`,medida:m,nombre:a.rango?a.nombre:`${a.nombre} · ${nombreMedida(m).toLowerCase()}`,meta,neto:m.peso*factor,n:a.n}];
+}
+const todasLasFilas=()=>medidas.flatMap(filas);
+const filaPorKey=()=>Object.fromEntries(todasLasFilas().map(f=>[f.key,f]));
+const paso=key=>{const m=medidas.find(m=>m.id==key.split(':')[0]);const a=ALIMENTOS[m.alimento];
+  return PASO_POR_CATEGORIA[a.cat]??(m.recipiente||a.liquido?PASO_RECIPIENTE:1);};
+function totales(...listas){const t={kcal:0,prot:0,grasa:0,carbo:0,azucar:0,fibra:0},falta=new Set();let estimado=false;
+  const porKey=filaPorKey();
+  for(const items of listas)for(const [k,q] of Object.entries(items||{})){const f=porKey[k];if(!f||!q)continue;
+    if(!f.medida.verificada)estimado=true;
+    NUTRIENTES.forEach((n,i)=>{const v=f.n[i];if(v==null)falta.add(n);else t[n]+=v*f.neto*q/100});}
+  return {t,falta,estimado};}
+const aporteKcal=(f,q)=>f.n[0]*f.neto*q/100;
+const r0=x=>Math.round(x);
+function fraccion(q){const e=Math.floor(q),r=q-e,s={0:'',.25:'¼',.5:'½',.75:'¾'}[r]??'';return (e?String(e):(s?'':'0'))+s;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const decimal=v=>v.toFixed(1).replace('.',',');
+
+// ---- Ilustraciones ----
+// Fotos hechas de antemano: se elige una según lo que lleva el plato, nunca se generan en el momento
+const FOTOS={
+  panqueque:()=>'panqueque.png',
+  omelette:()=>'omelette.png',
+  // Cuatro variantes: con o sin queso × con o sin aderezo (la de mermelada representa a todos los untables)
+  tostadas:items=>{const queso=lleva(items,'queso'),aderezo=lleva(items,'untable');
+    return aderezo?(queso?'tostadas-queso.png':'tostadas.png'):(queso?'tostadas-pan-queso.png':'tostadas-pan.png');},
+};
+['panqueque.png','omelette.png','tostadas-pan.png','tostadas-pan-queso.png','tostadas.png','tostadas-queso.png'].forEach(src=>{new Image().src=src;});
+function lleva(items,categoria){
+  return Object.entries(items||{}).some(([k,q])=>q>0&&ALIMENTOS[medidas.find(m=>m.id==k.split(':')[0])?.alimento]?.cat===categoria);
+}
+// Almuerzo o cena: cada medida de esta categoría es una bebida lista para elegir
+const BEBIDA_DE_ALMUERZO='bebida_almuerzo_cena';
+const bebidasDeAlmuerzo=()=>todasLasFilas().filter(f=>ALIMENTOS[f.medida.alimento].cat===BEBIDA_DE_ALMUERZO);
+[...platos,...Object.values(ALIMENTOS)].filter(x=>x.foto).forEach(x=>{new Image().src=x.foto;});
+const fotoBebida=b=>b.foto?`<img src="${b.foto}" alt="">`:dibujo('bebida');
+// Mientras le falte un ingrediente sin cargar, la bebida no muestra un total que engañe
+const kcalBebida=b=>b.falta?`<span class="chip-falta">falta cargar ${b.falta}</span>`:`≈ ${r0(totales(b.items).t.kcal)} kcal`;
+function plato(plantilla,items){const foto=FOTOS[plantilla];return foto?`<img src="${foto(items)}" alt="">`:dibujo(plantilla);}
+function dibujo(plantilla){
+  const fondo=`<circle cx="100" cy="100" r="92" fill="var(--surface)" stroke="var(--line)" stroke-width="4"/><circle cx="100" cy="100" r="70" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  const dibujos={
+    tostadas:`<g transform="rotate(-12 80 95)"><rect x="42" y="58" width="76" height="70" rx="16" fill="var(--crumb)" stroke="var(--crust)" stroke-width="7"/></g>
+      <g transform="rotate(14 122 110)"><rect x="86" y="74" width="76" height="70" rx="16" fill="var(--crumb)" stroke="var(--crust)" stroke-width="7"/><path d="M100 98c14-8 34-6 48 2c2 14-4 26-18 28c-14 2-30-6-32-16c-1-6 0-10 2-14z" fill="var(--warn)" opacity=".75"/></g>`,
+    bebida:`<circle cx="100" cy="100" r="56" fill="var(--surface)" stroke="var(--crust)" stroke-width="6"/><circle cx="100" cy="100" r="44" fill="var(--coffee)"/><path d="M150 84c22 0 22 32 0 32" fill="none" stroke="var(--crust)" stroke-width="10" stroke-linecap="round"/>`,
+    snack:`<path d="M58 118c34 26 80 12 88-40" fill="none" stroke="var(--yolk)" stroke-width="22" stroke-linecap="round"/><path d="M146 78l6-10" stroke="var(--crust)" stroke-width="6" stroke-linecap="round"/>`,
+    almuerzo:`<circle cx="76" cy="86" r="26" fill="var(--line)"/><circle cx="128" cy="80" r="20" fill="var(--line)"/><circle cx="112" cy="128" r="24" fill="var(--line)"/>`,
+  };
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${fondo}${dibujos[plantilla]||''}</svg>`;
+}
+
+// Plato principal: una foto por alimento, todas con el plato en el mismo lugar, que se apilan sobre el plato vacío
+// La proteína ocupa el mismo lugar en todos los platos; el carbo y la verdura cambian de tamaño según el día.
+const PROTEINAS=[["pollo","Pollo"],["chuleta","Chuleta"]];
+const CARBOS=[["arroz","Arroz"],["arroz-lenteja","Arroz con lentejas"],["arroz-arbeja","Arroz con arvejas"],["fideos","Fideos"],["verduras-horno","Papa y batata al horno"],["ensalada-papa","Ensalada de papa"]];
+// Tipo de día, según el Athlete's Plate (ver README). El moderado no tiene foto de ensalada de papa.
+const TIPOS_DE_DIA=[
+  {id:"descanso",nombre:"Descanso o entrenamiento suave",plato:"½ verdura · ¼ proteína · ¼ carbo",carpeta:"plato/",
+    verduras:[["lechuga","Lechuga"],["ensalada","Lechuga y tomate"],["3-verduras","Lechuga, tomate, zanahoria y repollo"],["repollo","Repollo colorado"],["brocoli","Brócoli"],["espinaca","Espinaca"]]},
+  {id:"moderado",nombre:"Entrenamiento moderado",plato:"⅓ verdura · ¼ proteína · ⅓ a 40 % carbo",carpeta:"plato/moderado/",
+    verduras:[["ensalada","Lechuga y tomate"],["zanahoria","Zanahoria"],["repollo","Repollo colorado"]],
+    carbos:CARBOS.filter(([id])=>id!=="ensalada-papa")},
+  {id:"fuerte",nombre:"Entrenamiento fuerte o fondo largo",plato:"¼ verdura · ¼ proteína · ½ carbo",carpeta:"plato/fuerte/",
+    verduras:[["lechuga","Lechuga"],["ensalada","Lechuga y tomate"],["zanahoria-repollo","Zanahoria y repollo colorado"],["zanahoria","Zanahoria"],["repollo","Repollo colorado"],["brocoli","Brócoli"],["espinaca","Espinaca"]]},
+];
+const hayFotos=dia=>Boolean(dia.carpeta);
+// Plato principal: una foto por alimento, todas con el plato en el mismo lugar, que se apilan sobre el plato vacío
+function zonasDelPlato(dia){
+  return {
+    proteina:{titulo:"Proteína",carpeta:"plato/",opciones:PROTEINAS},
+    verdura:{titulo:"Verdura",carpeta:dia.carpeta,opciones:dia.verduras},
+    carbo:{titulo:"Carbo",carpeta:dia.carpeta,opciones:dia.carbos??CARBOS},
+  };
+}
+// De abajo hacia arriba: la proteína queda encima si algo se toca
+const ORDEN_DE_CAPAS=["carbo","verdura","proteina"];
+TIPOS_DE_DIA.filter(hayFotos).flatMap(dia=>Object.values(zonasDelPlato(dia)).flatMap(z=>z.opciones.map(([id])=>z.carpeta+id)))
+  .forEach(ruta=>{new Image().src=`${ruta}.png`;});
+function platoEnCapas(eleccion,zonas){
+  const elegidas=ORDEN_DE_CAPAS.filter(z=>eleccion[z]);
+  const capas=["plato/plato",...elegidas.map(z=>zonas[z].carpeta+eleccion[z])];
+  const nombres=elegidas.map(z=>zonas[z].opciones.find(o=>o[0]===eleccion[z])[1].toLowerCase());
+  return `<div class="capas" role="img" aria-label="${nombres.length?"Plato con "+nombres.join(", "):"Plato vacío"}">${capas.map(c=>`<img src="${c}.png" alt="">`).join("")}</div>`;
+}
+// Al cambiar de día se conserva lo elegido que también existe en el plato nuevo
+function elegirDia(id){
+  const zonas=zonasDelPlato(TIPOS_DE_DIA.find(d=>d.id===id));
+  principal.dia=id;
+  ORDEN_DE_CAPAS.filter(z=>!zonas[z].opciones.some(o=>o[0]===principal[z])).forEach(z=>{principal[z]=null;});
+}
+
+// ---- Momentos de la comida y registro de hoy (ADR 0004) ----
+const MOMENTOS=[
+  {id:'desayuno',nombre:'Desayuno',en:'el desayuno',grupo:'desayuno'},
+  {id:'mediaManana',nombre:'Media mañana',en:'la media mañana',grupo:'snack'},
+  {id:'almuerzo',nombre:'Almuerzo',en:'el almuerzo',grupo:'principal'},
+  {id:'merienda',nombre:'Merienda',en:'la merienda',grupo:'desayuno'},
+  {id:'cena',nombre:'Cena',en:'la cena',grupo:'principal'},
+];
+// Cada grupo junta los momentos cuyos platos se parecen
+const GRUPOS={
+  desayuno:{nombre:'Desayuno y merienda',plantillas:['panqueque','tostadas','omelette','bebida']},
+  principal:{nombre:'Almuerzo y cena',plantillas:[]},
+  snack:{nombre:'Snacks',plantillas:['snack']},
+};
+const grupoDe=plantilla=>Object.keys(GRUPOS).find(g=>GRUPOS[g].plantillas.includes(plantilla));
+const momento=id=>MOMENTOS.find(m=>m.id===id);
+const entrada=p=>({id:nextId++,platoId:p.id,nombre:p.nombre,plantilla:p.plantilla,items:{...p.items},foto:p.foto,falta:p.falta});
+let registro=Object.fromEntries(MOMENTOS.map(m=>[m.id,[]]));
+const platoDeEjemplo=id=>entrada(platos.find(p=>p.id===id));
+// Hoy de ejemplo, por cerrar: solo falta la cena
+registro.desayuno=[platoDeEjemplo(101),platoDeEjemplo(107)];
+registro.mediaManana=[platoDeEjemplo(111)];
+// El almuerzo todavía no tiene alimentos cargados: lleva sus valores fijos de ejemplo
+registro.almuerzo=[{id:nextId++,platoId:null,nombre:'Pollo con arroz y ensalada',plantilla:'almuerzo',items:{},fijo:{kcal:720,prot:52,grasa:18,carbo:85,azucar:4,fibra:6}}];
+registro.merienda=[platoDeEjemplo(104),platoDeEjemplo(108)];
+
+// Un momento ya pasó cuando hay algo anotado en uno posterior, aunque se haya salteado: es por orden, no por horario
+function estadoDe(indice){
+  const ultimo=MOMENTOS.reduce((u,m,i)=>registro[m.id].length?i:u,-1);
+  if(registro[MOMENTOS[indice].id].length)return 'hecho';
+  if(indice<ultimo)return 'salteado';
+  return indice===ultimo+1?'siguiente':'despues';
+}
+// El próximo momento sin anotar, preferentemente del grupo del plato
+function siguienteMomento(grupo){
+  const libres=MOMENTOS.filter((m,i)=>['siguiente','despues'].includes(estadoDe(i)));
+  return (libres.find(m=>m.grupo===grupo)??MOMENTOS.find(m=>m.grupo===grupo)).id;
+}
+const kcalDe=items=>r0(totales(items).t.kcal);
+const kcalEntrada=e=>e.fijo?e.fijo.kcal:totales(e.items).t.kcal;
+const kcalDelMomento=id=>r0(registro[id].reduce((s,e)=>s+kcalEntrada(e),0));
+function totalDeHoy(){
+  const entradas=MOMENTOS.flatMap(m=>registro[m.id]);
+  const total=totales(...entradas.map(e=>e.items));
+  entradas.filter(e=>e.fijo).forEach(e=>NUTRIENTES.forEach(n=>{total.t[n]+=e.fijo[n];}));
+  return total;
+}
+const miniatura=x=>x.foto?`<img src="${x.foto}" alt="">`:plato(x.plantilla,x.items);
+const kcalOFalta=x=>x.falta?`<span class="chip-falta">falta cargar ${esc(x.falta)}</span>`:`≈ ${r0(x.fijo?x.fijo.kcal:totales(x.items).t.kcal)} kcal`;
+
+// ---- Recipientes (ADR 0003) ----
+const TIPOS_RECIPIENTE={
+  taza:{nombre:'Taza',filtro:'tazas'},jarro:{nombre:'Jarro',filtro:'tazas'},vaso:{nombre:'Vaso',filtro:'tazas'},
+  bowl:{nombre:'Bowl',filtro:'tazas'},medidor:{nombre:'Medidor',filtro:'medidores'},cuchara:{nombre:'Cuchara',filtro:'cucharas'},
+};
+// El tipo de cuchara ya trae la capacidad: no se mide con agua
+const TIPOS_CUCHARA={
+  te:{nombre:'Té',ml:5,ayuda:'La chiquita del café o el té'},
+  postre:{nombre:'Postre',ml:10,ayuda:'Un poco más chica que la de sopa, la del postre o el yogur'},
+  soperaEstandar:{nombre:'Sopera estándar',ml:12.5,ayuda:'La de sopa de todos los días, de unos 4 cm de ancho'},
+  soperaGrande:{nombre:'Sopera grande',ml:15,ayuda:'La más grande del cajón, de cuchara ancha (unos 5 cm)'},
+};
+const FILTROS_RECIPIENTE=[['todos','Todos'],['tazas','Tazas y vasos'],['cucharas','Cucharas'],['medidores','Medidores']];
+// Densidad en g/ml (docs/fuentes: tablas de peso por taza). Sin densidad solo se ve lo que pesaste
+const COLUMNAS=[
+  {titulo:'Avena',alimentos:['avena'],densidad:.38},
+  {titulo:'Azúcar',alimentos:['azucar'],densidad:.845},
+  {titulo:'Aceite',alimentos:['aceite'],densidad:.923},
+  {titulo:'Dulce de leche',alimentos:['dulceDeLeche']},
+  {titulo:'Miel',alimentos:['miel']},
+  {titulo:'Mermelada',alimentos:['mermeladaCiruela','mermeladaFrutilla','mermeladaDurazno']},
+];
+const ICONOS={
+  taza:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/>',
+  jarro:'<path d="M6 4h10v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M16 7h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/>',
+  vaso:'<path d="M6 4h12l-1.5 15a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M7 9h10"/>',
+  bowl:'<path d="M3 11h18a9 7 0 0 1-18 0z"/><path d="M9 20h6"/>',
+  medidor:'<path d="M3 9h10v4a5 5 0 0 1-10 0z"/><path d="M13 11h8"/>',
+  cuchara:'<ellipse cx="8" cy="8" rx="4" ry="5"/><path d="M11 11.5l9 8.5"/>',
+};
+// La taza se dibuja según su capacidad y la cuchara según su tipo
+function escalaIcono(r){
+  if(r.tipo==='cuchara')return {te:.6,postre:.75,soperaEstandar:.88,soperaGrande:1}[r.cuchara];
+  if(r.tipo==='taza')return r.ml<250?.72:r.ml<330?.86:1;
+  return 1;
+}
+function iconoRecipiente(r){const lado=r0(28*escalaIcono(r));
+  return `<span class="ricon" aria-hidden="true"><svg viewBox="0 0 24 24" width="${lado}" height="${lado}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONOS[r.tipo]}</svg></span>`;}
+const mlTexto=v=>String(v).replace('.',',');
+const tipoTexto=r=>r.tipo==='cuchara'?`Cuchara ${TIPOS_CUCHARA[r.cuchara].nombre.toLowerCase()}`:TIPOS_RECIPIENTE[r.tipo].nombre;
+
+// ---- Estado ----
+let seccion='platos';    // dentro de Comida: platos | medidas
+let principal={dia:null,proteina:null,verdura:null,carbo:null,bebida:null};
+let armado={plantilla:'panqueque',items:{},platoId:null,momento:null};
+let filtroRecipiente='todos';
+let infoMedidasAbierta=false;
+let macrosAbiertos=false;
+
+const app=document.getElementById('app'),tabs=document.getElementById('tabs');
+const SECCIONES=[['platos','Platos'],['medidas','Medidas']];
+
+// ---- Navegación: una pila de pantallas con la barra siempre visible (ADR 0004) ----
+let pila=[{vista:'diario'}];
+const actual=()=>pila.at(-1);
+const vistaActual=()=>actual().vista;
+function navegar(vista,datos={}){actual().y=scrollY;pila.push({vista,...datos});render();scrollTo(0,0);}
+function volverA(indice){pila=pila.slice(0,indice+1);render();scrollTo(0,actual().y??0);}
+const volver=()=>volverA(pila.length-2);
+// Como en iOS: tocar una pestaña vuelve al principio de esa sección
+function irAPestana(tab,sec){pila=[{vista:tab}];if(sec)seccion=sec;diaVisto=INDICE_HOY;render();scrollTo(0,0);}
+function mantenerScroll(fn){const y=scrollY;fn();scrollTo(0,y);}
+
+const TITULOS={
+  diario:()=>'Diario',
+  momento:p=>`Agregar ${aMomento(momento(p.momento))}`,
+  comida:()=>SECCIONES.find(([id])=>id===seccion)[1],
+  gasto:()=>'Gasto',
+  elegir:p=>p.momento?'Calcular lo que comí':'Armar nuevo plato',
+  armador:()=>armado.editando?'Editar':PLANTILLAS[armado.plantilla].nombre,
+  guardar:()=>'Guardar',
+  carga:()=>carga?.cat?'Cargar medida':'Nueva medida',
+  detalle:p=>platos.find(x=>x.id===p.platoId).nombre,
+  recipiente:()=>editRecipiente?.id?'Editar recipiente':'Nuevo recipiente',
+  dia:p=>p.momento?'Calcular lo que comí':'Armar nuevo plato',
+  principal:()=>'Almuerzo o cena',
+};
+const titulo=p=>TITULOS[p.vista](p);
+const PANTALLAS={diario:()=>renderDiario(),momento:()=>renderMomento(),comida:()=>renderComida(),gasto:()=>renderGasto(),elegir:()=>renderElegir(),armador:()=>renderArmador(),guardar:()=>renderGuardar(),
+  carga:()=>renderCarga(),detalle:()=>renderDetalle(),recipiente:()=>renderRecipiente(),dia:()=>renderDia(),principal:()=>renderPrincipal()};
+function render(){PANTALLAS[vistaActual()]();renderTabs();}
+function renderTabs(){
+  const enArmador=vistaActual()==='armador';
+  if(!enArmador)document.getElementById('totalbar')?.remove();
+  app.classList.toggle('con-total',enArmador);
+  const activa=pila[0].vista;
+  const tab=(id,txt,icono)=>`<button class="tab" role="tab" aria-selected="${activa===id}" data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${icono}</svg>${txt}</button>`;
+  tabs.innerHTML=`<div class="tabs-inner">
+    ${tab('diario','Diario','<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2z"/><path d="M6 17a2 2 0 0 1 2-2h11M10 7h5M10 10h5"/>')}
+    ${tab('comida','Comida','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>')}
+    ${tab('gasto','Gasto','<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>')}</div>`;
+}
+const encabezado=texto=>`<header class="header"><h1>${texto}</h1><button class="perfil" data-perfil aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>`;
+// Pantallas internas, como en iOS: "‹ Pantalla anterior" a la izquierda; el título grande dice dónde estás
+function barraSuperior(){
+  const anterior=titulo(pila.at(-2));
+  return `<div class="nav-top"><button class="back-link" data-volver aria-label="Volver a ${esc(anterior)}"><span class="chevron" aria-hidden="true">‹</span>${esc(anterior)}</button></div>`;
+}
+
+// Pantalla: Diario: la semana, el medidor y las comidas del día; de un día pasado, su reporte (ADR 0004)
+function renderDiario(){
+  const d=SEMANA[diaVisto];
+  let cuerpo;
+  if(diaVisto>INDICE_HOY)cuerpo=`<section class="momento momento-despues"><h2>${d.nombre} ${d.num}</h2><p class="muted">Todavía no llegó. Tu meta para ese día es de ${miles(d.meta)} kcal.</p></section>`;
+  else if(diaVisto<INDICE_HOY&&!d.comidas)cuerpo=`<section class="momento momento-despues"><h2>${d.nombre} ${d.num}</h2><p class="muted">No anotaste nada ese día.</p></section>`;
+  else if(diaVisto===INDICE_HOY)cuerpo=`${htmlMedidor(diaVisto)}${hoyCerrado?htmlMomentosCerrados(diaVisto):MOMENTOS.map((m,i)=>htmlMomento(m,estadoDe(i))).join('')}`;
+  else cuerpo=`${htmlMedidor(diaVisto)}${htmlDiaPasado(diaVisto)}`;
+  app.innerHTML=`${encabezado('Diario')}${htmlSemana()}${cuerpo}`;
+}
+
+// Pantalla: Gasto energético (otra feature; por ahora solo se anuncia)
+function renderGasto(){
+  app.innerHTML=`${encabezado('Gasto energético')}
+  <section class="card card-soon"><h2>Próximamente</h2>
+    <p class="muted">Vas a armar tu semana arrastrando tarjetas de actividades a cada día. Con eso, la app calcula cuánto gastás y cuál es tu meta de cada día.</p>
+    <span class="soon">Después del contador de calorías</span></section>`;
+}
+
+// Pantalla: Comida (lo que preparás), con el control segmentado Platos | Medidas
+function renderComida(){
+  const seg=`<div class="seg" role="tablist" aria-label="Vistas de Comida">${SECCIONES.map(([id,txt])=>`<button role="tab" aria-selected="${seccion===id}" data-seccion="${id}">${txt}</button>`).join('')}</div>`;
+  app.innerHTML=`${encabezado('Comida')}${seg}${({platos:htmlPlatos,medidas:htmlMedidas})[seccion]()}`;
+}
+
+// ---- Semana y medidor de nafta (ADR 0001 y 0004) ----
+// Datos de ejemplo: la meta sale del perfil y del gasto (ADR 0001), que todavía no existen.
+// La tira de la semana muestra las kcal en gris y un puntito con el color de cómo te fue.
+const INDICE_HOY=4; // viernes
+const SEMANA=[
+  {nombre:'Lunes',num:23,meta:2100},
+  {nombre:'Martes',num:24,meta:2600,estilo:'rojo',macros:{carbo:390,prot:118,grasa:120},comidas:[['desayuno','Panqueque banana avena',439,101],['almuerzo','Bife con arroz y ensalada',820,'almuerzo',55],['merienda','Tostadas con dulce de leche',380,104],['cena','Pizza, 3 porciones',1400,'almuerzo',60]]},
+  {nombre:'Miércoles',num:25,meta:2100,estilo:'verde',macros:{carbo:250,prot:142,grasa:66},comidas:[['desayuno','Panqueque banana avena',439,101],['mediaManana','Banana mediana',105,111],['almuerzo','Pollo con arroz',720,'almuerzo',52],['merienda','Café con leche y tostadas',356,107],['cena','Omelette con ensalada',520,'omelette',34]]},
+  {nombre:'Jueves',num:26,meta:2100,estilo:'gris',macros:{carbo:226,prot:120,grasa:61},comidas:[['desayuno','Panqueque 4 huevos',403,103],['almuerzo','Chuleta con papa al horno',760,'almuerzo',48],['merienda','Tostaditas de mignon con cremón',290,105],['cena','Fideos con salsa',477,'almuerzo',16]]},
+  {nombre:'Viernes',num:27,meta:2300},
+  {nombre:'Sábado',num:28,meta:2100},
+  {nombre:'Domingo',num:29,meta:2600},
+];
+const METAS_MACROS_EJEMPLO={carbo:280,prot:140,grasa:70};
+let diaVisto=INDICE_HOY;
+let hoyCerrado=false;
+const miles=n=>r0(n).toLocaleString('es-AR');
+const kcalDelDia=i=>i===INDICE_HOY?totalDeHoy().t.kcal:(SEMANA[i].comidas??[]).reduce((s,c)=>s+c[2],0);
+const estaCerrado=i=>i<INDICE_HOY?Boolean(SEMANA[i].comidas):i===INDICE_HOY&&hoyCerrado;
+
+// Zonas como proporción de la meta, con la regla de "mantener" del ADR 0001 como ejemplo: un solo verde y rojo en los dos extremos
+const ESCALA=1.3;
+const ZONAS=[[.85,'bad'],[.9,'warn'],[.95,'mid'],[1.05,'ok'],[1.1,'mid'],[1.15,'warn'],[ESCALA,'bad']];
+const zonaDe=proporcion=>ZONAS.find(([hasta])=>proporcion<hasta)?.[1]??'bad';
+function veredicto(comido,meta){
+  const zona=zonaDe(comido/meta);const dif=comido-meta;
+  if(zona==='ok')return {zona,marca:'✓',texto:'En tu meta'};
+  return dif>0?{zona,marca:'↑',texto:`Te pasaste ${miles(dif)} kcal`}:{zona,marca:'↓',texto:`Te faltaron ${miles(-dif)} kcal`};
+}
+// Dial de 0 a 1,3 × la meta, en semicírculo
+const CENTRO_DIAL=120,RADIO_DIAL=96,AGUJA='#4A443F';
+function punto(x,radio){const a=Math.PI*(1-Math.min(Math.max(x,0),ESCALA)/ESCALA);return [CENTRO_DIAL+radio*Math.cos(a),CENTRO_DIAL-radio*Math.sin(a)];}
+function arco(desde,hasta,radio){const [x1,y1]=punto(desde,radio),[x2,y2]=punto(hasta,radio);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${radio} ${radio} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;}
+// Marcas cada 10 % de la meta; la de la meta (L) más larga y oscura
+function marcasDial(){
+  let marcas='';
+  for(let k=0;k<=13;k++){const esMeta=k===10,mayor=k%5===0;const [x1,y1]=punto(k/10,RADIO_DIAL-12),[x2,y2]=punto(k/10,RADIO_DIAL-(mayor?24:18));
+    marcas+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${esMeta?AGUJA:'var(--border)'}" stroke-width="${esMeta?3:mayor?2:1.2}" stroke-linecap="round"/>`;}
+  return marcas;
+}
+// Medidor de nafta: arco neutro con el día abierto; con las bandas de zona al cerrarlo (ADR 0001)
+function svgMedidor(comido,meta,cerrado){
+  let desde=0;
+  const arcos=cerrado?ZONAS.map(([hasta,z])=>{const d=`<path d="${arco(desde,hasta,RADIO_DIAL)}" stroke="var(--zone-${z})" stroke-width="14" fill="none"/>`;desde=hasta;return d;}).join('')
+    :`<path d="${arco(0,ESCALA,RADIO_DIAL)}" stroke="var(--line)" stroke-width="14" fill="none"/>`;
+  const [lx,ly]=punto(1,RADIO_DIAL-38);const giro=Math.min(comido/meta,ESCALA)/ESCALA*180;
+  return `<svg viewBox="0 0 240 132" role="img" aria-label="Medidor: ${miles(comido)} de ${miles(meta)} kcal">${arcos}${marcasDial()}
+    <text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="15" font-weight="700" fill="${AGUJA}" text-anchor="middle">L</text>
+    <g class="aguja" style="transform:rotate(${giro.toFixed(1)}deg)"><line x1="${CENTRO_DIAL}" y1="${CENTRO_DIAL}" x2="${CENTRO_DIAL-RADIO_DIAL+6}" y2="${CENTRO_DIAL}" stroke="${AGUJA}" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="${CENTRO_DIAL}" cy="${CENTRO_DIAL}" r="9" fill="${AGUJA}" stroke="var(--surface)" stroke-width="2.5"/></svg>`;
+}
+function htmlBarras(macros){
+  const barra=(k,l)=>{const v=macros[k],m=METAS_MACROS_EJEMPLO[k];return `<div class="barra"><span class="muted">${l}</span><div class="barra-track"><div class="barra-fill" style="width:${Math.min(100,r0(v/m*100))}%"></div></div><b>${r0(v)} / ${m} g</b></div>`;};
+  return `<div class="barras">${barra('carbo','Carbohidratos')}${barra('prot','Proteínas')}${barra('grasa','Grasas')}</div>`;
+}
+function htmlSemana(){
+  return `<div class="semana" role="tablist" aria-label="Semana">${SEMANA.map((d,i)=>{
+    const cerrado=estaCerrado(i),futuro=i>INDICE_HOY,comido=kcalDelDia(i);
+    const v=cerrado?veredicto(comido,d.meta):null;
+    const estilo=i===INDICE_HOY?'hoy':futuro?'futuro':d.comidas?'cerrado':'sin-datos';
+    const punto=cerrado?`zona-${v.zona}`:i===INDICE_HOY?'punto-abierto':'';
+    const kcal=futuro?miles(d.meta):d.comidas||i===INDICE_HOY?miles(comido):'—';
+    const etiqueta=`${d.nombre} ${d.num}: ${futuro?`meta ${kcal} kcal`:d.comidas||i===INDICE_HOY?`${kcal} kcal${v?', '+v.texto.toLowerCase():''}`:'sin datos'}`;
+    return `<button class="dia dia-${estilo}" role="tab" aria-selected="${diaVisto===i}" data-dia-semana="${i}" aria-label="${etiqueta}"><span class="dia-letra">${d.nombre[0]==='M'&&d.nombre[1]==='i'?'X':d.nombre[0]}</span><span class="dia-num">${d.num}</span><span class="dia-kcal">${kcal}</span><span class="dia-punto ${punto}" aria-hidden="true"></span></button>`;}).join('')}</div>`;
+}
+function htmlMedidor(i){
+  const d=SEMANA[i],comido=kcalDelDia(i),cerrado=estaCerrado(i);
+  const macros=i===INDICE_HOY?totalDeHoy().t:d.macros;
+  const v=veredicto(comido,d.meta);const falta=d.meta-comido;
+  const centro=falta>=0?`<b>${miles(falta)}</b><span>Restantes</span>`:`<b>${miles(-falta)}</b><span>De más</span>`;
+  const cierre=i!==INDICE_HOY?'<button class="btn btn-ghost" data-reabrir>Reabrir el día</button>'
+    :hoyCerrado?'<button class="btn btn-ghost" data-reabrir>Reabrir el día</button>'
+    :'<button class="btn btn-ghost" data-cerrar-dia>Cerrar el día</button><span class="ejemplo">Si no lo cerrás, se cierra solo a las 00:00.</span>';
+  return `<section class="medidor" aria-live="polite">
+    <div class="tablero"><div class="dato"><b>${miles(comido)}</b><span>Consumidas</span></div>
+      <div>${svgMedidor(comido,d.meta,cerrado)}<div class="centro">${centro}</div></div>
+      <div class="dato"><b>—</b><span>Quemadas</span></div></div>
+    ${cerrado?`<div class="veredicto zona-${v.zona}"><span aria-hidden="true">${v.marca}</span> ${v.texto}</div>`:''}
+    <div class="medidor-sub num">Meta: ${miles(d.meta)} kcal${cerrado?' · Día cerrado':''} · Quemadas llega con Gasto</div>
+    ${htmlBarras(macros)}<div class="cierre">${cierre}</div></section>
+    <p class="ejemplo">Metas de ejemplo: aparecen de verdad cuando cargues tu perfil.</p>`;
+}
+// El reporte de un día cerrado: por qué quedó así y qué comiste en cada momento
+function htmlDiaPasado(i){
+  const d=SEMANA[i];
+  if(!d.comidas)return `<section class="momento momento-despues"><h2>${d.nombre} ${d.num}</h2><p class="muted">No anotaste nada ese día.</p></section>`;
+  const v=veredicto(kcalDelDia(i),d.meta);
+  const mayor=d.comidas.reduce((a,c)=>c[2]>a[2]?c:a);
+  const porque=v.zona==='ok'?'Comiste cerca de tu meta, sin pasarte ni quedarte corto.'
+    :v.marca==='↑'?`Lo que más sumó fue ${momento(mayor[0]).en}: ${esc(mayor[1])}, ${miles(mayor[2])} kcal.`
+    :'Comiste menos de lo que necesitabas. Quedarse corto seguido también frena el entrenamiento.';
+  return `<section class="porque"><h2>Por qué</h2><p>${porque}</p></section>${htmlMomentosCerrados(i)}`;
+}
+
+// Reparto de ejemplo de la meta del día entre los momentos: es criterio de la app y está por definir
+const REPARTO_EJEMPLO={desayuno:.25,mediaManana:.1,almuerzo:.3,merienda:.15,cena:.2};
+// Íconos de Lucide (lucide.dev, licencia ISC), los mismos que va a usar la app con lucide-react
+const ICONO_MOMENTO={
+  desayuno:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>', // coffee
+  mediaManana:'<path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>', // apple
+  almuerzo:'<path d="M19.496 12a2.5 2.5 0 00.399-2.214A2 2 0 0020.32 6.5 2 2 0 0019 3a2 2 0 00-1.5.68 2 2 0 00-3.287.424 2.5 2.5 0 00-3.189 2.06A3 3 0 0012 12l4-4"/><path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z"/><path d="M7 21h10"/><path d="M9.85 6.907A3.5 3.5 0 005.05 12"/>', // salad
+  merienda:'<path d="M11 17h.01"/><path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 004.235 4.368.713.713 0 01.758.757 4 4 0 004.366 4.237c.323-.03.63.204.614.527a10 10 0 01-2.915 6.566A1 1 0 114.93 4.918 10 10 0 0111.496 2"/><path d="M12 12h.01"/><path d="M16 16h.01"/><path d="M16 3h.01"/><path d="M21 4h.01"/><path d="M21 8h.01"/><path d="M7 14h.01"/><path d="M9 8h.01"/>', // cookie
+  cena:'<path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/>', // soup
+};
+const svgMomento=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONO_MOMENTO[id]}</svg>`;
+// Sin nada anotado, la fila lo dice en palabras en vez de "0 / 460 kcal"
+const textoKcalMomento=(comido,meta,salteado)=>comido?`${miles(comido)} / ${miles(meta)} kcal`:salteado?'Salteado':'Todavía sin anotar';
+const metaDelMomento=(id,meta=SEMANA[INDICE_HOY].meta)=>r0(meta*REPARTO_EJEMPLO[id]);
+// Círculo alrededor del ícono que se llena con lo comido en ese momento
+function iconoMomento(m,comido,meta){
+  const fraccion=Math.min(comido/meta,1);const largo=2*Math.PI*24;
+  return `<span class="m-icono" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" stroke="var(--line)" stroke-width="4" fill="none"/>
+    ${fraccion>0?`<circle cx="28" cy="28" r="24" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${(largo*fraccion).toFixed(1)} ${largo.toFixed(1)}" transform="rotate(-90 28 28)"/>`:''}</svg>
+    <span class="m-dibujo">${svgMomento(m.id)}</span></span>`;
+}
+function htmlMomento(m,estado){
+  return `<section class="momento momento-${estado}" aria-label="${m.nombre}">
+    <div class="m-fila"><button class="m-ver" data-abrir-momento="${m.id}">${iconoMomento(m,kcalDelMomento(m.id),metaDelMomento(m.id))}
+      <span class="m-info"><span class="m-nombre">${m.nombre}${estado==='siguiente'?'<span class="sigue">Sigue</span>':''}</span>
+      <span class="m-kcal num">${textoKcalMomento(kcalDelMomento(m.id),metaDelMomento(m.id),estado==='salteado')}</span></span></button>
+      <button class="add add-suave" data-abrir-momento="${m.id}" aria-label="Agregar a ${m.en}">+</button></div>
+    ${registro[m.id].length?`<div class="rows m-lista">${registro[m.id].map(e=>filaComidaHoy(m,e)).join('')}</div>`:''}
+  </section>`;
+}
+// Día cerrado: la misma fila, pero se despliega para ver lo que comiste; no se anota
+let momentosVistos=new Set(); // "día:momento" desplegados
+// Un plato guardado muestra su foto; si no, el dibujo de su plantilla, como en Platos
+const imagenDe=de=>typeof de==='number'?miniatura(platos.find(p=>p.id===de)):plato(de);
+const protDe=(de,prot)=>typeof de==='number'?totales(platos.find(p=>p.id===de).items).t.prot:prot;
+const protEntrada=e=>e.fijo?e.fijo.prot:totales(e.items).t.prot;
+function comidasDe(i,id){
+  return i===INDICE_HOY?registro[id].map(e=>({nombre:e.nombre,kcal:kcalEntrada(e),prot:protEntrada(e),imagen:miniatura(e)}))
+    :(SEMANA[i].comidas??[]).filter(c=>c[0]===id).map(([,nombre,kcal,de,prot])=>({nombre,kcal,prot:protDe(de,prot),imagen:imagenDe(de)}));
+}
+// Cada cosa que comiste: kcal y proteína, lo que más importa para quien entrena (ADR 0003); el resto, en el detalle
+const textoComida=(kcal,prot)=>`≈ ${miles(kcal)} kcal · ${r0(prot)} g de proteína`;
+const ICONO_ACCION={
+  guardar:'<path d="M12 7v6"/><path d="M15 10H9"/><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>', // bookmark-plus
+  editar:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>', // pencil
+  quitar:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', // trash-2
+  calcular:'<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>', // calculator
+};
+const svgAccion=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONO_ACCION[a]}</svg>`;
+const estaEnPlatos=e=>platos.some(p=>p.id===e.platoId);
+function filaComidaHoy(m,e){
+  const clave=`${m.id}:${e.id}`;
+  const guardar=e.fijo||estaEnPlatos(e)?'':`<button class="icono-btn guardar" data-guardar-hoy="${clave}" aria-label="Guardar ${esc(e.nombre)} en Platos">${svgAccion('guardar')}</button>`;
+  const editar=e.fijo?'':`<button class="icono-btn" data-editar-hoy="${clave}" aria-label="Corregir la cantidad de ${esc(e.nombre)}">${svgAccion('editar')}</button>`;
+  return `<div class="row entrada">${miniatura(e)}<div class="info"><div class="name">${esc(e.nombre)}</div><div class="meta num">${e.falta?kcalOFalta(e):textoComida(kcalEntrada(e),protEntrada(e))}</div></div>
+    <div class="acciones-fila">${guardar}${editar}<button class="icono-btn" data-quitar-hoy="${clave}" aria-label="Quitar ${esc(e.nombre)} ${deMomento(m)}">${svgAccion('quitar')}</button></div></div>`;
+}
+const filaComida=x=>`<div class="row entrada">${x.imagen}<div class="info"><div class="name">${esc(x.nombre)}</div><div class="meta num">${textoComida(x.kcal,x.prot)}</div></div></div>`;
+function htmlMomentoCerrado(i,m){
+  const items=comidasDe(i,m.id),comido=items.reduce((s,x)=>s+x.kcal,0),meta=metaDelMomento(m.id,SEMANA[i].meta);
+  const clave=`${i}:${m.id}`,abierto=momentosVistos.has(clave);
+  const lista=items.length?items.map(filaComida).join('')
+    :'<p class="muted small">No anotaste nada.</p>';
+  return `<section class="momento${items.length?'':' momento-salteado'}" aria-label="${m.nombre}">
+    <button class="m-ver" data-ver-momento="${clave}" aria-expanded="${abierto}">${iconoMomento(m,comido,meta)}
+      <span class="m-info"><span class="m-nombre">${m.nombre}</span><span class="m-kcal num">${textoKcalMomento(comido,meta,true)}</span></span>
+      <span class="chev" aria-hidden="true">›</span></button>
+    ${abierto?`<div class="rows m-lista">${lista}</div>`:''}</section>`;
+}
+const htmlMomentosCerrados=i=>MOMENTOS.map(m=>htmlMomentoCerrado(i,m)).join('');
+// "al desayuno", "a la merienda"
+const aMomento=m=>m.en.startsWith('el ')?`al ${m.en.slice(3)}`:`a ${m.en}`;
+const deMomento=m=>m.en.startsWith('el ')?`del ${m.en.slice(3)}`:`de ${m.en}`;
+// Mis platos del grupo, con los que más anotaste en ese momento primero (en el mockup, contando la semana de ejemplo)
+function misPlatos(m){
+  const veces=new Map();
+  SEMANA.forEach(d=>(d.comidas??[]).forEach(([id,,,de])=>{if(id===m.id&&typeof de==='number')veces.set(de,(veces.get(de)??0)+1);}));
+  return platos.filter(p=>grupoDe(p.plantilla)===m.grupo).sort((a,b)=>(veces.get(b.id)??0)-(veces.get(a.id)??0));
+}
+// Pantalla Agregar: solo tus platos; el contador sobre el + dice cuántos anotaste (quitar y corregir viven en el Diario)
+function renderMomento(){
+  const m=momento(actual().momento);
+  const lista=misPlatos(m);const grupo=GRUPOS[m.grupo].nombre.toLowerCase();
+  app.innerHTML=`${barraSuperior()}
+  <div class="page-title"><h1>Agregar ${aMomento(m)}</h1><p class="muted num" aria-live="polite">${textoKcalMomento(kcalDelMomento(m.id),metaDelMomento(m.id),estadoDe(MOMENTOS.indexOf(m))==='salteado')}</p></div>
+  <section class="section"><h2>Mis platos</h2>
+    ${lista.length?`<div class="rows">${lista.map(p=>filaSugerencia(m,p)).join('')}</div>`:`<p class="muted small">Todavía no guardaste platos de ${grupo}.</p>`}</section>
+  <button class="btn btn-ghost calcular" data-armar="${m.id}">${svgAccion('calcular')}Calcular lo que comí</button>`;
+}
+function filaSugerencia(m,p){
+  const info=`${miniatura(p)}<span class="info"><span class="name">${esc(p.nombre)}</span><span class="meta num">${p.falta?kcalOFalta(p):textoComida(kcalDe(p.items),totales(p.items).t.prot)}</span></span>`;
+  // Sin anotar, solo +; anotado, − cantidad +, como el carrito de una app de delivery
+  const veces=registro[m.id].filter(e=>e.platoId===p.id).length;
+  const sumar=`<button class="add" data-anotar="${p.id}" data-momento="${m.id}" aria-label="Anotar ${esc(p.nombre)} en ${m.en}">+</button>`;
+  const control=veces?`<div class="cantidad-plato"><button class="menos" data-restar="${p.id}" data-momento="${m.id}" aria-label="Quitar un ${esc(p.nombre)} ${deMomento(m)}">−</button><b class="num" aria-live="polite">${veces}</b>${sumar}</div>`:sumar;
+  return `<div class="row sugerencia${veces?' sumado':''}">${info}${control}</div>`;
+}
+function anotar(platoId,momentoId){
+  const nueva=entrada(platos.find(p=>p.id===platoId));registro[momentoId].push(nueva);
+  mantenerScroll(render);
+  toast(`Anotado en ${momento(momentoId).en}`,()=>{registro[momentoId]=registro[momentoId].filter(e=>e!==nueva);mantenerScroll(render);toast('Deshecho');});
+}
+
+// Platos: la biblioteca, en tres grupos
+function tarjetaPlato(p){
+  return `<button class="plato-card" data-detalle="${p.id}">${miniatura(p)}<span class="name">${esc(p.nombre)}</span><span class="muted num small">${p.falta?kcalOFalta(p):textoComida(kcalDe(p.items),totales(p.items).t.prot)}</span></button>`;
+}
+function htmlPlatos(){
+  return Object.entries(GRUPOS).map(([g,grupo])=>{const ps=platos.filter(p=>grupoDe(p.plantilla)===g);
+    return `<section class="section" aria-label="${grupo.nombre}"><div class="section-head"><h2>${grupo.nombre}</h2><button class="link-btn" data-armar-grupo="${g}">+ Armar uno nuevo</button></div>
+      ${ps.length?`<div class="plato-grid">${ps.map(tarjetaPlato).join('')}</div>`:`<div class="rows empty"><p class="muted">Todavía no guardaste platos de ${grupo.nombre.toLowerCase()}.</p></div>`}</section>`;}).join('')
+    +'<p class="example">Los platos de esta pantalla son ejemplos.</p>';
+}
+
+// Medidas: la tabla universal de recipientes y, aparte, lo que se mide por unidad
+function celda(r,columna){
+  const pesadas=medidas.filter(m=>m.recipiente===r.id&&columna.alimentos.includes(m.alimento));
+  if(pesadas.length){const pesos=[...new Set(pesadas.map(m=>m.peso))].sort((a,b)=>a-b);
+    const colmada=pesadas.some(m=>m.variante==='colmada')?'<span class="muted small"> colmada</span>':'';
+    return `${pesos.length>1?`${pesos[0]}–${pesos.at(-1)}`:pesos[0]} g${colmada}`;}
+  if(columna.densidad)return `≈ ${r0(r.ml*columna.densidad)} g`;
+  return '<span class="muted">—</span>';
+}
+function htmlMedidas(){
+  const visibles=recipientes.filter(r=>filtroRecipiente==='todos'||TIPOS_RECIPIENTE[r.tipo].filtro===filtroRecipiente);
+  const filaRecipiente=r=>`<tr><th scope="row"><button class="rec-btn" data-editar-recipiente="${r.id}" aria-label="Editar ${esc(r.nombre)}">${iconoRecipiente(r)}<span><span class="rec-nombre">${esc(r.nombre)}</span><span class="muted small">${tipoTexto(r)}</span></span></button></th>
+    <td class="num">${mlTexto(r.ml)} ml</td>${COLUMNAS.map(c=>`<td class="num">${celda(r,c)}</td>`).join('')}</tr>`;
+  const orden=c=>CATEGORIAS.findIndex(x=>x[0]===c);
+  const sueltas=medidas.filter(m=>!m.recipiente).sort((a,b)=>orden(ALIMENTOS[a.alimento].cat)-orden(ALIMENTOS[b.alimento].cat));
+  const pesoTexto=m=>{const a=ALIMENTOS[m.alimento];return `${m.peso} ${unidad(a)}${a.partes?' con cáscara':m.conDescarte&&a.descarte?' con '+a.descarte:''}`;};
+  return `<section class="section" aria-label="Recipientes">
+    <div class="title-row"><h2>Recipientes</h2><button class="info-btn" data-info-medidas aria-expanded="${infoMedidasAbierta}" aria-label="De dónde salen los gramos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+    ${infoMedidasAbierta?`<div class="later"><p>Cada recipiente se mide una vez con agua. Los gramos de cada alimento salen de esa capacidad por la densidad del alimento. Si lo pesaste, se usa tu peso.</p>
+      <p class="muted small">Densidades: tablas de peso por taza de King Arthur, Quaker y Anna Olson. Pueden variar un 10 a 20 % según el alimento y cómo llenes el recipiente.</p></div>`:''}
+    <div class="chips" role="group" aria-label="Filtrar recipientes">${FILTROS_RECIPIENTE.map(([id,txt])=>`<button class="chip" aria-pressed="${filtroRecipiente===id}" data-filtro-recipiente="${id}">${txt}</button>`).join('')}</div>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th scope="col">Recipiente</th><th scope="col">Agua</th>${COLUMNAS.map(c=>`<th scope="col">${c.titulo}</th>`).join('')}</tr></thead>
+      <tbody>${visibles.map(filaRecipiente).join('')}</tbody></table></div>
+    <p class="muted small">La leche y las bebidas usan los ml del agua. En las cucharas, la avena y el azúcar van rasas hasta definir el factor de colmada. Tocá un recipiente para editarlo.</p>
+    <button class="btn btn-ghost" data-nuevo-recipiente>+ Nuevo recipiente</button></section>
+  <section class="section" aria-label="Por unidad"><h2>Por unidad</h2>
+    <div class="tabla-wrap"><table class="tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Medida</th><th scope="col">Peso</th></tr></thead>
+      <tbody>${sueltas.map(m=>`<tr><th scope="row">${esc(ALIMENTOS[m.alimento].nombre)}</th><td>${esc(nombreMedida(m))}</td><td class="num">${esc(pesoTexto(m))}</td></tr>`).join('')}</tbody></table></div>
+    <button class="btn btn-primary" data-cargar="">+ Nueva medida</button></section>`;
+}
+// Pantalla: Armador (sirve para todas las plantillas, también la bebida)
+function renderArmador(){
+  const tpl=PLANTILLAS[armado.plantilla];const esBebida=armado.plantilla==='bebida';
+  const filasDe=cats=>todasLasFilas().filter(f=>cats.includes(ALIMENTOS[f.medida.alimento].cat));
+  const editando=platos.find(p=>p.id===armado.platoId);
+  app.innerHTML=`${barraSuperior()}
+  <div class="hero" id="hero">${plato(armado.plantilla,armado.items)}</div>
+  <div class="hero-title"><h1>${editando?esc(editando.nombre):tpl.nombre}</h1>${armado.momento?`<p><span class="talla">Para ${momento(armado.momento).en}</span></p>`:''}<p class="muted">${esBebida?'El café cuenta como 0 kcal: elegí cuánta leche lleva la taza.':'Elegí cuánto lleva de cada medida.'}</p></div>
+  ${tpl.secciones.map(([titulo,cats])=>{const fs=filasDe(cats);return `<section class="section" aria-label="${titulo}">
+    <div class="section-head"><h2>${titulo}</h2>${fs.length?`<button class="link-btn" data-cargar="${cats[0]}">+ Cargar medida</button>`:''}</div>
+    <div class="rows">${fs.length?fs.map(f=>{const q=armado.items[f.key]||0;return `<div class="row ${q?'on':''}">
+      <div class="info"><div class="name">${esc(f.nombre)}</div><div class="meta num">${tallaHtml(f.medida)}<span>${esc(f.meta)}</span></div>${q?`<div class="contrib num">≈ ${r0(aporteKcal(f,q))} kcal</div>`:''}</div>
+      <div class="stepper"><button data-menos="${f.key}" aria-label="Restar ${fraccion(paso(f.key))} de ${esc(f.nombre)}" ${q?'':'disabled'}>−</button><span class="q num" aria-live="polite">${fraccion(q)}</span><button data-mas="${f.key}" aria-label="Sumar ${fraccion(paso(f.key))} de ${esc(f.nombre)}">+</button></div></div>`}).join('')
+    :`<div class="empty"><p>No cargaste medidas de ${titulo.toLowerCase()}.</p><button class="link-btn" data-cargar="${cats[0]}">+ Cargar medida</button></div>`}</div></section>`}).join('')}`;
+  renderTotal();
+}
+function macrosHtml(t,falta){
+  const m=(k,l)=>`<div><b class="num">${falta.has(k)?'≥ ':''}${decimal(t[k])}</b>${l}</div>`;
+  return `<div class="macros">${m('prot','prot.')}${m('grasa','grasas')}${m('carbo','carbos')}${m('azucar','azúcares')}${m('fibra','fibra')}</div>${falta.size?`<p class="muted" style="font-size:var(--text-min)">≥ indica un mínimo: a algún alimento le falta ese dato.</p>`:''}`;
+}
+function renderTotal(){
+  let bar=document.getElementById('totalbar');
+  if(!bar){bar=document.createElement('div');bar.id='totalbar';bar.className='totalbar';document.body.appendChild(bar);}
+  const {t,falta}=totales(armado.items);const hay=Object.values(armado.items).some(q=>q>0);
+  bar.innerHTML=`<div class="totalbar-inner">
+    ${macrosAbiertos?macrosHtml(t,falta):''}
+    <div class="total-main">
+      <button class="total-toggle" data-macros aria-expanded="${macrosAbiertos}"><div class="total-kcal num">≈ ${r0(t.kcal)} kcal</div><div class="total-prot num">${r0(t.prot)} g de proteína · ${macrosAbiertos?'ocultar':'ver'} macros</div></button>
+      ${armado.origen==='diario'?`<button class="btn btn-primary" data-comi ${hay?'':'disabled'}>${armado.reemplaza!=null?'Actualizar':'Comí esto'}</button>`
+        :`<button class="btn btn-primary" data-guardar ${hay?'':'disabled'}>Guardar</button>`}</div></div>`;
+}
+
+// Pantalla: ¿Qué tipo de día es? (antes de armar el almuerzo o la cena)
+function renderDia(){
+  const m=actual().momento;
+  app.innerHTML=`${barraSuperior()}
+  <div class="page-title"><h1>¿Qué tipo de día es hoy?</h1>${m?`<p><span class="talla">Para ${momento(m).en}</span></p>`:''}<p class="muted">El plato cambia según cuánto entrenás.</p></div>
+  <div class="choices">${TIPOS_DE_DIA.map(d=>`<button class="choice" ${hayFotos(d)?`data-dia="${d.id}"`:'disabled'}><span><span class="title">${d.nombre}</span><span class="muted num">${d.plato}</span>${hayFotos(d)?'':'<br><span class="soon">Faltan las fotos de este plato</span>'}</span></button>`).join('')}</div>`;
+}
+
+// Pantalla: Almuerzo o cena (prototipo de la V3: por ahora solo la imagen)
+function renderPrincipal(){
+  const dia=TIPOS_DE_DIA.find(d=>d.id===principal.dia);
+  const zonas=zonasDelPlato(dia);
+  const bebida=bebidasDeAlmuerzo().find(f=>f.key===principal.bebida);
+  const fotoDe=f=>ALIMENTOS[f.medida.alimento].foto;
+  app.innerHTML=`${barraSuperior()}
+  <div class="hero" id="hero"><div class="mesa">${platoEnCapas(principal,zonas)}${bebida&&fotoDe(bebida)?`<img class="vaso" src="${fotoDe(bebida)}" alt="${esc(bebida.nombre)}">`:''}</div></div>
+  <div class="hero-title"><h1>Almuerzo o cena</h1><p class="muted">${dia.nombre}: ${dia.plato}.<br>Elegí uno por zona. Tocalo de nuevo para sacarlo.</p></div>
+  ${Object.entries(zonas).map(([zona,{titulo,opciones}])=>`<section class="section" aria-label="${titulo}"><h2>${titulo}</h2>
+    <div class="chips">${opciones.map(([id,nombre])=>`<button class="chip" data-capa="${zona}:${id}" aria-pressed="${principal[zona]===id}">${nombre}</button>`).join("")}</div></section>`).join("")}
+  <section class="section" aria-label="Bebida"><div class="section-head"><h2>Bebida</h2><button class="link-btn" data-cargar="${BEBIDA_DE_ALMUERZO}">+ Cargar medida</button></div>
+    <div class="chips">${bebidasDeAlmuerzo().map(f=>`<button class="chip" data-bebida-principal="${f.key}" aria-pressed="${principal.bebida===f.key}">${esc(f.nombre)} · ≈ ${r0(aporteKcal(f,1))} kcal</button>`).join("")}</div>
+    <p class="muted small">Sin bebida o con agua, dejalo vacío.</p></section>
+  <p class="later">Las calorías se suman cuando carguemos estos alimentos y definamos si el arroz y los fideos se pesan crudos o cocidos.</p>`;
+}
+
+// ---- Armar un plato nuevo: el armador es para el plato que todavía no existe ----
+function armarNuevo(grupo,momentoId){
+  if(grupo==='desayuno')navegar('elegir',{momento:momentoId});
+  else if(grupo==='snack')abrirArmador('snack',null,momentoId);
+  else navegar('dia',{momento:momentoId});
+}
+function renderElegir(){
+  const m=actual().momento;
+  app.innerHTML=`${barraSuperior()}
+  <div class="page-title"><h1>${m?'¿Qué comiste?':'¿Qué vas a armar?'}</h1>${m?`<p><span class="talla">Para ${momento(m).en}</span></p>`:''}</div>
+  <div class="tpl-grid" style="grid-template-columns:repeat(2,1fr)">${GRUPOS.desayuno.plantillas.map(k=>`<button class="tpl" data-nuevo="${k}">${plato(k)}${PLANTILLAS[k].nombre}</button>`).join('')}</div>`;
+}
+// Desde el Diario (con momento) se arma lo que comés ahora; desde Comida, una receta para guardar
+function abrirArmador(plantilla,p,momentoId){armado={plantilla,items:p?{...p.items}:{},platoId:p?.id??null,editando:Boolean(p),momento:momentoId||null,origen:momentoId?'diario':'comida'};macrosAbiertos=false;navegar('armador');}
+// "Comí esto": lo anota en el Diario, en el momento desde el que entraste o en el siguiente sin anotar
+function comiEsto(){
+  const mismosItems=p=>p.plantilla===armado.plantilla&&JSON.stringify(p.items)===JSON.stringify(itemsElegidos());
+  const guardado=platos.find(p=>p.id===armado.platoId&&mismosItems(p))??platos.find(mismosItems);
+  const igual=Boolean(guardado);
+  const m=armado.momento??siguienteMomento(grupoDe(armado.plantilla));
+  const nueva={id:nextId++,platoId:igual?guardado.id:null,plantilla:armado.plantilla,nombre:igual?guardado.nombre:sugerirNombre(),items:itemsElegidos(),foto:igual?guardado.foto:undefined};
+  const reemplazar=armado.reemplaza!=null;
+  if(reemplazar)registro[m]=registro[m].map(e=>e.id===armado.reemplaza?nueva:e);else registro[m].push(nueva);
+  irAPestana('diario');toast(reemplazar?'Cantidad actualizada':`Anotado en ${momento(m).en}`);
+}
+
+// ---- Detalle del plato, como el PropertyDetail de Hestia ----
+const abrirDetalle=platoId=>navegar('detalle',{platoId});
+function buscarEntrada(clave){const [m,id]=clave.split(':');return registro[m].find(e=>e.id==id);}
+// El − de Agregar quita el último que anotaste de ese plato en esa comida
+function restarPlato(platoId,momentoId){
+  const ultimo=registro[momentoId].findLast(e=>e.platoId===platoId);
+  registro[momentoId]=registro[momentoId].filter(e=>e!==ultimo);mantenerScroll(render);
+}
+// Quitar no pide confirmación: el aviso trae Deshacer (Nielsen 3)
+function quitarDeHoy(clave){
+  const [m]=clave.split(':');const e=buscarEntrada(clave);const lugar=registro[m].indexOf(e);
+  registro[m]=registro[m].filter(x=>x!==e);mantenerScroll(render);
+  toast(`Quitado ${deMomento(momento(m))}`,()=>{registro[m].splice(lugar,0,e);mantenerScroll(render);toast('Deshecho');});
+}
+function guardarEntradaComoPlato(clave){
+  const e=buscarEntrada(clave);
+  armado={plantilla:e.plantilla,items:{...e.items},platoId:null,origen:'entrada',entrada:clave};abrirGuardar();
+}
+// Cambiar la cantidad abre el armador con lo anotado; al confirmar, reemplaza esa entrada
+function cambiarCantidadAnotada(clave){const e=buscarEntrada(clave);armado={plantilla:e.plantilla,items:{...e.items},platoId:e.platoId,editando:true,origen:'diario',momento:clave.split(':')[0],reemplaza:e.id};macrosAbiertos=false;navegar('armador');}
+// Reparto de las kcal entre macros: 4 kcal por g de proteína y de carbo, 9 por g de grasa
+const KCAL_POR_GRAMO={prot:4,carbo:4,grasa:9};
+const MACROS_DETALLE=[['prot','Proteína'],['carbo','Carbos'],['grasa','Grasas']];
+function htmlNutricion(t,falta,minimo){
+  const kcalMacro=Object.fromEntries(MACROS_DETALLE.map(([k])=>[k,t[k]*KCAL_POR_GRAMO[k]]));
+  const suma=Object.values(kcalMacro).reduce((a,b)=>a+b,0)||1;
+  const pct=k=>r0(kcalMacro[k]/suma*100);
+  const gramos=k=>`${falta.has(k)?'≥ ':''}${decimal(t[k])} g`;
+  return `<section class="nutri" aria-label="Información nutricional">
+    <div class="nutri-kcal"><b class="num">${minimo?'≥ ':''}${r0(t.kcal)}</b><span>kcal</span></div>
+    <div class="reparto" role="img" aria-label="${MACROS_DETALLE.map(([k,l])=>`${l} ${pct(k)} %`).join(', ')}">${MACROS_DETALLE.map(([k])=>`<span class="m-${k}" style="flex:${pct(k)}"></span>`).join('')}</div>
+    <div class="nutri-macros">${MACROS_DETALLE.map(([k,l])=>`<div><b>${gramos(k)}</b><span><i class="m-${k}" aria-hidden="true"></i>${l}</span><span class="num">${pct(k)} %</span></div>`).join('')}</div>
+    <p class="nutri-extra num">Fibra ${gramos('fibra')} · Azúcares ${gramos('azucar')}</p></section>`;
+}
+function renderDetalle(){
+  const p=platos.find(x=>x.id===actual().platoId);const {t,falta}=totales(p.items);const porKey=filaPorKey();
+  const items=Object.entries(p.items).filter(([,q])=>q>0);
+  const lleva=items.map(([k,q])=>{const f=porKey[k];return `<li><span>${esc(f.nombre)}<br><span class="muted num small">≈ ${r0(aporteKcal(f,q))} kcal</span></span><b class="num">${fraccion(q)}</b></li>`;}).join('');
+  app.innerHTML=`${barraSuperior()}
+    <div class="detail-hero">${miniatura(p)}</div>
+    <div class="detail-head"><h1>${esc(p.nombre)}</h1></div>
+    <span class="talla">${GRUPOS[grupoDe(p.plantilla)].nombre}</span>
+    ${htmlNutricion(t,falta,Boolean(p.falta))}${p.falta?`<p class="muted small">Sin contar ${esc(p.falta)}: falta cargarlo.</p>`:''}
+    ${items.length?`<section class="section"><h2>Lo que lleva (${items.length})</h2><ul class="lleva">${lleva}</ul></section>`:''}
+    <div class="detail-actions una"><button class="btn btn-primary" data-editar="${p.id}">Editar</button></div>`;
+}
+
+// ---- Panel: cargar medida ----
+let carga=null; // {cat, filtro, alimento, peso, conDescarte, recipiente, recNombre, recMl}
+function abrirCarga(cat){
+  const opciones=Object.entries(ALIMENTOS).filter(([,a])=>!cat||a.cat===cat);
+  carga={cat,alimento:opciones.length===1?opciones[0][0]:null,peso:'',conDescarte:true,recipiente:null,recNombre:'',recMl:''};navegar('carga');
+}
+// Re-render conservando el foco y el cursor del campo que se está escribiendo
+function bindInput(id,set,rerender){const el=document.getElementById(id);if(!el)return;
+  el.oninput=e=>{set(e.target.value);const pos=e.target.selectionStart;rerender();const ne=document.getElementById(id);ne.focus();ne.setSelectionRange(pos,pos);};}
+function capacidadElegida(){
+  if(carga.recipiente==='nuevo')return num(carga.recMl);
+  const r=recipientes.find(r=>r.id===carga.recipiente);return r?(r.ml||num(carga.recMl)):NaN;
+}
+function campoPeso(label,ayuda){return `<div class="field"><label for="m-peso">${label}</label><div class="weight"><input id="m-peso" type="text" inputmode="decimal" placeholder="0" value="${esc(carga.peso)}"><span class="muted">g</span></div>${ayuda?`<span class="muted small">${ayuda}</span>`:''}</div>`;}
+function camposRecipiente(a){
+  const r=recipientes.find(r=>r.id===carga.recipiente);const nombre=carga.recipiente==='nuevo'?(carga.recNombre.trim()||'el recipiente'):r?.nombre;
+  const pideCapacidad=carga.recipiente==='nuevo'||(r&&!r.ml&&a.liquido);
+  let html=`<div class="field"><label>Recipiente</label><div class="chips">${recipientes.map(x=>`<button class="chip" aria-pressed="${carga.recipiente===x.id}" data-recipiente="${x.id}">${esc(x.nombre)}</button>`).join('')}<button class="chip" aria-pressed="${carga.recipiente==='nuevo'}" data-recipiente="nuevo">+ Nuevo</button></div></div>`;
+  if(carga.recipiente==='nuevo')html+=`<div class="field"><label for="rec-nombre">Nombre del recipiente</label><input id="rec-nombre" type="text" placeholder="Taza de café, cucharita…" value="${esc(carga.recNombre)}"></div>`;
+  if(pideCapacidad)html+=`<div class="field"><label for="rec-ml">Capacidad</label><div class="weight"><input id="rec-ml" type="text" inputmode="decimal" placeholder="0" value="${esc(carga.recMl)}"><span class="muted">ml</span></div><span class="muted small">Llenalo con agua al ras y pesalo: cada gramo de agua es un ml.</span></div>`;
+  if(!carga.recipiente)return html;
+  if(a.liquido){const cap=capacidadElegida();
+    if(cap>0)html+=`<div class="result" aria-live="polite"><strong class="num">${cap} ml</strong><span class="muted">Sale de la capacidad de ${esc(nombre)}. No hace falta pesar.</span></div>`;}
+  else html+=campoPeso(`Peso de ${esc(a.nombre.toLowerCase())} en ${esc(nombre)}`,'Poné el recipiente vacío, apretá tara y cargalo como siempre.');
+  return html;
+}
+function renderCarga(){
+  const a=carga.alimento&&ALIMENTOS[carga.alimento];
+  const peso=num(carga.peso);const ok=peso>0;
+  let resultado='';
+  if(a&&ok&&a.rango){const bruto=carga.conDescarte||a.partes||!a.f?peso:peso/a.f;const tl=clasificar(a.rango,bruto);
+    const comestible=a.partes?peso*a.partes.entero.f:(carga.conDescarte&&a.f?peso*a.f:peso);
+    const fuente=a.partes?'con cáscara (SENASA)':a.rango==='queso'?'(referencia de uso común, no oficial)':'en balanza (USDA)';
+    resultado=`<div class="result" aria-live="polite">${tl?`<strong>Es: ${nombrarTalla(a.rango,tl).toLowerCase()}</strong><span class="muted">Rango ${describirRango(a.rango,tl)} ${fuente}</span>`:`<strong>Más chico que el tamaño más chico</strong><span class="muted">Se guarda igual, sin clasificar.</span>`}
+      <span class="num">≈ ${r0(comestible)} g para comer</span></div>`;}
+  const recipienteValido=carga.recipiente&&(carga.recipiente!=='nuevo'||carga.recNombre.trim());
+  const valido=a&&(a.rango||a.pieza?ok:recipienteValido&&(a.liquido?capacidadElegida()>0:ok));
+  let campos='';
+  if(a)campos=a.rango?`${campoPeso(a.partes?'Peso con cáscara':'Peso en balanza')}
+      ${a.descarte?`<label class="switch"><input id="m-desc" type="checkbox" ${carga.conDescarte?'checked':''}>La pesé con ${a.descarte}</label>`:''}${resultado}`
+    :a.pieza?campoPeso(`Peso de una ${a.pieza}`,`Cortá una ${a.pieza} como siempre y ponela en la balanza.`)
+    :camposRecipiente(a);
+  app.innerHTML=`${barraSuperior()}
+    <h1>${carga.cat?'Cargar medida de '+nombreCategoria(carga.cat).toLowerCase():'Nueva medida'}</h1>
+    ${!carga.cat?`<div class="field"><label>Categoría</label><div class="chips">${CATEGORIAS.map(([c,t])=>`<button class="chip" aria-pressed="${carga.filtro===c}" data-filtro="${c}">${t}</button>`).join('')}</div></div>`:''}
+    ${(carga.cat||carga.filtro)?`<div class="field"><label>Alimento</label><div class="chips">${Object.entries(ALIMENTOS).filter(([,x])=>x.cat===(carga.cat||carga.filtro)).map(([k,x])=>`<button class="chip" aria-pressed="${carga.alimento===k}" data-alimento="${k}">${esc(x.nombre)}</button>`).join('')}</div></div>`:''}
+    ${campos}
+    <div class="sheet-actions"><button class="btn btn-primary" data-guardar-medida ${valido?'':'disabled'}>Guardar medida</button><button class="btn btn-ghost" data-volver>Cancelar</button></div>`;
+  bindInput('m-peso',v=>carga.peso=v,renderCarga);
+  bindInput('rec-nombre',v=>carga.recNombre=v,renderCarga);
+  bindInput('rec-ml',v=>carga.recMl=v,renderCarga);
+  const d=document.getElementById('m-desc');if(d)d.onchange=e=>{carga.conDescarte=e.target.checked;renderCarga();};
+}
+function guardarMedida(){
+  const a=ALIMENTOS[carga.alimento];const m={id:nextId++,alimento:carga.alimento,peso:num(carga.peso),conDescarte:a.partes?true:(a.descarte?carga.conDescarte:false),verificada:true};
+  if(!a.rango&&!a.pieza){
+    let r=recipientes.find(r=>r.id===carga.recipiente);
+    if(carga.recipiente==='nuevo'){r={id:nextId++,nombre:carga.recNombre.trim(),tipo:'taza',ml:num(carga.recMl)||null};recipientes.push(r);}
+    else if(!r.ml&&num(carga.recMl)>0)r.ml=num(carga.recMl);
+    m.recipiente=r.id;
+    if(a.liquido)m.peso=r.ml;
+  }
+  medidas.push(m);volver();toast('Medida guardada');
+}
+
+// ---- Pantalla: recipiente ----
+let editRecipiente=null; // {id|null, nombre, tipo, cuchara, ml}
+function abrirRecipiente(id){
+  const r=recipientes.find(r=>r.id===id);
+  editRecipiente={id:r?.id??null,nombre:r?.nombre??'',tipo:r?.tipo??'taza',cuchara:r?.cuchara??null,ml:r&&r.tipo!=='cuchara'?mlTexto(r.ml):''};navegar('recipiente');
+}
+function renderRecipiente(){
+  const e=editRecipiente;const esCuchara=e.tipo==='cuchara';
+  const valido=e.nombre.trim()&&(esCuchara?e.cuchara:num(e.ml)>0);
+  app.innerHTML=`${barraSuperior()}
+    <h1>${e.id?'Editar recipiente':'Nuevo recipiente'}</h1>
+    <div class="field"><label for="r-nombre">Nombre</label><input id="r-nombre" type="text" placeholder="Taza de perita, cuchara de Essen…" value="${esc(e.nombre)}"></div>
+    <div class="field"><label>Tipo</label><div class="tipos">${Object.entries(TIPOS_RECIPIENTE).map(([k,t])=>`<button class="tipo" aria-pressed="${e.tipo===k}" data-tipo="${k}">${iconoRecipiente({tipo:k,ml:330,cuchara:'soperaGrande'})}${t.nombre}</button>`).join('')}</div></div>
+    ${esCuchara?`<div class="field"><label>¿Qué cuchara es?</label><div class="cucharas">${Object.entries(TIPOS_CUCHARA).map(([k,c])=>`<button class="cuchara" aria-pressed="${e.cuchara===k}" data-cuchara="${k}">${iconoRecipiente({tipo:'cuchara',cuchara:k})}<span><b>${c.nombre} · ${mlTexto(c.ml)} ml</b><span class="muted small">${c.ayuda}</span></span></button>`).join('')}</div></div>`
+    :`<div class="field"><label for="r-ml">Agua al ras</label><div class="weight"><input id="r-ml" type="text" inputmode="decimal" placeholder="0" value="${esc(e.ml)}"><span class="muted">ml</span></div>
+      <span class="muted small">Poné el recipiente vacío en la balanza, apretá tara y llenalo con agua al ras. Cada gramo de agua es un ml.</span></div>`}
+    <div class="sheet-actions"><button class="btn btn-primary" data-guardar-recipiente ${valido?'':'disabled'}>Guardar</button><button class="btn btn-ghost" data-volver>Cancelar</button></div>`;
+  bindInput('r-nombre',v=>editRecipiente.nombre=v,renderRecipiente);
+  bindInput('r-ml',v=>editRecipiente.ml=v,renderRecipiente);
+}
+function guardarRecipiente(){
+  const e=editRecipiente;const esCuchara=e.tipo==='cuchara';
+  const datos={nombre:e.nombre.trim(),tipo:e.tipo,cuchara:esCuchara?e.cuchara:undefined,ml:esCuchara?TIPOS_CUCHARA[e.cuchara].ml:num(e.ml)};
+  let r=recipientes.find(x=>x.id===e.id);
+  if(r)Object.assign(r,datos);else{r={id:nextId++,...datos};recipientes.push(r);}
+  // Los líquidos toman los ml del recipiente: si cambia la capacidad, cambian con ella
+  medidas.filter(m=>m.recipiente===r.id&&ALIMENTOS[m.alimento].liquido).forEach(m=>{m.peso=r.ml;});
+  volver();toast('Recipiente guardado');
+}
+
+// ---- Guardar plato ----
+function sugerirNombre(){
+  const tpl=PLANTILLAS[armado.plantilla];const porKey=filaPorKey();const elegidos=Object.entries(armado.items).filter(([,q])=>q>0);
+  if(armado.plantilla==='bebida'){const leche=elegidos.filter(([k])=>ALIMENTOS[porKey[k].medida.alimento].cat==='leche').reduce((s,[,q])=>s+q,0);
+    const azucar=elegidos.some(([k])=>ALIMENTOS[porKey[k].medida.alimento].cat==='endulzante');
+    return `Café con ${leche>=1?'leche':fraccion(leche)+' de leche'}${azucar?' y azúcar':''}`;}
+  const partes=[];
+  for(const [k] of elegidos){const al=ALIMENTOS[porKey[k].medida.alimento];if(al.cat==='huevo'||al.cat==='grasa')continue;
+    const corto=al.nombre.replace('Manzana ','').replace(' Quaker','').replace(/ (Bimbo|Fargo|Panacity)$/,'').toLowerCase();if(!partes.includes(corto))partes.push(corto);}
+  if(!partes.length){const h=elegidos.filter(([k])=>k.endsWith(':entero')).reduce((s,[,q])=>s+q,0);return h?`${tpl.nombre} ${fraccion(h)} ${h===1?'huevo':'huevos'}`:tpl.nombre;}
+  return `${tpl.nombre} con ${partes.slice(0,3).join(', ')}`;
+}
+let nombreAGuardar='';
+function abrirGuardar(){const editando=platos.find(p=>p.id===armado.platoId);nombreAGuardar=editando?editando.nombre:sugerirNombre();navegar('guardar');}
+function renderGuardar(){
+  const editando=platos.find(p=>p.id===armado.platoId);
+  app.innerHTML=`${barraSuperior()}
+    <h1>${armado.plantilla==='bebida'?'Guardar bebida':'Guardar plato'}</h1>
+    <p class="muted">Queda en Platos y aparece al agregar en el Diario, listo para anotarlo con un toque.</p>
+    <div class="field"><label for="g-nombre">Nombre</label><input id="g-nombre" type="text" value="${esc(nombreAGuardar)}"></div>
+    <div class="sheet-actions">${editando?`<button class="btn btn-primary" data-actualizar>Actualizar “${esc(editando.nombre)}”</button><button class="btn btn-ghost" data-como-nuevo>Guardar como nuevo</button>`:`<button class="btn btn-primary" data-como-nuevo>Guardar</button>`}<button class="btn btn-ghost" data-volver>Cancelar</button></div>`;
+  bindInput('g-nombre',v=>nombreAGuardar=v,renderGuardar);
+}
+const itemsElegidos=()=>Object.fromEntries(Object.entries(armado.items).filter(([,q])=>q>0));
+function guardarPlato(actualizar){
+  const nombre=nombreAGuardar.trim()||sugerirNombre();
+  if(actualizar){const p=platos.find(p=>p.id===armado.platoId);p.nombre=nombre;p.items=itemsElegidos();toast('Guardado');}
+  else{const p={id:nextId++,plantilla:armado.plantilla,nombre,items:itemsElegidos()};platos.unshift(p);armado.platoId=p.id;toast('Guardado en Platos');}
+  // Guardado desde lo que comiste: esa entrada pasa a ser el plato nuevo
+  if(armado.origen==='entrada'){const e=buscarEntrada(armado.entrada);e.platoId=armado.platoId;e.nombre=nombre;irAPestana('diario');}
+  else irAPestana('comida');
+}
+
+let toastTimer;
+let alDeshacer=null;
+function toast(txt,deshacer){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=txt;
+  alDeshacer=deshacer??null;if(deshacer){const b=document.createElement('button');b.dataset.deshacer='';b.textContent='Deshacer';t.appendChild(b);}
+  document.body.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),deshacer?4000:2200);}
+function bump(){const p=document.querySelector('#hero > *');if(!p)return;p.classList.add('bump');setTimeout(()=>p.classList.remove('bump'),180);}
+function cambiarCantidad(key,delta){armado.items[key]=Math.max(0,(armado.items[key]||0)+delta);const y=scrollY;renderArmador();scrollTo(0,y);bump();}
+
+// ---- Eventos ----
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;const d=el.dataset;
+  if(d.tab){irAPestana(d.tab);}
+  else if('volver' in d){volver();}
+  else if(d.seccion){seccion=d.seccion;render();}
+  else if('perfil' in d){toast('Perfil: próximamente');}
+  else if(d.dia){elegirDia(d.dia);navegar('principal');}
+  else if(d.bebidaPrincipal){const key=d.bebidaPrincipal;principal.bebida=principal.bebida===key?null:key;mantenerScroll(renderPrincipal);}
+  else if(d.capa){const [zona,id]=d.capa.split(":");principal[zona]=principal[zona]===id?null:id;mantenerScroll(renderPrincipal);}
+  else if(d.diaSemana){diaVisto=+d.diaSemana;mantenerScroll(render);}
+  else if('cerrarDia' in d){hoyCerrado=true;mantenerScroll(render);toast('Día cerrado');}
+  else if('reabrir' in d){if(diaVisto===INDICE_HOY){hoyCerrado=false;mantenerScroll(render);}toast(diaVisto===INDICE_HOY?'Día reabierto':'En el mockup los días pasados son de ejemplo');}
+  else if(d.abrirMomento){navegar('momento',{momento:d.abrirMomento});}
+  else if(d.verMomento){const k=d.verMomento;momentosVistos.has(k)?momentosVistos.delete(k):momentosVistos.add(k);mantenerScroll(render);}
+  else if(d.anotar){anotar(+d.anotar,d.momento);}
+  else if(d.guardarHoy){guardarEntradaComoPlato(d.guardarHoy);}
+  else if(d.editarHoy){cambiarCantidadAnotada(d.editarHoy);}
+  else if(d.quitarHoy){quitarDeHoy(d.quitarHoy);}
+  else if(d.restar){restarPlato(+d.restar,d.momento);}
+  else if('deshacer' in d){alDeshacer?.();}
+
+  else if(d.armar){armarNuevo(momento(d.armar).grupo,d.armar);}
+  else if(d.armarGrupo){armarNuevo(d.armarGrupo,null);}
+  else if(d.detalle){abrirDetalle(+d.detalle);}
+  else if(d.detalleMomento){actual().momento=d.detalleMomento;mantenerScroll(render);}
+  else if(d.editar){const p=platos.find(p=>p.id==d.editar);abrirArmador(p.plantilla,p,null);}
+  else if(d.nuevo){abrirArmador(d.nuevo,null,actual().momento);}
+  else if(d.mas){cambiarCantidad(d.mas,paso(d.mas));}
+  else if(d.menos){cambiarCantidad(d.menos,-paso(d.menos));}
+  else if('macros' in d){macrosAbiertos=!macrosAbiertos;renderTotal();}
+  else if('guardar' in d){abrirGuardar();}
+  else if('comi' in d){comiEsto();}
+  else if('comoNuevo' in d){guardarPlato(false);}
+  else if('actualizar' in d){guardarPlato(true);}
+  else if('cargar' in d){abrirCarga(d.cargar||null);}
+  else if(d.filtro){carga.filtro=d.filtro;carga.alimento=null;mantenerScroll(renderCarga);}
+  else if(d.alimento){carga.alimento=d.alimento;mantenerScroll(renderCarga);}
+  else if(d.recipiente){carga.recipiente=d.recipiente==='nuevo'?'nuevo':+d.recipiente;carga.recMl='';mantenerScroll(renderCarga);}
+  else if(d.filtroRecipiente){filtroRecipiente=d.filtroRecipiente;mantenerScroll(render);}
+  else if('infoMedidas' in d){infoMedidasAbierta=!infoMedidasAbierta;mantenerScroll(render);}
+  else if('nuevoRecipiente' in d){abrirRecipiente(null);}
+  else if(d.editarRecipiente){abrirRecipiente(+d.editarRecipiente);}
+  else if(d.tipo){editRecipiente.tipo=d.tipo;mantenerScroll(renderRecipiente);}
+  else if(d.cuchara){editRecipiente.cuchara=d.cuchara;mantenerScroll(renderRecipiente);}
+  else if('guardarRecipiente' in d){guardarRecipiente();}
+  else if('guardarMedida' in d){guardarMedida();}
+});
+render();
+</script>

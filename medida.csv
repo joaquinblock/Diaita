@@ -1,0 +1,47 @@
+id,slug,alimento_id,recipiente_id,nombre,cantidad,factor_comestible,verificada
+1,huevo-grande-entero,1,,Huevo grande entero (80 g con cáscara),80,0.88,true
+2,huevo-mediano-entero,1,,Huevo mediano entero (70 g con cáscara),70,0.88,true
+3,clara-huevo-grande,2,,Clara de huevo grande (80 g con cáscara),80,0.58,true
+4,clara-huevo-mediano,2,,Clara de huevo mediano (70 g con cáscara),70,0.58,true
+5,yema-huevo-grande,3,,Yema de huevo grande (80 g con cáscara),80,0.3,true
+6,yema-huevo-mediano,3,,Yema de huevo mediano (70 g con cáscara),70,0.3,true
+7,manzana-179g-entera,4,,Manzana entera (179 g),179,0.9,true
+8,banana-172g-con-cascara,5,,Banana con cáscara (172 g),172,0.64,true
+9,banana-pelada-1g,5,,Banana pelada (por gramo),1,1,true
+10,avena-taza-sapito-100g,6,1,Taza sapito (mín),100,1,true
+11,avena-taza-sapito-110g,6,1,Taza sapito (máx),110,1,true
+12,avena-taza-pera-80g,6,2,Taza pera con florcitas,80,1,true
+13,leche-vaso-200ml,7,3,Vaso,200,1,true
+14,leche-taza-mariposa-370ml,7,4,Taza grande de mariposa,370,1,true
+15,aceite-cuchara-sopera,54,5,Cuchara sopera,15,1,true
+16,aceite-cuchara-mediana,54,6,Cuchara mediana (de postre),10,1,true
+17,leche-taza-sapito-300ml,7,1,Taza sapito,300,1,true
+19,leche-taza-blanca-300ml,7,10,Taza blanca,300,1,true
+20,leche-taza-mafalda-350ml,7,11,Taza de Mafalda,350,1,true
+21,tostadita-mignon-7g,58,,Tostadita de mignon (7 g),7,1,true
+22,pan-lactal-integral-fargo-rebanada,43,,Rebanada (del rótulo: 52 g = 2 rebanadas),26,1,true
+23,pan-integral-cero-cero-bimbo-rebanada,44,,Rebanada (del rótulo: 50 g = 2 rebanadas),25,1,true
+24,pan-artesano-integral-bimbo-rebanada,45,,Rebanada (del rótulo: 38 g = 1 rebanada),38,1,true
+25,pan-integral-semillas-panacity-rebanada,46,,Rebanada (del rótulo: 50 g = 2 rodajas),25,1,true
+26,pan-integral-5-semillas-rebanada,47,,Rebanada (del rótulo: 50 g = 1½ rebanadas),33,1,true
+27,pan-integral-grano-entero-bimbo-rebanada,48,,Rebanada (del rótulo: 50 g = 2 rebanadas),25,1,true
+28,pan-casero-premezcla-rodaja,56,,Rodaja (un poco más gruesa que la de Bimbo),75,1,false
+29,queso-cremon-doble-crema-feta,36,,Feta mediana,20,1,true
+30,queso-cremon-cremoso-feta,37,,Feta mediana,20,1,true
+31,dulce-de-leche-cucharada-colmada,55,7,Cucharada colmada,25,1,false
+32,miel-cucharada-colmada,9,7,Cucharada colmada,25,1,false
+33,mermelada-ciruela-cucharada-colmada,38,7,Cucharada colmada,25,1,false
+34,mermelada-frutilla-cucharada-colmada,39,7,Cucharada colmada,25,1,false
+35,mermelada-durazno-light-cucharada-colmada,40,7,Cucharada colmada,25,1,false
+36,azucar-cuchara-tang,57,8,Cuchara verde de Tang,10,1,false
+37,aceite-chorro-a-ojo,54,,Chorro a ojo (≈ 2 cucharas soperas),30,1,false
+38,leche-taza-cafe-240ml,7,12,Taza que dice Café,240,1,true
+39,pan-panchos-bimbo-unidad,49,,Unidad (1 pan del rótulo),35,1,true
+40,pan-hamburguesa-artesano-bimbo-unidad,50,,Unidad (1 pan del rótulo),90,1,true
+41,pan-hamburguesa-bimbo-unidad,51,,Unidad (1 pan del rótulo),53,1,true
+42,queso-cremon-doble-crema-rebanada-chica,36,,Feta chica,10,1,true
+43,queso-cremon-cremoso-rebanada-chica,37,,Feta chica,10,1,true
+44,queso-cremon-doble-crema-porcion,36,,Porción del rótulo,30,1,true
+45,queso-cremon-cremoso-porcion,37,,Porción del rótulo,30,1,true
+46,coca-cola-vaso-200ml,41,3,Vaso,200,1,true
+47,aquarius-pera-vaso-200ml,59,3,Vaso,200,1,true

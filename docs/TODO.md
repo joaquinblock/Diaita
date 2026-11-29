@@ -1,0 +1,18 @@
+# TODO
+
+Trabajo fuera del alcance del ticket en curso, para tomar en otro ticket.
+
+## Datos de alimentos y medidas
+
+Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-organizacion-de-la-app.md).
+
+- [ ] (Medio) **Pan casero:** pesar el pan entero al salir del horno y una rodaja. Con 500 g da 421 kcal cada 100 g; con 750 g, 281.
+- [ ] (Medio) **Mignon tostado:** faltan grasas, carbos, azúcares y fibra.
+- [ ] (Medio) **Factor de colmada** para dulce de leche, miel, mermelada, avena y azúcar en cuchara ([ADR 0003](adr/0003-alimentos-y-medidas.md), pendiente).
+- [ ] (Bajo) **Chorro de aceite:** pesar la botella antes y después.
+- [ ] (Bajo) **Cuchara verde de Tang:** es un medidor, así que hay que medirla con agua; hoy tiene 11 ml estimados.
+- [ ] (Medio) **Densidades** del resto de los alimentos que van en recipiente (dulce de leche, miel, mermeladas, harina, arroz), crudos y cocidos, con su fuente.
+
+## Motor de gasto energético
+
+- [ ] (Medio) **Fase 2: recalibración con el peso (TDEE empírico).** Ya decidida en el [ADR 0001](adr/0001-gasto-energetico.md), punto 4. Depende del registro de comidas y del de pesajes. Antes de implementarla, cerrar el pendiente de cómo se trata el repunte de agua al empezar una pausa o el mantenimiento.

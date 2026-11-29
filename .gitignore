@@ -1,0 +1,8 @@
+.env
+
+# Cachés del recolector de envasados (se regeneran con recolectar.py)
+herramientas/envasados/datos/jumbo_busquedas/
+herramientas/envasados/datos/off/
+
+# Python
+__pycache__/

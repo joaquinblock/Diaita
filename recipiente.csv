@@ -1,0 +1,12 @@
+id,slug,nombre,capacidad_ml
+1,taza-sapito,Taza sapito,300
+2,taza-pera,Taza pera con florcitas,220
+3,vaso,Vaso,200
+4,taza-mariposa,Taza grande de mariposa,370
+5,cuchara-sopera,Cuchara sopera,15
+6,cuchara-mediana,Cuchara mediana (de postre),10
+7,cuchara-servir,Cuchara de servir (Essen roja o Tramontina de madera),13.5
+8,cuchara-tang,Cuchara verde de Tang,11
+10,taza-blanca,Taza blanca,300
+11,taza-mafalda,Taza de Mafalda,350
+12,taza-cafe,Taza que dice Café,240

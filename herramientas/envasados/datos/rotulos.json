@@ -1,0 +1,142 @@
+{
+ "7790742363008": {
+  "valores": {
+   "kcal": 57,
+   "proteinas_g": 3.0,
+   "carbohidratos_g": 4.5,
+   "grasas_g": 3.0,
+   "grasas_saturadas_g": 1.9,
+   "azucares_g": 4.5,
+   "fibra_g": 0,
+   "sodio_mg": 49
+  },
+  "imagen": "https://jumboargentina.vteximg.com.br/arquivos/ids/853638/Leche-Uat-Serenisima-3-1-Lt-2-958307.jpg",
+  "nota": "Rótulo con columna por 100 ml. OFF tenía los valores de 200 ml."
+ },
+ "7791337010000": {
+  "valores": {
+   "kcal": 82.5,
+   "proteinas_g": 6.5,
+   "carbohidratos_g": 8.5,
+   "grasas_g": 2.5,
+   "grasas_saturadas_g": 1.45,
+   "azucares_g": 7.5,
+   "fibra_g": 0.0,
+   "sodio_mg": 82.0
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/133/701/0000/nutrition_es.52.400.jpg",
+  "nota": "Foto de OFF, porción 200 g. No coincide ni Jumbo ni OFF: posible cambio de receta."
+ },
+ "7791337010727": {
+  "valores": {
+   "kcal": 61.67,
+   "proteinas_g": 5.42,
+   "carbohidratos_g": 7.5,
+   "grasas_g": 1.08,
+   "grasas_saturadas_g": 0.67,
+   "azucares_g": 6.42,
+   "fibra_g": 0.0,
+   "sodio_mg": 69.17
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/133/701/0727/nutrition_es.12.400.jpg",
+  "nota": "Foto de OFF, porción 120 g. Coincide con Jumbo ÷ porción."
+ },
+ "7792052075046": {
+  "valores": {
+   "kcal": 133.33,
+   "proteinas_g": 13.33,
+   "carbohidratos_g": 0.0,
+   "grasas_g": 9.07,
+   "grasas_saturadas_g": 2.59,
+   "azucares_g": 0.0,
+   "fibra_g": 0.0,
+   "sodio_mg": 201.85
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/205/207/5046/nutrition_es.10.400.jpg",
+  "nota": "Foto de OFF, porción 54 g (1 huevo). OFF cargó los kJ como kcal."
+ },
+ "7790670050667": {
+  "valores": {
+   "kcal": 266.25,
+   "proteinas_g": 20.0,
+   "carbohidratos_g": 1.62,
+   "grasas_g": 20.0,
+   "grasas_saturadas_g": 10.12,
+   "azucares_g": 1.5,
+   "fibra_g": 2.0,
+   "sodio_mg": 621.25
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/067/005/0667/nutrition_pl.3.400.jpg",
+  "nota": "Foto de OFF, porción 80 g. Jumbo dice 193 kcal por porción: confirmá con el paquete actual."
+ },
+ "7793890261486": {
+  "valores": {
+   "kcal": 242.37,
+   "proteinas_g": 13.05,
+   "carbohidratos_g": 40.68,
+   "grasas_g": 3.05,
+   "grasas_saturadas_g": 0.51,
+   "azucares_g": 5.76,
+   "fibra_g": 5.42,
+   "sodio_mg": 228.81
+  },
+  "imagen": "https://jumboargentina.vteximg.com.br/arquivos/ids/926244/21730102026-2.jpg",
+  "nota": "Foto de Jumbo, porción 59 g: carbohidratos 24, proteínas 7,7 y grasas 1,8 coinciden con Jumbo ÷ porción. OFF tenía mal las kcal."
+ },
+ "7790670050650": {
+  "valores": {
+   "kcal": 266.25,
+   "proteinas_g": 20.0,
+   "carbohidratos_g": 1.62,
+   "grasas_g": 20.0,
+   "grasas_saturadas_g": 10.12,
+   "azucares_g": 1.5,
+   "fibra_g": 2.0,
+   "sodio_mg": 621.25
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/067/005/0650/nutrition_es.20.400.jpg",
+  "nota": "Foto de OFF, porción 80 g. Jumbo dice 193 kcal por porción: confirmá con el paquete actual."
+ },
+ "7790199604587": {
+  "valores": {
+   "kcal": 373.33,
+   "proteinas_g": 13.0,
+   "carbohidratos_g": 63.33,
+   "grasas_g": 8.33,
+   "grasas_saturadas_g": 2.67,
+   "azucares_g": 0.0,
+   "fibra_g": 15.0,
+   "sodio_mg": 53.33
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/019/960/4587/nutrition_es.13.400.jpg",
+  "nota": "Foto de OFF, porción 30 g. Coincide con OFF; Jumbo tenía valores de otra versión."
+ },
+ "8410234221058": {
+  "valores": {
+   "kcal": 240,
+   "proteinas_g": 24,
+   "carbohidratos_g": 0,
+   "grasas_g": 16,
+   "grasas_saturadas_g": 2.3,
+   "azucares_g": 0,
+   "fibra_g": 0,
+   "sodio_mg": 510
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/841/023/422/1058/nutrition_es.19.400.jpg",
+  "nota": "Foto de OFF, por 100 g. Ni Jumbo ni OFF coincidían."
+ },
+ "7798013100697": {
+  "valores": {
+   "kcal": 452.5,
+   "proteinas_g": 24.75,
+   "carbohidratos_g": 2.25,
+   "grasas_g": 37.5,
+   "grasas_saturadas_g": 13.75,
+   "azucares_g": null,
+   "fibra_g": 6.0,
+   "sodio_mg": 1480.0
+  },
+  "imagen": "https://images.openfoodfacts.org/images/products/779/801/310/0697/nutrition_es.8.400.jpg",
+  "nota": "Foto de OFF: 181 kcal por porción de 40 g = Jumbo ÷ porción."
+ }
+}

@@ -1,0 +1,22 @@
+id,alimento_id,nombre,peso_min_g,peso_max_g,fuente
+1,1,Chico (N° 4),42,48,SENASA: 42 a 47.9 g con cáscara
+2,1,Mediano (N° 3),48,54,SENASA: 48 a 53.9 g con cáscara
+3,1,Grande (N° 2),54,62,SENASA: 54 a 61.9 g con cáscara
+4,1,Extra grande (N° 1),62,,SENASA: 62 g o más con cáscara
+5,5,Extra chica,,142,USDA FDC 173944: 81 g de pulpa; corte en 91 g de pulpa / 0.64
+6,5,Chica,142,171,USDA FDC 173944: 101 g de pulpa; cortes en 91 y 109.5 g de pulpa / 0.64
+7,5,Mediana,171,198,USDA FDC 173944: 118 g de pulpa; cortes en 109.5 y 127 g de pulpa / 0.64
+8,5,Grande,198,225,USDA FDC 173944: 136 g de pulpa; cortes en 127 y 144 g de pulpa / 0.64
+9,5,Extra grande,225,,USDA FDC 173944: 152 g de pulpa; corte en 144 g de pulpa / 0.64
+10,4,Extra chica,,139,USDA FDC 171688: 101 g comestibles; corte en 125 g / 0.9
+11,4,Chica,139,184,USDA FDC 171688: 149 g comestibles; cortes en 125 y 165.5 g / 0.9
+12,4,Mediana,184,225,USDA FDC 171688: 182 g comestibles; cortes en 165.5 y 202.5 g / 0.9
+13,4,Grande,225,,USDA FDC 171688: 223 g comestibles; corte en 202.5 g / 0.9
+14,36,Feta chica,,17.5,"Referencia de uso común, no oficial: 10 a 15 g"
+15,36,Feta mediana,17.5,27.5,"Referencia de uso común, no oficial: 20 a 25 g"
+16,36,Porción del rótulo,27.5,35,Porción de 30 g del rótulo (CAA)
+17,36,Feta grande,35,,"Referencia de uso común, no oficial: 40 a 50 g o más"
+18,37,Feta chica,,17.5,"Referencia de uso común, no oficial: 10 a 15 g"
+19,37,Feta mediana,17.5,27.5,"Referencia de uso común, no oficial: 20 a 25 g"
+20,37,Porción del rótulo,27.5,35,Porción de 30 g del rótulo (CAA)
+21,37,Feta grande,35,,"Referencia de uso común, no oficial: 40 a 50 g o más"

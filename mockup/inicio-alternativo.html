@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inicio · propuesta tablero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --niebla:#F1F2F5;      /* fondo: frío y neutro, no cansa */
+  --blanco:#FFFFFF;
+  --tinta:#1A1F2E;
+  --grafito:#232A3B;     /* el tablero del auto */
+  --grafito-claro:#3A4357;
+  --violeta:#5B3CC4;     /* marca: fuera del semáforo y del celeste */
+  --gris:#5A6072;
+  --linea:#DFE1E8;
+  --zona-ok:#59BD5B;--zona-mid:#FFC50C;--zona-warn:#FF8A1F;--zona-bad:#F93D2B;
+  --macro:#5ABCF7;
+  --num:'Saira Condensed',system-ui,sans-serif;
+  --texto:'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--niebla);color:var(--tinta);font:400 1rem/1.45 var(--texto);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--violeta);outline-offset:2px;border-radius:10px}
+.app{max-width:430px;margin:0 auto;padding:20px 18px 110px;display:flex;flex-direction:column;gap:22px}
+
+/* Encabezado */
+.top{display:flex;align-items:center;justify-content:space-between}
+.top h1{font:700 2rem/1 var(--num);letter-spacing:.01em}
+.top p{color:var(--gris);font-size:.95rem;margin-top:4px}
+.perfil{width:44px;height:44px;border-radius:50%;border:0;background:var(--blanco);display:grid;place-items:center;box-shadow:0 1px 0 var(--linea)}
+
+/* Semana: fila sobria, el día elegido se marca con forma */
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dia{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;border-radius:14px;min-height:44px}
+.dia .l{font-size:.8rem;color:var(--gris)}
+.dia .n{font:600 1.25rem/1.1 var(--num)}
+.dia .k{font:500 .8rem/1.2 var(--num);color:var(--gris);font-variant-numeric:tabular-nums}
+.dia.futuro .n,.dia.futuro .k{color:#9AA0B0}
+.dia .p{width:8px;height:8px;border-radius:50%;margin-top:4px}
+.dia .p.abierto{border:1.5px solid var(--gris)}
+.dia[aria-selected="true"]{background:var(--blanco);box-shadow:inset 0 0 0 2px var(--tinta)}
+
+/* El tablero: lo único que grita */
+.tablero{background:var(--grafito);color:#EEF0F6;border-radius:28px;padding:20px 18px 22px;display:flex;flex-direction:column;gap:18px}
+.reloj{display:grid;grid-template-columns:1fr 2.4fr 1fr;align-items:end}
+.lado{display:flex;flex-direction:column;align-items:center;padding-bottom:30px}
+.lado b{font:600 1.45rem/1 var(--num);font-variant-numeric:tabular-nums}
+.lado span{font-size:.8rem;color:#AEB4C4;margin-top:4px}
+.dial{position:relative}
+.dial svg{width:100%;height:auto;display:block;overflow:visible}
+.aguja{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:120px 120px}
+@media (prefers-reduced-motion:reduce){.aguja{transition:none}}
+.resto{text-align:center;margin-top:-8px}
+.resto b{display:block;font:700 2.9rem/1 var(--num);font-variant-numeric:tabular-nums}
+.resto span{font-size:.85rem;color:#AEB4C4}
+.veredicto{align-self:center;color:var(--tinta);font:700 1.1rem/1 var(--num);letter-spacing:.02em;padding:9px 18px;border-radius:999px}
+.zona-ok{background:var(--zona-ok)}.zona-mid{background:var(--zona-mid)}.zona-warn{background:var(--zona-warn)}.zona-bad{background:var(--zona-bad)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:16px;border-top:1px solid var(--grafito-claro)}
+.macro{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:#AEB4C4}
+.macro .pista{height:6px;border-radius:6px;background:var(--grafito-claro);overflow:hidden}
+.macro .relleno{height:100%;border-radius:6px;background:var(--macro)}
+.macro b{font:600 1rem/1 var(--num);color:#EEF0F6;font-variant-numeric:tabular-nums}
+.meta{font-size:.85rem;color:#AEB4C4;text-align:center}
+
+/* Acciones */
+.acciones{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.principal{border:0;background:var(--violeta);color:#fff;font-weight:700;font-size:1.05rem;min-height:54px;border-radius:16px}
+.secundario{border:0;background:none;color:var(--violeta);font-weight:700;min-height:44px}
+.aviso{font-size:.85rem;color:var(--gris);text-align:center}
+
+/* Reporte de un día pasado */
+.porque{background:var(--blanco);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.porque h2,.despues h2{font:700 1.3rem/1.1 var(--num)}
+.porque p{color:var(--gris)}
+.vacio{background:var(--blanco);border-radius:20px;padding:22px 18px;color:var(--gris);text-align:center}
+
+/* Lo que viene: lista, no tarjetas */
+.despues{display:flex;flex-direction:column;gap:4px}
+.despues h2{margin-bottom:6px}
+.fila{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+.fila:last-child{border-bottom:0}
+.fila .ic{width:40px;height:40px;border-radius:12px;background:#E7E3F7;color:var(--violeta);display:grid;place-items:center;flex:none}
+.fila strong{display:block}
+.fila small{color:var(--gris);font-size:.88rem}
+
+/* Barra de abajo */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--blanco);border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+.tabs div{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:430px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.8rem;color:var(--gris);min-height:48px;justify-content:center}
+.tab[aria-current="page"]{color:var(--violeta);font-weight:700}
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<nav class="tabs" aria-label="Secciones"><div>
+  <button class="tab" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3v4M3 5h4"/></svg>Comida</button>
+  <button class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Gasto</button>
+</div></nav>
+<script>
+// Datos de ejemplo: la misma semana que el mockup principal
+const HOY=4;
+const SEMANA=[
+  {l:'L',n:23,nombre:'Lunes',meta:2300,comido:null},
+  {l:'M',n:24,nombre:'Martes',meta:2600,comido:3039,macros:{c:390,p:120,g:118},porque:'Lo que más sumó fue la cena: Pizza, 3 porciones, 1.400 kcal.'},
+  {l:'X',n:25,nombre:'Miércoles',meta:2100,comido:2140,macros:{c:250,p:138,g:66},porque:'Comiste cerca de tu meta, sin pasarte ni quedarte corto.'},
+  {l:'J',n:26,nombre:'Jueves',meta:2100,comido:1930,macros:{c:215,p:131,g:60},porque:'Comiste menos de lo que necesitabas. Quedarse corto seguido también frena el entrenamiento.'},
+  {l:'V',n:27,nombre:'Viernes',meta:2300,comido:1704,macros:{c:220,p:109,g:40}},
+  {l:'S',n:28,nombre:'Sábado',meta:2100,comido:null},
+  {l:'D',n:29,nombre:'Domingo',meta:2600,comido:null},
+];
+const METAS_MACROS={c:280,p:140,g:70};
+const ESCALA=1.3; // la escala sigue después de la meta para que pasarse se vea
+const ZONAS=[[.85,'bad'],[.9,'warn'],[.95,'mid'],[1.05,'ok'],[1.1,'mid'],[1.15,'warn'],[ESCALA,'bad']];
+let visto=HOY,hoyCerrado=false;
+
+const miles=n=>Math.round(n).toLocaleString('es-AR');
+const cerrado=i=>i<HOY||(i===HOY&&hoyCerrado);
+const zonaDe=x=>(ZONAS.find(([hasta])=>x<hasta)??ZONAS.at(-1))[1];
+function veredicto(comido,meta){
+  const z=zonaDe(comido/meta),dif=comido-meta;
+  if(z==='ok')return {z,txt:'✓ En tu meta'};
+  return dif>0?{z,txt:`↑ Te pasaste ${miles(dif)} kcal`}:{z,txt:`↓ Te faltaron ${miles(-dif)} kcal`};
+}
+
+// Geometría del dial: semicírculo de 0 a 1,3 × la meta
+const C=120,R=96;
+function punto(f,r){const a=Math.PI*(1-Math.min(Math.max(f,0),ESCALA)/ESCALA);return [C+r*Math.cos(a),C-r*Math.sin(a)];}
+function arco(desde,hasta,r){const [x1,y1]=punto(desde,r),[x2,y2]=punto(hasta,r);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;}
+function dial(comido,meta,estaCerrado){
+  let bandas='';
+  if(estaCerrado){let desde=0;for(const [hasta,z] of ZONAS){bandas+=`<path d="${arco(desde,hasta,R)}" stroke="var(--zona-${z})" stroke-width="14" fill="none"/>`;desde=hasta;}}
+  else bandas=`<path d="${arco(0,ESCALA,R)}" stroke="var(--grafito-claro)" stroke-width="14" fill="none"/>`;
+  let marcas='';
+  for(let k=0;k<=13;k++){const f=k/10,mayor=k%5===0||k===10;const [x1,y1]=punto(f,R-12),[x2,y2]=punto(f,R-(mayor?24:18));
+    marcas+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${k===10?'#fff':'#8C93A6'}" stroke-width="${k===10?3:mayor?2:1.2}" stroke-linecap="round"/>`;}
+  const [vx,vy]=punto(0,R-38),[lx,ly]=punto(1,R-38);
+  const giro=(Math.min(comido/meta,ESCALA)/ESCALA)*180;
+  return `<svg viewBox="0 0 240 132" role="img" aria-label="${miles(comido)} de ${miles(meta)} kcal">
+    ${bandas}${marcas}
+    <text x="${vx}" y="${vy+4}" fill="#AEB4C4" font-family="Saira Condensed" font-weight="600" font-size="15" text-anchor="middle">V</text>
+    <text x="${lx}" y="${ly+4}" fill="#fff" font-family="Saira Condensed" font-weight="700" font-size="15" text-anchor="middle">L</text>
+    <g class="aguja" style="transform:rotate(${giro}deg)"><line x1="${C}" y1="${C}" x2="${C-R+6}" y2="${C}" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="${C}" cy="${C}" r="9" fill="var(--violeta)" stroke="#fff" stroke-width="2.5"/>
+  </svg>`;
+}
+
+function semana(){
+  return `<div class="semana" role="tablist" aria-label="Tu semana">${SEMANA.map((d,i)=>{
+    const futuro=i>HOY,v=d.comido!=null&&cerrado(i)?veredicto(d.comido,d.meta):null;
+    const punto=v?`zona-${v.z}`:i===HOY&&!hoyCerrado?'abierto':'';
+    const kcal=futuro?miles(d.meta):d.comido!=null?miles(d.comido):'—';
+    const etiqueta=`${d.nombre} ${d.n}: ${futuro?`meta ${kcal} kcal`:d.comido!=null?`${kcal} kcal${v?', '+v.txt.slice(2).toLowerCase():''}`:'sin datos'}`;
+    return `<button class="dia${futuro?' futuro':''}" role="tab" aria-selected="${visto===i}" data-dia="${i}" aria-label="${etiqueta}">
+      <span class="l">${d.l}</span><span class="n">${d.n}</span><span class="k">${kcal}</span><span class="p ${punto}" aria-hidden="true"></span></button>`;}).join('')}</div>`;
+}
+
+function tablero(i){
+  const d=SEMANA[i],c=cerrado(i),falta=d.meta-d.comido,v=veredicto(d.comido,d.meta);
+  const barra=(k,nombre)=>`<div class="macro">${nombre}<div class="pista"><div class="relleno" style="width:${Math.min(100,Math.round(d.macros[k]/METAS_MACROS[k]*100))}%"></div></div><b>${d.macros[k]} / ${METAS_MACROS[k]} g</b></div>`;
+  return `<section class="tablero" aria-live="polite">
+    <div class="reloj">
+      <div class="lado"><b>${miles(d.comido)}</b><span>Consumidas</span></div>
+      <div class="dial">${dial(d.comido,d.meta,c)}<div class="resto"><b>${miles(Math.abs(falta))}</b><span>${falta>=0?'Restantes':'De más'}</span></div></div>
+      <div class="lado"><b>—</b><span>Quemadas</span></div>
+    </div>
+    ${c?`<div class="veredicto zona-${v.z}">${v.txt}</div>`:''}
+    <p class="meta">Meta del ${d.nombre.toLowerCase()}: ${miles(d.meta)} kcal${c?', día cerrado':''}</p>
+    <div class="macros">${barra('c','Carbohidratos')}${barra('p','Proteínas')}${barra('g','Grasas')}</div>
+  </section>`;
+}
+
+function render(){
+  const d=SEMANA[visto];let cuerpo;
+  if(visto>HOY)cuerpo=`<p class="vacio">Todavía no llegó. Tu meta para ese día es de ${miles(d.meta)} kcal.</p>`;
+  else if(d.comido==null)cuerpo=`<p class="vacio">No anotaste nada ese día.</p>`;
+  else if(visto===HOY)cuerpo=tablero(visto)+`<div class="acciones">
+      <button class="principal">Anotar lo que comiste</button>
+      ${hoyCerrado?'<button class="secundario" data-reabrir>Reabrir el día</button>':'<button class="secundario" data-cerrar>Cerrar el día</button><p class="aviso">Si no lo cerrás, se cierra solo a las 00:00.</p>'}</div>`;
+  else cuerpo=tablero(visto)+`<section class="porque"><h2>Por qué</h2><p>${d.porque}</p></section>`;
+  document.getElementById('app').innerHTML=`
+    <header class="top"><div><h1>${visto===HOY?'Tu día':d.nombre+' '+d.n}</h1><p>${visto===HOY?'Viernes 27 de noviembre':'Tocá hoy para volver'}</p></div>
+      <button class="perfil" aria-label="Perfil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
+    ${semana()}${cuerpo}
+    <section class="despues"><h2>Lo que viene</h2>
+      <div class="fila"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><strong>Gasto energético</strong><small>Armás tu semana con tus entrenamientos y la meta de cada día se calcula sola.</small></div></div>
+      <div class="fila"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><strong>Reporte para tu nutricionista</strong><small>Tu semana en una hoja, lista para mandar.</small></div></div>
+    </section>`;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dia!=null){visto=+b.dataset.dia;render();}
+  else if('cerrar' in b.dataset){hoyCerrado=true;render();}
+  else if('reabrir' in b.dataset){hoyCerrado=false;render();}
+});
+render();
+</script>
+</body>
+</html>

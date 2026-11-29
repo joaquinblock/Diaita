@@ -1,0 +1,665 @@
+{
+ "77973986": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7790742363107": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742358608": {
+  "accion": "aprobar",
+  "nota": "Esta mal en proteinas, la nueva formula es de 52g por litro, osea 5.2 los 100ml y 10.4 los 200ml",
+  "valores": {
+   "proteinas_g": 5.2
+  }
+ },
+ "7790742333605": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742363008": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052175609": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052999137": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742335609": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7794820903117": {
+  "accion": "sacar",
+  "nota": "Sacalo directamente"
+ },
+ "7791058000816": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742335500": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742348005": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052098076": {
+  "accion": "sacar",
+  "nota": "sacalo directamente"
+ },
+ "7790742348302": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742352200": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052098069": {
+  "accion": "sacar",
+  "nota": "sacalo directamente"
+ },
+ "7790742192103": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742192301": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742352101": {
+  "accion": "aprobar",
+  "nota": "la que viene en sachet ahora es de 52gr el litro asique o corregir sachet o dejar la de 52gr el litro",
+  "valores": {
+   "proteinas_g": 5.2
+  }
+ },
+ "7791337007802": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337007819": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742358509": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "8445291395961": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337007253": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337007260": {
+  "accion": "aprobar",
+  "nota": "la que esta bien es la de 73 la de litro",
+  "valores": {
+   "kcal": 73,
+   "proteinas_g": 3.3,
+   "carbohidratos_g": 12.5,
+   "grasas_g": 1.1,
+   "grasas_saturadas_g": 0.75,
+   "azucares_g": 12.1,
+   "fibra_g": 0.3,
+   "sodio_mg": 69.0
+  }
+ },
+ "7798338291803": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337007918": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742340306": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337007949": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7898994972112": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742341600": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "8445291171138": {
+  "accion": "sacar",
+  "nota": "Sacar directamente"
+ },
+ "8445290702234": {
+  "accion": "sacar",
+  "nota": "Sacar directamente"
+ },
+ "7792052180917": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052180900": {
+  "accion": "sacar",
+  "nota": "Sacar"
+ },
+ "8445290883858": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337009660": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010772": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009677": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337939813": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009820": {
+  "accion": "aprobar",
+  "nota": "Eegir jumbo pero elegir la porcion, 190g esta bien"
+ },
+ "7791337010307": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010765": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010314": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010321": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010468": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010475": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337008571": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337008564": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7794820902721": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7794820903711": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010291": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010338": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7798136870675": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010017": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009998": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009950": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010000": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009943": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337009974": {
+  "accion": "aprobar",
+  "nota": "elegir la porcion"
+ },
+ "7791337010369": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010215": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010413": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010420": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010727": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010925": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010932": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337010833": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061491": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061507": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061361": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061439": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061422": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337061385": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790742373205": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052181235": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7794990879656": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7793913013412": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052181242": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791337060944": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7792052097888": {
+  "accion": "aprobar",
+  "nota": "",
+  "valores": {
+   "kcal": 313.33,
+   "proteinas_g": 22.67,
+   "carbohidratos_g": 1.0,
+   "grasas_g": 24.33,
+   "grasas_saturadas_g": 15.0,
+   "azucares_g": 1.0,
+   "fibra_g": 0.0,
+   "sodio_mg": 476.67
+  }
+ },
+ "7790742239907": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7798041520221": {
+  "accion": "sacar",
+  "nota": "Sacar"
+ },
+ "7792052098120": {
+  "accion": "sacar",
+  "nota": "Sacar"
+ },
+ "7796953113166": {
+  "accion": "aprobar",
+  "nota": "Lo que esta bien es el jumbotal cual por porcion osea 56 kcal ... por 4 fetas (40g) verificado con rotulo",
+  "porcion": {
+   "cantidad": 40,
+   "texto": "4 fetas"
+  }
+ },
+ "8004690950043": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7792052170802": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7790580132422": {
+  "accion": "aprobar",
+  "nota": "azucares 1.0 dice , OFF es la que mas es se acerca cada 100. En lo unico que le erra OFF es en la azucar, dejar OFF. Y poner el valor tambien de la porcion",
+  "valores": {
+   "kcal": 55,
+   "proteinas_g": 3.6,
+   "carbohidratos_g": 6,
+   "grasas_g": 1.9,
+   "grasas_saturadas_g": 0.5,
+   "azucares_g": 1.0,
+   "fibra_g": 2.8,
+   "sodio_mg": 12.0
+  },
+  "porcion": {
+   "cantidad": 130,
+   "texto": "1/2 taza escurrido"
+  }
+ },
+ "7793360132414": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790380020172": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7790380016199": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7798174970016": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7792540294607": {
+  "accion": "aprobar",
+  "nota": "dejar jumbo pero dejar la porcion 20kcal por 5gr cucharada de te",
+  "valores": {
+   "kcal": 400,
+   "proteinas_g": 0,
+   "carbohidratos_g": 100,
+   "grasas_g": 0,
+   "azucares_g": 100
+  },
+  "porcion": {
+   "cantidad": 5,
+   "texto": "1 cucharadita de té"
+  }
+ },
+ "7790580132163": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7793360131400": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7791813434016": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7891000434239": {
+  "accion": "sacar",
+  "nota": ""
+ },
+ "7793704000911": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7798141972371": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7790895012266": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790895001000": {
+  "accion": "aprobar",
+  "nota": ""
+ },
+ "7790040613706": {
+  "accion": "sacar",
+  "nota": "saar"
+ },
+ "7790895650833": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7622202370045": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7622300742584": {
+  "accion": "sacar",
+  "nota": "sacar"
+ },
+ "7790070100764": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 8 kcal por sobre de 3 g (1 taza preparada); Jumbo ÷ porción.",
+  "valores": {
+   "kcal": 266.67,
+   "proteinas_g": 56.67,
+   "carbohidratos_g": 0.0,
+   "grasas_g": 0.0,
+   "grasas_saturadas_g": 0.0,
+   "azucares_g": 0.0,
+   "fibra_g": null,
+   "sodio_mg": 4366.67
+  },
+  "porcion": {
+   "cantidad": 3,
+   "texto": "1 sobre, 1 taza preparada"
+  }
+ },
+ "7790070100771": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 8 kcal por sobre de 3 g (1 taza preparada); Jumbo ÷ porción.",
+  "valores": {
+   "kcal": 266.67,
+   "proteinas_g": 56.67,
+   "carbohidratos_g": 0.0,
+   "grasas_g": 0.0,
+   "grasas_saturadas_g": 0.0,
+   "azucares_g": 0.0,
+   "fibra_g": 0.0,
+   "sodio_mg": 4366.67
+  },
+  "porcion": {
+   "cantidad": 3,
+   "texto": "1 sobre, 1 taza preparada"
+  }
+ },
+ "7790070100788": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 8 kcal por sobre de 3 g (1 taza preparada); Jumbo ÷ porción.",
+  "valores": {
+   "kcal": 266.67,
+   "proteinas_g": 56.67,
+   "carbohidratos_g": 0.0,
+   "grasas_g": 0.0,
+   "grasas_saturadas_g": 0.0,
+   "azucares_g": 0.0,
+   "fibra_g": 0.0,
+   "sodio_mg": 4366.67
+  },
+  "porcion": {
+   "cantidad": 3,
+   "texto": "1 sobre, 1 taza preparada"
+  }
+ },
+ "7798256540274": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: kcal por porción de 40 g; Jumbo ÷ porción da ~105 kcal/100 g, normal en tofu.",
+  "valores": {
+   "kcal": 107.5,
+   "proteinas_g": 17.5,
+   "carbohidratos_g": 6.5,
+   "grasas_g": 2.5,
+   "grasas_saturadas_g": 0.0,
+   "azucares_g": 0.0,
+   "fibra_g": 0.0,
+   "sodio_mg": 0.0
+  }
+ },
+ "7798256540205": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: kcal por porción de 40 g; Jumbo ÷ porción da ~105 kcal/100 g, normal en tofu.",
+  "valores": {
+   "kcal": 97.5,
+   "proteinas_g": 17.5,
+   "carbohidratos_g": 6.5,
+   "grasas_g": 1.5,
+   "grasas_saturadas_g": 0.0,
+   "azucares_g": 0.0,
+   "fibra_g": 1.75,
+   "sodio_mg": 55.0
+  }
+ },
+ "7792052099387": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 38 kcal por 15 g = 253/100 g, igual al hummus Kyros confirmado.",
+  "valores": {
+   "kcal": 253.33,
+   "proteinas_g": 6.0,
+   "carbohidratos_g": 17.33,
+   "grasas_g": 18.0,
+   "grasas_saturadas_g": 2.0,
+   "azucares_g": 2.67,
+   "fibra_g": 5.33,
+   "sodio_mg": 386.67
+  }
+ },
+ "7792052099394": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 38 kcal por 15 g = 253/100 g, igual al hummus Kyros confirmado.",
+  "valores": {
+   "kcal": 253.33,
+   "proteinas_g": 6.0,
+   "carbohidratos_g": 17.33,
+   "grasas_g": 18.0,
+   "grasas_saturadas_g": 2.0,
+   "azucares_g": 2.67,
+   "fibra_g": 5.33,
+   "sodio_mg": 386.67
+  }
+ },
+ "7798040465158": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: OFF tiene los valores de la barra de 60 g; Jumbo está cada 100 g. Carbohidratos de OFF (20 g por barra).",
+  "valores": {
+   "kcal": 401.666666,
+   "proteinas_g": 33.3333333,
+   "carbohidratos_g": 33.33,
+   "grasas_g": 15,
+   "grasas_saturadas_g": 5.33333333,
+   "azucares_g": 16.6666666,
+   "fibra_g": 18.3333333,
+   "sodio_mg": 200
+  }
+ },
+ "7798101201909": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: 4·P+4·C+9·G cierra con Jumbo (327) y no con OFF (289).",
+  "valores": {
+   "kcal": 326.666666,
+   "proteinas_g": 33.3333333,
+   "carbohidratos_g": 16.6666666,
+   "grasas_g": 14,
+   "grasas_saturadas_g": 8,
+   "azucares_g": 5.33333333,
+   "fibra_g": 22.2222222,
+   "sodio_mg": 168.888888
+  }
+ },
+ "7790580143015": {
+  "accion": "aprobar",
+  "nota": "Claude, sin foto del rótulo: OFF trae todo en 0; Jumbo 503 kcal/100 g es normal en un amargo 60 %.",
+  "valores": {
+   "kcal": 503,
+   "proteinas_g": 6,
+   "carbohidratos_g": 60,
+   "grasas_g": 27,
+   "grasas_saturadas_g": 16,
+   "azucares_g": 41,
+   "fibra_g": 3.2,
+   "sodio_mg": 19
+  }
+ },
+ "7790625001027": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7891000379028": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7790580151713": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "77988263": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "77940131": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7798147780062": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7798138004757": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7798101208045": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ },
+ "7798333090043": {
+  "accion": "sacar",
+  "nota": "No coincidía y no se aprobó: sacado a pedido del usuario el 2026-11-28."
+ }
+}
