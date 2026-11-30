@@ -158,7 +158,7 @@ Cada número que usa la app para el gasto energético, la meta diaria y el repor
 ### Schoenfeld y Aragon (2018), cuánta proteína por comida
 
 - **Dice:** para aprovechar 1,6–2,2 g/kg por día, comer ≥ 0,4 g/kg por comida en ≥ 4 comidas.
-- **Tomamos:** 4 comidas por día por defecto.
+- **Tomamos:** 4 comidas por día por defecto, y 1,8 g/kg de proteína al mantener o ganar ([ADR 0001](../adr/0001-gasto-energetico.md)).
 - **Link:** https://pubmed.ncbi.nlm.nih.gov/29497353/
 
 <a id="trommelen-2023"></a>
@@ -182,7 +182,8 @@ Cada número que usa la app para el gasto energético, la meta diaria y el repor
 
 - **Dice:** bajar entre 0,5 y 1 % del peso por semana para conservar el músculo.
 - **Dice además:** la preparación de culturistas dura "tradicionalmente 2 a 4 meses", y cuanto más magro está el competidor, mayor es el riesgo de perder masa magra.
-- **Tomamos:** el rango del ritmo R (0,25 a 1 % por semana, por defecto 0,5), el límite rojo del déficit en 1 % por semana, el aviso pasados 4 meses y la aclaración de que cuanto más magro, más lento ([ADR 0001](../adr/0001-gasto-energetico.md)).
+- **Dice también:** en déficit, 2,3–3,1 g de proteína por kg de **masa magra**.
+- **Tomamos:** el rango del ritmo R (0,25 a 1 % por semana, por defecto 0,5), el límite rojo del déficit en 1 % por semana, el aviso pasados 4 meses, la aclaración de que cuanto más magro, más lento, y los 2,0 g/kg de peso de proteína al bajar, que con 15–20 % de grasa caen en ese rango ([ADR 0001](../adr/0001-gasto-energetico.md)).
 - **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492
 
 <a id="icecap-2021"></a>
@@ -210,7 +211,7 @@ Cada número que usa la app para el gasto energético, la meta diaria y el repor
 ### Iraki et al. (2019), nutrición de culturistas fuera de temporada
 
 - **Dice:** superávit de 10–20 % sobre el mantenimiento, para subir 0,25–0,5 % del peso por semana; los avanzados, más conservadores. Más superávit suma sobre todo grasa.
-- **Tomamos:** la zona verde del superávit.
+- **Tomamos:** el ritmo R para ganar (0,25 a 0,5 % por semana, por defecto 0,25) y, por ahora, la zona verde del superávit ([ADR 0001](../adr/0001-gasto-energetico.md)).
 - **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
 
 <a id="kcal-por-kg"></a>

@@ -159,6 +159,8 @@ con D los días de la ventana y ΔW el cambio de peso en esa ventana (punto 4.3)
 - **El primero llega con 14 días** de datos válidos. Después, la ventana es de los últimos **21 días**.
 - **Datos mínimos:** ≥ 3 pesajes por semana y comida registrada en ≥ 6 de cada 7 días de la ventana (12 de 14, 18 de 21). Si no alcanza, esa semana no se ajusta y la tarjeta dice por qué.
 - **Un día sin registrar nunca cuenta como 0 kcal**, ni se rellena con el promedio. Suelen ser días en que se comió de más: rellenarlos haría creer que gastás menos y la app recortaría de más.
+- **Después de un cambio de objetivo o del comienzo de una pausa**, los pesajes de los primeros 7 días no entran en la recta: es cuando el glucógeno y el agua suben o bajan de golpe (punto 6.3). La ventana vuelve a empezar y la primera revisión llega con 14 días válidos, o sea al día 21. Los 7 días son criterio de la app.
+  - **Por qué no alcanza con pausar el ajuste:** si 1 kg de agua entra en los primeros 3 días y después el peso queda plano, la recta de 14 días lee +0,07 kg/día, unas 560 kcal/día de gasto de menos.
 
 #### 4.3 El cambio de peso: regresión lineal
 
@@ -168,7 +170,7 @@ $$
 \Delta W = \text{pendiente (kg/día)} \times D
 $$
 
-La regresión tolera días sin pesaje y no necesita un valor inicial. Para **dibujar** la tendencia se usa una media móvil exponencial, como en [Hacker's Diet](../fuentes/calculo-energetico.md#hackers-diet):
+La regresión tolera días sin pesaje y no necesita un valor inicial. Para **dibujar** la tendencia y para decidir **la llegada a la meta** (punto 6.4) se usa una media móvil exponencial, como en [Hacker's Diet](../fuentes/calculo-energetico.md#hackers-diet):
 
 $$
 \text{EMA}_{\text{hoy}} = \alpha \times \text{peso}_{\text{hoy}} + (1 - \alpha) \times \text{EMA}_{\text{ayer}} \qquad \alpha = \frac{2}{N + 1},\ N = 20 \Rightarrow \alpha \approx 0{,}1
@@ -195,16 +197,36 @@ Se queda igual: como la meta convierte el ritmo a kcal con la misma constante (p
 | Objetivo | Meta diaria promedio |
 |---|---|
 | Bajar | Gasto − déficit |
-| Ganar músculo | Gasto × 1,15, el centro del 10–20 % de [Iraki](../fuentes/calculo-energetico.md#iraki-2019) |
+| Ganar músculo | Gasto + superávit |
 | Mantener | Gasto × 1,00 |
 
-El gasto es el de la Fase 2 cuando existe; si no, el de la Fase 1. Para bajar, el usuario elige un **ritmo R en % del peso por semana**: por defecto 0,5, de 0,25 a 1 ([Helms](../fuentes/calculo-energetico.md#helms-2014)):
+El gasto es el de la Fase 2 cuando existe; si no, el de la Fase 1. Para bajar o ganar, el usuario elige un **ritmo R en % del peso por semana**:
+
+| Objetivo | Ritmo R | Por defecto |
+|---|---|---|
+| Bajar | 0,25 a 1 ([Helms](../fuentes/calculo-energetico.md#helms-2014)) | 0,5 |
+| Ganar músculo | 0,25 a 0,5 ([Iraki](../fuentes/calculo-energetico.md#iraki-2019)) | 0,25, porque Iraki pide ir más conservador a los avanzados |
+
+El déficit y el superávit salen de la misma fórmula:
 
 $$
 \text{Déficit (kcal/día)} = \frac{\text{peso} \times \frac{R}{100} \times 7.700}{7} = \text{peso} \times R \times 11
 $$
 
-- **Ejemplo:** 80 kg a 0,5 % por semana = 0,4 kg/semana = **440 kcal/día** de déficit. Con el TDEE de 3.030, la meta queda en **2.590 kcal/día**.
+- **Ejemplo:** 80 kg a 0,5 % por semana = 0,4 kg/semana = **440 kcal/día** de déficit. Con el TDEE de 3.030, la meta queda en **2.590 kcal/día**. Para ganar a 0,25 %, el superávit es de **220 kcal/día**.
+- El 7.700 tampoco es exacto para el tejido que se gana, pero el error se cancela igual que al bajar (punto 4.4).
+
+#### 5.1.1 Objetivo desde el % de grasa
+
+El objetivo es siempre un **peso en kg**. Si el usuario conoce su % de grasa, un atajo opcional lo calcula conservando la masa magra:
+
+$$
+\text{Peso objetivo} = \frac{\text{peso} \times (1 - \%\text{ grasa actual})}{1 - \%\text{ grasa objetivo}}
+$$
+
+- **Ejemplo:** 80 kg con 20 % de grasa son 64 kg de masa magra; con 12 % de grasa, el peso objetivo es 64 ÷ 0,88 = **72,7 kg**.
+- **El % de grasa no se guarda:** solo sirve para la cuenta.
+- **Supone que no se pierde masa magra**, y algo se pierde (punto 4.4): el objetivo real queda un poco más abajo. El ícono de info lo dice como criterio de la app.
 
 #### 5.2 Reparto por tipo de día
 
@@ -222,7 +244,7 @@ $$
 
 - El descanso que va antes de un día fuerte pesa 1,00: el carbo de esa noche recarga el glucógeno ([Burke](../fuentes/calculo-energetico.md#burke-2017)).
 - **Tope:** ningún día se aleja más de ±8 % del promedio; lo que sobra se reparte entre los otros días. Ejemplo con 6 descansos y 1 fuerte: sin tope, el fuerte daría +14,5 %; con tope queda en +8 % y cada descanso en −1,3 %.
-- La proteína es la misma todos los días; lo que se mueve es el carbo.
+- La proteína es la misma todos los días; lo que se mueve es el carbo. Es **2,0 g/kg de peso al bajar** y **1,8 g/kg al mantener o ganar**. Con 15–20 % de grasa, los 2,0 g/kg de peso son 2,35–2,5 g/kg de masa magra, dentro de los 2,3–3,1 de [Helms](../fuentes/calculo-energetico.md#helms-2014), sin pedir el % de grasa; los 1,8 caen dentro de los 1,6–2,2 de [Schoenfeld y Aragon](../fuentes/calculo-energetico.md#schoenfeld-aragon-2018).
 
 #### 5.3 Piso
 
@@ -237,9 +259,11 @@ La meta nunca baja de 0,8 × basal. El peso objetivo lo pone el usuario, con un 
    $$
 
    - **Ejemplo:** de 80 a 75,3 kg (del 20 % al 15 % de grasa conservando la masa magra) a 0,5 % por semana: 4,7 ÷ 0,4 = **~12 semanas**.
-2. **Aviso, no candado**, si el plan pasa de 4 meses. Es lo máximo observado en gente que entrena: 12 semanas en [ICECAP](../fuentes/calculo-energetico.md#icecap-2021) y 2 a 4 meses en culturistas ([Helms](../fuentes/calculo-energetico.md#helms-2014)). El ícono de info aclara que cuanto más magro estás, más lento conviene ir.
+2. **Aviso, no candado**, si el plan pasa de 4 meses: una tarjeta en línea en el Diario ([ADR 0004](0004-organizacion-de-la-app.md), punto 4). Es lo máximo observado en gente que entrena: 12 semanas en [ICECAP](../fuentes/calculo-energetico.md#icecap-2021) y 2 a 4 meses en culturistas ([Helms](../fuentes/calculo-energetico.md#helms-2014)). El ícono de info aclara que cuanto más magro estás, más lento conviene ir.
 3. **Pausa opcional** de 1–2 semanas en mantenimiento, ofrecida para el hambre y el ánimo, no como obligación. En gente que entrena las pausas no hacen perder más grasa ([ICECAP](../fuentes/calculo-energetico.md#icecap-2021)). Al empezarla, la app avisa que el peso puede subir 0,5–1,5 kg por glucógeno y agua, no por grasa: cada gramo de glucógeno retiene ~3 g de agua ([Olsson y Saltin](../fuentes/calculo-energetico.md#olsson-saltin-1970)). El rango de 0,5–1,5 kg es criterio de la app.
-4. **Al llegar al objetivo**, la meta pasa sola a mantenimiento (el TDEE empírico vigente) y la app sugiere sostenerlo 1–2 semanas mientras se estabiliza el glucógeno. Es una sugerencia: el usuario puede elegir otro objetivo cuando quiera.
+4. **Al llegar al objetivo**, aparece una tarjeta en línea en el Diario con dos caminos: "Pasar a mantenimiento" (el TDEE empírico vigente) o seguir con el objetivo ([ADR 0004](0004-organizacion-de-la-app.md), punto 4). Sugiere sostener el mantenimiento 1–2 semanas mientras se estabiliza el glucógeno.
+   - **Cuándo se llega:** cuando la EMA del peso (punto 4.3) cruza el peso objetivo, nunca por un pesaje suelto. Vale para bajar y para ganar.
+   - **No vuelve a saltar:** una vez que el usuario pasa a mantenimiento, el objetivo queda cumplido aunque el peso suba 0,5–1,5 kg por agua.
 
 ### 7. Sesión salteada
 
@@ -249,6 +273,8 @@ La meta nunca baja de 0,8 × basal. El peso objetivo lo pone el usuario, con un 
 4. Si se avisa antes ("hoy no voy"), el día pasa a descanso y su carbo va a los días que quedan con entrenamiento. La semana suma lo mismo.
 5. El plato del día es una sugerencia ("Hoy tenés gimnasio pesado: te conviene un plato fuerte"); elegir otro no es un error.
 6. Saltear una vez es ruido; saltear siempre lo corrige la Fase 2.
+7. **Saltear varias en la misma semana tampoco recalcula los días que quedan.** El veredicto de cada día lo muestra con el gasto real, y la Fase 2 lo corrige. Con 3 sesiones salteadas, el déficit de esa semana sale ~170 kcal/día más chico.
+8. **Un desvío de la comida no se compensa al día siguiente**, ni en calorías ni en carbos: lo absorbe la recalibración semanal.
 
 ### 8. Veredicto del día
 
@@ -334,6 +360,13 @@ flowchart LR
 | Consolidación obligatoria de 3–4 semanas | Sin fuente; el repunte de glucógeno se estabiliza mucho antes |
 | Meta igual al gasto de cada día, o la misma meta todos los días | Saltos de 500 kcal entre días, o no acompaña al entrenamiento |
 | Prorratear una sesión salteada entre los días que quedan | Precisión falsa dentro del ruido; si se saltea el sábado, todo el recorte cae el domingo |
+| Ganar con gasto × 1,15 fijo | Con 3.000 kcal de gasto son +450 kcal/día, ~1,7 kg por mes: rápido para un natural, y sin duración ni llegada |
+| Guardar el % de grasa del atajo | Nadie lo usa después (YAGNI) |
+| Llegar a la meta con el pesaje del día | Una mañana con poca agua dispara el aviso y al día siguiente el peso vuelve a estar afuera |
+| Pasar a mantenimiento solo, sin preguntar | El usuario puede querer seguir; la tarjeta le deja elegir |
+| Pausar el ajuste 14 días al cambiar de objetivo | La recta igual lee el repunte de agua si los pesajes de esos días entran |
+| Proteína configurable | Nadie lo pidió; un valor por objetivo, con su fuente |
+| Compensar al día siguiente lo que se comió de más | Empuja a restringir y a compensar; la Fase 2 ya corrige la semana |
 | Veredicto contra la meta planificada | Deja en verde un día con 400 kcal menos de gasto |
 | Recalcular en vivo apenas se sabe que no entrenó | Juzga mientras come y lo empuja a compensar ese mismo día |
 | Calorías del reloj para calcular | 10 a 40 % de error |
@@ -366,10 +399,9 @@ flowchart LR
 ## Pendiente
 
 - Cómo se decide el tipo de cada día a partir de sus actividades (umbrales de PAL o de minutos).
-- Cómo trata la Fase 2 el repunte de agua al empezar una pausa o el mantenimiento, para no leerlo como menos gasto.
-- Si saltear varias sesiones en la misma semana recalcula los días que quedan, y con qué umbral.
+- Las zonas del veredicto para ganar, medidas por ritmo como las de bajar. Las actuales (+10 a +20 % del gasto) no coinciden con 0,25–0,5 % por semana: con 3.000 kcal de gasto, 0,25 % a 80 kg es +7 %.
+- Si la volumen tiene un aviso por duración, como el de 4 meses del déficit.
 - Verificar en el Compendio los rangos de caminata y pilates (2,5–5,0) y los códigos de caminata por velocidad.
 - Running por la tabla del Compendio en vez del ACSM, si el ACSM da valores altos.
 - MET del pádel: no tiene entrada en el Compendio ni tipo en Health Connect.
 - Qué pasa con una actividad de MET menor o igual al PAL base (yoga, movilidad): si el ΔPAL negativo se acepta o se corta en 0. Hoy no puede pasar (MET mínimo 3,5, PAL máximo 2,0); se decide, con sus tests, cuando llegue la primera actividad suave.
-- La proteína total del día (g/kg).
