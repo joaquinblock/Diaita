@@ -6,3 +6,6 @@ herramientas/envasados/datos/off/
 
 # Python
 __pycache__/
+
+# Trackers del flujo (/tracker), locales
+.work/
