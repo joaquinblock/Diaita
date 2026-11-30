@@ -371,4 +371,5 @@ flowchart LR
 - Verificar en el Compendio los rangos de caminata y pilates (2,5–5,0) y los códigos de caminata por velocidad.
 - Running por la tabla del Compendio en vez del ACSM, si el ACSM da valores altos.
 - MET del pádel: no tiene entrada en el Compendio ni tipo en Health Connect.
+- Qué pasa con una actividad de MET menor o igual al PAL base (yoga, movilidad): si el ΔPAL negativo se acepta o se corta en 0. Hoy no puede pasar (MET mínimo 3,5, PAL máximo 2,0); se decide, con sus tests, cuando llegue la primera actividad suave.
 - La proteína total del día (g/kg).

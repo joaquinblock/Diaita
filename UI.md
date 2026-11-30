@@ -22,7 +22,8 @@ El contrato visual es el mockup, [`mockup/index.html`](mockup/index.html). Este 
 | Entra | Queda para después |
 |---|---|
 | **Diario**: la semana, el medidor y anotar lo que comiste | Inicio con métricas (grasa visceral, kcal bajadas) y el reporte para la nutricionista |
-| **Comida › Platos**: armar, guardar y editar platos | Gasto energético ([ADR 0001](docs/adr/0001-gasto-energetico.md)) |
+| **Gasto energético, Fase 1** ([ADR 0001](docs/adr/0001-gasto-energetico.md)): basal, trabajo, actividades y semana | Fase 2 del gasto: recalibración con el peso |
+| **Comida › Platos**: armar, guardar y editar platos | |
 | **Comida › Medidas**: tus recipientes y medidas | **Buscar alimento en USDA** cuando no está en la tabla local |
 
 ## Después del MVP: buscar en USDA
