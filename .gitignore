@@ -9,3 +9,9 @@ __pycache__/
 
 # Trackers del flujo (/tracker), locales
 .work/
+
+# Node y build
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
