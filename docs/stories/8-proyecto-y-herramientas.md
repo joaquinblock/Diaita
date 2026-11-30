@@ -1,7 +1,7 @@
 # 8: Proyecto, herramientas y CI
 
 **Tipo:** Enabler
-**Estado:** borrador
+**Estado:** aprobado
 **Funcionalidad:** Épica 1, base técnica, #1
 **Habilita:** #9, #3, #4, #5, #6
 
