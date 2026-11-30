@@ -22,7 +22,8 @@ El contrato visual es el mockup, [`mockup/index.html`](mockup/index.html). Este 
 | Entra | Queda para después |
 |---|---|
 | **Diario**: la semana, el medidor y anotar lo que comiste | Inicio con métricas (grasa visceral, kcal bajadas) y el reporte para la nutricionista |
-| **Comida › Platos**: armar, guardar y editar platos | Gasto energético ([ADR 0001](docs/adr/0001-gasto-energetico.md)) |
+| **Gasto energético, Fase 1** ([ADR 0001](docs/adr/0001-gasto-energetico.md)): basal, trabajo, actividades y semana | Fase 2 del gasto: recalibración con el peso |
+| **Comida › Platos**: armar, guardar y editar platos | |
 | **Comida › Medidas**: tus recipientes y medidas | **Buscar alimento en USDA** cuando no está en la tabla local |
 
 ## Después del MVP: buscar en USDA
@@ -39,6 +40,7 @@ El contrato visual es el mockup, [`mockup/index.html`](mockup/index.html). Este 
 - **Barra de abajo, siempre visible: Diario · Comida · Gasto.** La app abre en Diario. Tocar la pestaña en la que estás vuelve al principio de esa sección, como en iOS. Inicio se suma como primera pestaña cuando haya métricas.
 - **Perfil:** ícono redondo arriba a la derecha.
 - **Sin modales ni paneles desde abajo en el celular** ([ADR 0004](docs/adr/0004-organizacion-de-la-app.md)). Cada pantalla interna entra encima de la anterior y arriba a la izquierda lleva **"‹ Pantalla anterior"** con su nombre ("‹ Diario", "‹ Panqueque"), sin miga de pan. Debajo, el título grande.
+- **Avisos y decisiones:** lo que se puede deshacer no pregunta y trae **Deshacer**; las sugerencias que piden decidir son una tarjeta en línea en el Diario, arriba del medidor, con un botón por camino. La tabla completa está en el [ADR 0004](docs/adr/0004-organizacion-de-la-app.md), punto 4.
 - **Comida** tiene un control segmentado `Platos | Medidas`: una sola cápsula con el segmento activo en blanco, para que se lea como cambio de vista y no como filtro.
 - **Las medidas se cargan desde dos lugares**, que guardan en la misma tabla `medida`: Comida › Medidas, sin filtro, y "+ Cargar medida" en cada sección del armador, **filtrado por la categoría de esa sección** (en la Fruta del panqueque solo aparecen banana y manzana). Al guardar, la medida nueva aparece en la sección sin salir del plato.
 

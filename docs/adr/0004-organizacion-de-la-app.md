@@ -5,7 +5,7 @@
 
 ## Resumen
 
-La app tiene tres secciones con un trabajo cada una: Diario (anotar y ver cómo vas), Comida (recetario y medidas) y Gasto. Se anota solo desde el Diario. En el celular no hay modales: cada pantalla interna entra encima de la anterior, con "‹ Pantalla anterior" y la barra de abajo siempre visible. Todo número científico lleva un ícono de info con su fuente. Cómo se ve cada pantalla está en [UI.md](../../UI.md), con el mockup como contrato visual.
+La app tiene tres secciones con un trabajo cada una: Diario (anotar y ver cómo vas), Comida (recetario y medidas) y Gasto. Se anota solo desde el Diario. En el celular no hay modales: cada pantalla interna entra encima de la anterior, con "‹ Pantalla anterior" y la barra de abajo siempre visible. Lo que se puede deshacer no pregunta; las sugerencias que piden decidir son tarjetas en línea en el Diario. Todo número científico lleva un ícono de info con su fuente. Cómo se ve cada pantalla está en [UI.md](../../UI.md), con el mockup como contrato visual.
 
 ## Contexto
 
@@ -40,7 +40,24 @@ La app es un contador de calorías más un calculador de gasto energético: van 
 3. **Sin miga de pan:** en el celular su costo supera su beneficio ([NN/g](https://www.nngroup.com/articles/breadcrumbs/), [Visa](https://design.visa.com/components/breadcrumbs/usage/), [Census Bureau](https://census.gov/library/working-papers/2024/adrm/rsm2024-01.html)).
 4. **La barra de abajo se ve siempre**, también en las pantallas internas. Tocar la pestaña en la que estás vuelve al principio de la sección.
 
-### 4. Cada número científico muestra su fuente
+### 4. Avisos y decisiones, sin modales
+
+Nada interrumpe al usuario con una ventana encima. Cada aviso o decisión va donde está lo que afecta, y la forma sale de una sola pregunta: **¿se puede deshacer?**
+
+| Situación | Ejemplos | Cómo se resuelve |
+|---|---|---|
+| **Acción que se puede deshacer** | Quitar una entrada del Diario, borrar un plato, un recipiente o una medida, quitar una actividad | Se hace al toque, sin preguntar. Abajo, encima de la barra, aparece un aviso con **Deshacer** durante 4 segundos ([UI.md](../../UI.md)) |
+| **Cambio de un dato que mueve los números** | Edad, peso, altura, trabajo, objetivo, ritmo | En su pantalla, **antes de guardar** se ve ahí mismo qué cambia: "Tu meta pasa de 2.590 a 2.810 kcal", "El plan pasa de 12 a 19 semanas". Se guarda sin preguntar y el aviso trae **Deshacer** |
+| **Sugerencia que pide decidir** | Revisión semanal, llegada a la meta, plan de más de 4 meses, pausa, recuperar una sesión salteada | **Tarjeta en línea** en el Diario, arriba del medidor del día. Dos botones con el verbo de cada camino ("Pasar a mantenimiento", "Seguir en déficit"), nunca "Sí" y "No". Queda hasta que se decide, o hasta que se pospone si la decisión lo permite. "Ver por qué" abre la cuenta en una pantalla apilada |
+| **Aviso sobre un número o un dato** | Edad fuera del rango de Ten Haaf, running lento, peso objetivo bajo IMC 18,5, semana sin datos suficientes para ajustar | Texto en línea, pegado al número o al campo que afecta, con su ícono de info (punto 5). No bloquea y no se descarta: es parte del dato |
+| **Resumen** | "Así cerró ayer" | Tarjeta en línea que se puede descartar y después queda en el historial ([ADR 0001](0001-gasto-energetico.md), punto 8) |
+| **Error de validación** | Peso fuera de rango, ritmo inválido | Debajo del campo, mientras se escribe, sin esperar a Guardar |
+| **Acción sin vuelta atrás** | Borrar todos los datos | Pantalla apilada que dice qué se pierde, con el botón destructivo nombrado por su verbo ("Borrar todo") y lejos de la acción principal (Fitts). Es la única que pide confirmación (Nielsen 3 y 5) |
+
+- **Si conviven varias tarjetas**, las de decisión van primero y solo una se destaca (Von Restorff). Las demás se ven, en estilo discreto.
+- **El mismo tipo de aviso se ve igual en toda la app** (similitud, Nielsen 4): quien aprendió la tarjeta de la revisión semanal ya sabe leer la de llegada.
+
+### 5. Cada número científico muestra su fuente
 
 1. Todo número o regla que salga de un cálculo (gasto, PAL, MET, meta, zonas, densidades) lleva un **ícono de info** chico y discreto.
 2. Al tocarlo (o pasar el mouse en la PC) se despliega ahí mismo, debajo del título, qué se toma y la fuente de [`docs/fuentes/calculo-energetico.md`](../fuentes/calculo-energetico.md).
@@ -58,6 +75,9 @@ La app es un contador de calorías más un calculador de gasto energético: van 
 | Preguntar si guardar antes de anotar | Obliga a decidir antes de saber si lo vas a repetir |
 | "Ya pasó" por horario fijo | Obliga a configurar horarios y falla en días corridos |
 | Modales y paneles desde abajo | En el celular tapan la barra y no dicen dónde estás |
+| Confirmar antes de quitar o borrar ("¿Seguro?") | Se acepta sin leer por costumbre, y Deshacer ya cubre el error ([NN/g](https://www.nngroup.com/articles/confirmation-dialog/)). Se reserva para lo que no tiene vuelta atrás |
+| Botones "Sí" y "No" en las sugerencias | Obligan a releer la pregunta para saber qué hace cada uno |
+| La sugerencia como pantalla que aparece sola al abrir la app | Interrumpe al que entró a anotar una comida |
 | Miga de pan junto a la flecha | Ocupa espacio, se corta y en apps casi no se usa |
 | Flecha sola, sin nombre | No dice adónde volvés |
 | Esconder la barra en las pantallas internas | Obliga a volver paso a paso para cambiar de sección |
