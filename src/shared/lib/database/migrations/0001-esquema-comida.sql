@@ -31,8 +31,8 @@ CREATE TABLE recipiente (
 CREATE TABLE medida (
   id INTEGER PRIMARY KEY,
   slug TEXT,
-  alimento_id INTEGER,
-  recipiente_id INTEGER,
+  alimento_id INTEGER REFERENCES alimento (id),
+  recipiente_id INTEGER REFERENCES recipiente (id),
   nombre TEXT,
   cantidad REAL,
   factor_comestible REAL,
@@ -41,7 +41,7 @@ CREATE TABLE medida (
 
 CREATE TABLE rango_tamano (
   id INTEGER PRIMARY KEY,
-  alimento_id INTEGER,
+  alimento_id INTEGER REFERENCES alimento (id),
   nombre TEXT,
   peso_min_g REAL,
   peso_max_g REAL,
@@ -56,8 +56,8 @@ CREATE TABLE plato (
 ) STRICT;
 
 CREATE TABLE plato_medida (
-  plato_id INTEGER,
-  medida_id INTEGER,
+  plato_id INTEGER REFERENCES plato (id),
+  medida_id INTEGER REFERENCES medida (id),
   cantidad REAL
 ) STRICT;
 
@@ -66,14 +66,15 @@ CREATE TABLE comida (
   slug TEXT,
   nombre TEXT,
   tipo TEXT,
-  plato_id INTEGER,
-  bebida_id INTEGER
+  plato_id INTEGER REFERENCES plato (id),
+  -- El vaso es una medida (en ml) y no un alimento.
+  bebida_id INTEGER REFERENCES medida (id)
 ) STRICT;
 
 CREATE TABLE registro (
   id INTEGER PRIMARY KEY,
   fecha TEXT,
-  comida_id INTEGER
+  comida_id INTEGER REFERENCES comida (id)
 ) STRICT;
 
 CREATE VIEW v_plato_nutricion AS
