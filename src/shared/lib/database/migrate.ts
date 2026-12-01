@@ -38,14 +38,31 @@ export async function readSchemaVersion(database: Database): Promise<number> {
   return row.version
 }
 
-/** Corre el SQL de la migración y registra su versión. */
+/**
+ * Corre el SQL de la migración y registra su versión en una sola transacción:
+ * si algo falla, no queda nada a medias.
+ */
 async function applyMigration(
   database: Database,
   migration: Migration,
 ): Promise<void> {
-  await database.exec(migration.sql)
-  await database.exec(
-    'INSERT INTO schema_version (version, name) VALUES (?, ?)',
-    [migration.version, migration.name],
-  )
+  await database.exec('BEGIN')
+  try {
+    await database.exec(migration.sql)
+    await database.exec(
+      'INSERT INTO schema_version (version, name) VALUES (?, ?)',
+      [migration.version, migration.name],
+    )
+    await database.exec('COMMIT')
+  } catch (error) {
+    await database.exec('ROLLBACK')
+    throw new Error(
+      `Falló la migración ${migration.version} (${migration.name}): ${errorMessage(error)}`,
+      { cause: error },
+    )
+  }
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
