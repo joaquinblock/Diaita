@@ -1,5 +1,6 @@
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm'
 import { DatabaseOpenError, type Database } from './database'
+import { errorMessage } from '../errorMessage'
 import { wrapSqliteConnection } from './sqliteDatabase'
 
 const DATABASE_FILENAME = '/diaita.sqlite3'
@@ -14,8 +15,4 @@ export async function openPersistentDatabase(): Promise<Database> {
   } catch (error) {
     throw new DatabaseOpenError(errorMessage(error), { cause: error })
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

@@ -1,4 +1,5 @@
 import type { Database } from './database'
+import { errorMessage } from '../errorMessage'
 import type {
   DatabaseRequest,
   DatabaseResponse,
@@ -40,8 +41,4 @@ async function runExec(
 ): Promise<[]> {
   await database.exec(request.sql, request.params)
   return []
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
