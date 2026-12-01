@@ -1,6 +1,14 @@
 import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
-import { loadSampleData } from '../../../../testing/sampleData'
+import {
+  buildComida,
+  buildMedida,
+  buildPlatoMedida,
+  buildRangoTamano,
+  buildRegistro,
+  insertComidaChain,
+} from '../../../../testing/foodBuilders'
+import { insertRow, loadSampleData } from '../../../../testing/sampleData'
 import { migrate } from '../migrate'
 import { MIGRATIONS } from '../migrations'
 
@@ -58,6 +66,59 @@ describe('0001-esquema-comida', () => {
           "SELECT recipiente_id FROM medida WHERE slug = 'huevo-grande-entero'",
         ),
       ).toEqual([{ recipiente_id: null }])
+    },
+  )
+
+  databaseTest.for([
+    {
+      column: 'medida.alimento_id',
+      table: 'medida',
+      row: buildMedida({ id: 2, slug: 'otra', alimento_id: 99 }),
+    },
+    {
+      column: 'medida.recipiente_id',
+      table: 'medida',
+      row: buildMedida({ id: 2, slug: 'otra', recipiente_id: 99 }),
+    },
+    {
+      column: 'rango_tamano.alimento_id',
+      table: 'rango_tamano',
+      row: buildRangoTamano({ alimento_id: 99 }),
+    },
+    {
+      column: 'plato_medida.plato_id',
+      table: 'plato_medida',
+      row: buildPlatoMedida({ plato_id: 99 }),
+    },
+    {
+      column: 'plato_medida.medida_id',
+      table: 'plato_medida',
+      row: buildPlatoMedida({ medida_id: 99 }),
+    },
+    {
+      column: 'comida.plato_id',
+      table: 'comida',
+      row: buildComida({ id: 2, slug: 'otra', plato_id: 99 }),
+    },
+    {
+      column: 'comida.bebida_id',
+      table: 'comida',
+      row: buildComida({ id: 2, slug: 'otra', bebida_id: 99 }),
+    },
+    {
+      column: 'registro.comida_id',
+      table: 'registro',
+      row: buildRegistro({ comida_id: 99 }),
+    },
+  ])(
+    'rechaza $column apuntando a una fila que no existe',
+    async ({ table, row }, { database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+
+      await expect(insertRow(database, table, row)).rejects.toThrow(
+        'FOREIGN KEY constraint failed',
+      )
     },
   )
 })
