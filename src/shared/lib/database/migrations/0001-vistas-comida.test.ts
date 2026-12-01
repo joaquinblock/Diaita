@@ -104,3 +104,20 @@ describe('v_plato_nutricion', () => {
     ).toEqual([{ plato_id: 1 }])
   })
 })
+
+describe('v_comida_nutricion', () => {
+  databaseTest(
+    'la comida 1 (panqueque con banana + taza de leche) da 503,0 kcal',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await loadSampleData(database)
+
+      const [comida] = await database.select<{ calorias_kcal: number }>(
+        'SELECT calorias_kcal FROM v_comida_nutricion WHERE comida_id = 1',
+      )
+
+      // Plato 2: 347,6 kcal + 370 ml de leche a 42 kcal c/100 ml (155,4).
+      expect(comida.calorias_kcal).toBeCloseTo(503.0, ONE_DECIMAL)
+    },
+  )
+})
