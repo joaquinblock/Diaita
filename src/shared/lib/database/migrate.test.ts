@@ -86,4 +86,19 @@ describe('migrate', () => {
       ])
     },
   )
+
+  databaseTest(
+    'sobre una base vacía con [1, 2], si falla la 2 la 1 queda aplicada',
+    async ({ database }) => {
+      await expect(
+        migrate(database, [CREATE_NOTE, FAILS_HALFWAY]),
+      ).rejects.toThrow(/^Falló la migración 2 \(falla-a-mitad\): /)
+
+      expect(await readSchemaVersion(database)).toBe(1)
+      expect(await listSchemaObjects(database, 'table')).toEqual([
+        'nota',
+        'schema_version',
+      ])
+    },
+  )
 })
