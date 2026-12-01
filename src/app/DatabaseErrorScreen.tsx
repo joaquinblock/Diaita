@@ -10,9 +10,11 @@ type DatabaseErrorScreenProps = {
  */
 export function DatabaseErrorScreen({ reason }: DatabaseErrorScreenProps) {
   return (
-    <main role="alert">
-      <h1>No se pudo abrir la base</h1>
-      <p>{describeDatabaseError(reason)}</p>
+    <main>
+      <div role="alert">
+        <h1>No se pudo abrir la base</h1>
+        <p>{describeDatabaseError(reason)}</p>
+      </div>
       <details>
         <summary>Detalle técnico</summary>
         <p>{reason}</p>
