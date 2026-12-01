@@ -70,4 +70,20 @@ describe('migrate', () => {
       ])
     },
   )
+
+  databaseTest(
+    'si falla la migración 1 sobre una base vacía, no deja tablas y la versión queda en 0',
+    async ({ database }) => {
+      const failingFirst: Migration = { ...FAILS_HALFWAY, version: 1 }
+
+      await expect(migrate(database, [failingFirst])).rejects.toThrow(
+        /^Falló la migración 1 \(falla-a-mitad\): /,
+      )
+
+      expect(await readSchemaVersion(database)).toBe(0)
+      expect(await listSchemaObjects(database, 'table')).toEqual([
+        'schema_version',
+      ])
+    },
+  )
 })
