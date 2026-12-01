@@ -21,4 +21,13 @@ describe('requestPersistentStorage', () => {
     expect(await requestPersistentStorage(storage)).toBe(true)
     expect(storage.persist).toHaveBeenCalledTimes(1)
   })
+
+  it('si el navegador lo rechaza, devuelve false sin error', async () => {
+    const storage = fakeStorage({
+      isPersisted: false,
+      grantsPersistence: false,
+    })
+
+    expect(await requestPersistentStorage(storage)).toBe(false)
+  })
 })
