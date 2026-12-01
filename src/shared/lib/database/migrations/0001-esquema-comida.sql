@@ -141,5 +141,16 @@ FROM comida c
 JOIN v_plato_nutricion vp ON vp.plato_id = c.plato_id
 LEFT JOIN vaso v ON v.medida_id = c.bebida_id;
 
+-- El día suma cada registro: la misma comida dos veces cuenta dos veces.
 CREATE VIEW v_dia_nutricion AS
-SELECT fecha FROM registro;
+SELECT
+  r.fecha,
+  SUM(vc.calorias_kcal) AS calorias_kcal,
+  SUM(vc.proteinas_g) AS proteinas_g,
+  SUM(vc.grasas_g) AS grasas_g,
+  SUM(vc.carbohidratos_disponibles_g) AS carbohidratos_disponibles_g,
+  SUM(vc.azucares_g) AS azucares_g,
+  SUM(vc.fibra_g) AS fibra_g
+FROM registro r
+JOIN v_comida_nutricion vc ON vc.comida_id = r.comida_id
+GROUP BY r.fecha;
