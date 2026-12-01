@@ -37,4 +37,27 @@ describe('0001-esquema-comida', () => {
       ])
     },
   )
+
+  databaseTest(
+    'un vacío del CSV queda como NULL, no como 0',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await loadSampleData(database)
+
+      expect(
+        await database.select(
+          "SELECT slug, azucares_g FROM alimento WHERE slug IN ('clara-huevo', 'banana-muy-madura') ORDER BY slug",
+        ),
+      ).toEqual([
+        { slug: 'banana-muy-madura', azucares_g: null },
+        { slug: 'clara-huevo', azucares_g: null },
+      ])
+      expect(
+        await database.select(
+          "SELECT recipiente_id FROM medida WHERE slug = 'huevo-grande-entero'",
+        ),
+      ).toEqual([{ recipiente_id: null }])
+    },
+  )
 })
