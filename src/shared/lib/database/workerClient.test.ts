@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { databaseTest } from '../../../testing/databaseTest'
 import type { Database } from './database'
 import { createWorkerClient } from './workerClient'
@@ -74,4 +74,22 @@ describe('createWorkerClient', () => {
       expect(second).toEqual([{ valor: 2 }])
     },
   )
+
+  it('si el worker no carga, rechaza el pedido pendiente y los siguientes', async () => {
+    const worker = Object.assign(new EventTarget(), {
+      postMessage: () => undefined,
+      onmessage: null,
+    })
+    const client = createWorkerClient(worker)
+    const pendingRequest = client.select('SELECT 1')
+
+    worker.dispatchEvent(new Event('error'))
+
+    await expect(pendingRequest).rejects.toThrow(
+      'No se pudo cargar el worker de la base',
+    )
+    await expect(client.select('SELECT 1')).rejects.toThrow(
+      'No se pudo cargar el worker de la base',
+    )
+  })
 })
