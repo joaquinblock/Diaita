@@ -58,7 +58,8 @@ CREATE TABLE plato (
 CREATE TABLE plato_medida (
   plato_id INTEGER REFERENCES plato (id),
   medida_id INTEGER REFERENCES medida (id),
-  cantidad REAL
+  cantidad REAL,
+  PRIMARY KEY (plato_id, medida_id)
 ) STRICT;
 
 CREATE TABLE comida (
