@@ -143,4 +143,22 @@ describe('0001-esquema-comida', () => {
       )
     },
   )
+
+  databaseTest(
+    'rechaza la misma medida dos veces en el mismo plato',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+
+      await expect(
+        insertRow(
+          database,
+          'plato_medida',
+          buildPlatoMedida({ plato_id: 1, medida_id: 1, cantidad: 2 }),
+        ),
+      ).rejects.toThrow(
+        'UNIQUE constraint failed: plato_medida.plato_id, plato_medida.medida_id',
+      )
+    },
+  )
 })
