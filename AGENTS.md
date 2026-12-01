@@ -20,3 +20,8 @@ Proyecto Vite + React + TypeScript estricto, PWA, con pnpm. Las dependencias van
 - `pnpm run typecheck`: `tsc` con `strict`.
 - `pnpm test`: Vitest.
 - `pnpm run build`: typecheck y build de producción. `pnpm run preview` sirve el build para probar la PWA.
+
+## Comentarios
+
+- En este repo, los comentarios de código (`//`, JSDoc y `--` en SQL) van **en español**, como excepción a la skill `docs`, que pide inglés.
+- Son muy breves: un `//` de una línea en lo que no es obvio de la config o de una librería, y un JSDoc de una o dos líneas en lo exportado de infraestructura (qué hace y por qué). Un ejemplo concreto vale más que una explicación.
