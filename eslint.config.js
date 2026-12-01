@@ -26,6 +26,11 @@ export default defineConfig([
     extends: [vitest.configs.recommended],
     rules: {
       'vitest/no-disabled-tests': 'error',
+      // Fixture de Vitest (test.extend) con una base en memoria nueva por test.
+      'vitest/no-standalone-expect': [
+        'error',
+        { additionalTestBlockFunctions: ['databaseTest'] },
+      ],
     },
   },
   {
