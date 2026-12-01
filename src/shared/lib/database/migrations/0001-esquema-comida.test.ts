@@ -1,10 +1,13 @@
 import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import {
+  buildAlimento,
   buildComida,
   buildMedida,
+  buildPlato,
   buildPlatoMedida,
   buildRangoTamano,
+  buildRecipiente,
   buildRegistro,
   insertComidaChain,
 } from '../../../../testing/foodBuilders'
@@ -118,6 +121,25 @@ describe('0001-esquema-comida', () => {
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
         'FOREIGN KEY constraint failed',
+      )
+    },
+  )
+
+  databaseTest.for([
+    { table: 'alimento', row: buildAlimento({ id: 2 }) },
+    { table: 'recipiente', row: buildRecipiente({ id: 2 }) },
+    { table: 'medida', row: buildMedida({ id: 2 }) },
+    { table: 'plato', row: buildPlato({ id: 2 }) },
+    { table: 'comida', row: buildComida({ id: 2 }) },
+  ])(
+    'rechaza un slug repetido en $table',
+    async ({ table, row }, { database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+      await insertRow(database, 'recipiente', buildRecipiente())
+
+      await expect(insertRow(database, table, row)).rejects.toThrow(
+        `UNIQUE constraint failed: ${table}.slug`,
       )
     },
   )
