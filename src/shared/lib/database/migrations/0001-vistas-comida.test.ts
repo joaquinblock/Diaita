@@ -6,6 +6,7 @@ import {
   buildMedida,
   buildPlato,
   buildPlatoMedida,
+  buildRegistro,
   insertComidaChain,
 } from '../../../../testing/foodBuilders'
 import {
@@ -13,6 +14,7 @@ import {
   loadSampleData,
   readExpectedPlatoNutricion,
 } from '../../../../testing/sampleData'
+import type { Database } from '../database'
 import { migrate } from '../migrate'
 import { MIGRATIONS } from '../migrations'
 
@@ -186,4 +188,62 @@ describe('v_dia_nutricion', () => {
       expect(dia.calorias_kcal).toBeCloseTo(503.0, ONE_DECIMAL)
     },
   )
+
+  databaseTest(
+    'suma los registros de la misma fecha y no mezcla los de otra',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidasOf350Kcal(database)
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+      )
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 2, fecha: '2026-11-25', comida_id: 2 }),
+      )
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 3, fecha: '2026-11-26', comida_id: 1 }),
+      )
+
+      expect(
+        await database.select(
+          'SELECT fecha, calorias_kcal FROM v_dia_nutricion ORDER BY fecha',
+        ),
+      ).toEqual([
+        { fecha: '2026-11-25', calorias_kcal: 700 },
+        { fecha: '2026-11-26', calorias_kcal: 350 },
+      ])
+    },
+  )
 })
+
+/** Dos comidas (ids 1 y 2) con el mismo plato: 100 g de un alimento de 350 kcal c/100 g. */
+async function insertComidasOf350Kcal(database: Database): Promise<void> {
+  await insertRow(
+    database,
+    'alimento',
+    buildAlimento({ calorias_kcal: 350, cantidad_referencia: 100 }),
+  )
+  await insertRow(
+    database,
+    'medida',
+    buildMedida({ cantidad: 100, factor_comestible: 1 }),
+  )
+  await insertRow(database, 'plato', buildPlato())
+  await insertRow(database, 'plato_medida', buildPlatoMedida({ cantidad: 1 }))
+  await insertRow(
+    database,
+    'comida',
+    buildComida({ id: 1, slug: 'desayuno', bebida_id: null }),
+  )
+  await insertRow(
+    database,
+    'comida',
+    buildComida({ id: 2, slug: 'cena', tipo: 'cena', bebida_id: null }),
+  )
+}
