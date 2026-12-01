@@ -2,6 +2,7 @@ import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import {
   buildAlimento,
+  buildComida,
   buildMedida,
   buildPlato,
   buildPlatoMedida,
@@ -118,6 +119,55 @@ describe('v_comida_nutricion', () => {
 
       // Plato 2: 347,6 kcal + 370 ml de leche a 42 kcal c/100 ml (155,4).
       expect(comida.calorias_kcal).toBeCloseTo(503.0, ONE_DECIMAL)
+    },
+  )
+
+  databaseTest(
+    'una comida sin vaso aparece con los valores de su plato',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertRow(
+        database,
+        'alimento',
+        buildAlimento({
+          cantidad_referencia: 100,
+          calorias_kcal: 350,
+          proteinas_g: 13,
+          grasas_g: 8,
+          carbohidratos_disponibles_g: 56,
+          azucares_g: 1,
+          fibra_g: 11,
+        }),
+      )
+      await insertRow(
+        database,
+        'medida',
+        buildMedida({ cantidad: 50, factor_comestible: 1 }),
+      )
+      await insertRow(database, 'plato', buildPlato())
+      await insertRow(
+        database,
+        'plato_medida',
+        buildPlatoMedida({ cantidad: 2 }),
+      )
+      await insertRow(database, 'comida', buildComida({ bebida_id: null }))
+
+      // 50 g × 2 = 100 g netos: los valores por 100 g del alimento, tal cual.
+      expect(
+        await database.select(
+          `SELECT calorias_kcal, proteinas_g, grasas_g, carbohidratos_disponibles_g, azucares_g, fibra_g
+           FROM v_comida_nutricion WHERE comida_id = 1`,
+        ),
+      ).toEqual([
+        {
+          calorias_kcal: 350,
+          proteinas_g: 13,
+          grasas_g: 8,
+          carbohidratos_disponibles_g: 56,
+          azucares_g: 1,
+          fibra_g: 11,
+        },
+      ])
     },
   )
 })
