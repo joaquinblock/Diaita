@@ -8,5 +8,6 @@ export type PersistableStorage = Pick<StorageManager, 'persisted' | 'persist'>
 export async function requestPersistentStorage(
   storage: PersistableStorage | undefined,
 ): Promise<boolean> {
+  if (await storage!.persisted()) return true
   return storage!.persist()
 }
