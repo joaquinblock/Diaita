@@ -15,16 +15,23 @@ export function serveDatabase(
   }
 }
 
-/** Corre un pedido y lo convierte en respuesta. */
+/**
+ * Corre un pedido y lo convierte en respuesta. Un error de SQLite viaja como
+ * respuesta: si se tirara, el pedido quedaría esperando para siempre.
+ */
 export async function handleDatabaseRequest(
   database: Database,
   request: DatabaseRequest,
 ): Promise<DatabaseResponse> {
-  const rows =
-    request.kind === 'select'
-      ? await database.select(request.sql, request.params)
-      : await runExec(database, request)
-  return { id: request.id, ok: true, rows }
+  try {
+    const rows =
+      request.kind === 'select'
+        ? await database.select(request.sql, request.params)
+        : await runExec(database, request)
+    return { id: request.id, ok: true, rows }
+  } catch (error) {
+    return { id: request.id, ok: false, message: errorMessage(error) }
+  }
 }
 
 async function runExec(
@@ -33,4 +40,8 @@ async function runExec(
 ): Promise<[]> {
   await database.exec(request.sql, request.params)
   return []
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
