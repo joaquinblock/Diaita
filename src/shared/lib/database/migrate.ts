@@ -21,6 +21,7 @@ export async function migrate(
   database: Database,
   migrations: readonly Migration[],
 ): Promise<void> {
+  assertConsecutiveFromOne(migrations)
   const currentVersion = await readSchemaVersion(database)
   assertAppKnowsVersion(currentVersion, migrations)
   const pending = migrations.filter(({ version }) => version > currentVersion)
@@ -37,6 +38,16 @@ export async function readSchemaVersion(database: Database): Promise<number> {
     'SELECT COALESCE(MAX(version), 0) AS version FROM schema_version',
   )
   return row.version
+}
+
+/** La versión de la app es la cantidad de migraciones: no puede haber huecos. */
+function assertConsecutiveFromOne(migrations: readonly Migration[]): void {
+  const isConsecutive = migrations.every(
+    ({ version }, index) => version === index + 1,
+  )
+  if (!isConsecutive) {
+    throw new Error('Las migraciones tienen que ser consecutivas desde 1')
+  }
 }
 
 /**
