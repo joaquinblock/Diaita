@@ -1,0 +1,24 @@
+import { describe, expect, it, vi } from 'vitest'
+import { requestPersistentStorage } from './persistentStorage'
+
+function fakeStorage({
+  isPersisted,
+  grantsPersistence,
+}: {
+  isPersisted: boolean
+  grantsPersistence: boolean
+}) {
+  return {
+    persisted: vi.fn(async () => isPersisted),
+    persist: vi.fn(async () => grantsPersistence),
+  }
+}
+
+describe('requestPersistentStorage', () => {
+  it('si no estaba persistido y el navegador concede, devuelve true y pide una sola vez', async () => {
+    const storage = fakeStorage({ isPersisted: false, grantsPersistence: true })
+
+    expect(await requestPersistentStorage(storage)).toBe(true)
+    expect(storage.persist).toHaveBeenCalledTimes(1)
+  })
+})
