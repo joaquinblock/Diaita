@@ -88,6 +88,30 @@ describe('migrate', () => {
   )
 
   databaseTest(
+    'con la base en la versión 3 y la app hasta la 2, rechaza sin aplicar nada',
+    async ({ database }) => {
+      const thirdMigration: Migration = {
+        version: 3,
+        name: 'agrega-otra-nota',
+        sql: "INSERT INTO nota (id, texto) VALUES (2, 'futura')",
+      }
+      await migrate(database, [CREATE_NOTE, ADD_NOTE, thirdMigration])
+
+      await expect(migrate(database, [CREATE_NOTE, ADD_NOTE])).rejects.toThrow(
+        new Error('La base es de la versión 3 y la app conoce hasta la 2'),
+      )
+
+      expect(await readSchemaVersion(database)).toBe(3)
+      expect(
+        await database.select('SELECT id, texto FROM nota ORDER BY id'),
+      ).toEqual([
+        { id: 1, texto: 'hola' },
+        { id: 2, texto: 'futura' },
+      ])
+    },
+  )
+
+  databaseTest(
     'sobre una base vacía con [1, 2], si falla la 2 la 1 queda aplicada',
     async ({ database }) => {
       await expect(
