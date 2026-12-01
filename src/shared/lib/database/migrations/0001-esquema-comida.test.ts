@@ -347,4 +347,49 @@ describe('0001-esquema-comida', () => {
       )
     },
   )
+
+  databaseTest.for([
+    {
+      value: 'todos los nutrientes pendientes (NULL)',
+      table: 'alimento',
+      row: newAlimento(
+        Object.fromEntries(NUTRIENTS.map((nutrient) => [nutrient, null])),
+      ),
+      expectedCount: 2,
+    },
+    {
+      value: 'factor_comestible = 1',
+      table: 'medida',
+      row: newMedida({ factor_comestible: 1 }),
+      expectedCount: 3,
+    },
+    {
+      value: "fecha = '2028-02-29'",
+      table: 'registro',
+      row: buildRegistro({ fecha: '2028-02-29' }),
+      expectedCount: 1,
+    },
+    {
+      value: 'un rango con solo peso_min_g',
+      table: 'rango_tamano',
+      row: buildRangoTamano({ peso_min_g: 62, peso_max_g: null }),
+      expectedCount: 1,
+    },
+    {
+      value: 'un rango con solo peso_max_g',
+      table: 'rango_tamano',
+      row: buildRangoTamano({ peso_min_g: null, peso_max_g: 142 }),
+      expectedCount: 1,
+    },
+  ])('acepta $value', async ({ table, row, expectedCount }, { database }) => {
+    await migrate(database, MIGRATIONS)
+    await insertComidaChain(database)
+    await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+
+    await insertRow(database, table, row)
+
+    expect(
+      await database.select(`SELECT COUNT(*) AS total FROM ${table}`),
+    ).toEqual([{ total: expectedCount }])
+  })
 })
