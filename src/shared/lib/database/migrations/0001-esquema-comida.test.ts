@@ -15,6 +15,68 @@ import { insertRow, loadSampleData } from '../../../../testing/sampleData'
 import { migrate } from '../migrate'
 import { MIGRATIONS } from '../migrations'
 
+const REQUIRED_COLUMNS = [
+  {
+    table: 'alimento',
+    validRow: buildAlimento({ id: 2, slug: 'otro' }),
+    columns: [
+      'slug',
+      'nombre',
+      'categoria',
+      'cantidad_referencia',
+      'unidad_base',
+    ],
+  },
+  {
+    table: 'recipiente',
+    validRow: buildRecipiente(),
+    columns: ['slug', 'nombre', 'capacidad_ml'],
+  },
+  {
+    table: 'medida',
+    validRow: buildMedida({ id: 3, slug: 'tercera' }),
+    columns: [
+      'slug',
+      'alimento_id',
+      'nombre',
+      'cantidad',
+      'factor_comestible',
+      'verificada',
+    ],
+  },
+  {
+    table: 'rango_tamano',
+    validRow: buildRangoTamano(),
+    columns: ['alimento_id', 'nombre'],
+  },
+  {
+    table: 'plato',
+    validRow: buildPlato({ id: 2, slug: 'otro' }),
+    columns: ['slug', 'nombre'],
+  },
+  {
+    table: 'plato_medida',
+    validRow: buildPlatoMedida({ plato_id: 1, medida_id: 2 }),
+    columns: ['plato_id', 'medida_id', 'cantidad'],
+  },
+  {
+    table: 'comida',
+    validRow: buildComida({ id: 2, slug: 'otra' }),
+    columns: ['slug', 'nombre', 'tipo', 'plato_id'],
+  },
+  {
+    table: 'registro',
+    validRow: buildRegistro(),
+    columns: ['fecha', 'comida_id'],
+  },
+].flatMap(({ table, validRow, columns }) =>
+  columns.map((column) => ({
+    column: `${table}.${column}`,
+    table,
+    row: { ...validRow, [column]: null },
+  })),
+)
+
 describe('0001-esquema-comida', () => {
   databaseTest(
     'acepta los 8 CSV completos, con todas sus filas',
@@ -158,6 +220,19 @@ describe('0001-esquema-comida', () => {
         ),
       ).rejects.toThrow(
         'UNIQUE constraint failed: plato_medida.plato_id, plato_medida.medida_id',
+      )
+    },
+  )
+
+  databaseTest.for(REQUIRED_COLUMNS)(
+    'rechaza $column vacío',
+    async ({ column, table, row }, { database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+      await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+
+      await expect(insertRow(database, table, row)).rejects.toThrow(
+        `NOT NULL constraint failed: ${column}`,
       )
     },
   )
