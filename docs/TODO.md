@@ -13,6 +13,11 @@ Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-or
 - [ ] (Bajo) **Cuchara verde de Tang:** es un medidor, así que hay que medirla con agua; hoy tiene 11 ml estimados.
 - [ ] (Medio) **Densidades** del resto de los alimentos que van en recipiente (dulce de leche, miel, mermeladas, harina, arroz), crudos y cocidos, con su fuente.
 
+## Repo
+
+- [ ] (Bajo) **Imágenes del mockup a WebP:** hoy son PNG y ocupan unos 20 MB.
+- [ ] (Bajo) **`jumbo.json` en un repo público:** decidir si los datos sacados del supermercado se quedan versionados o se regeneran con `recolectar.py`.
+
 ## Motor de gasto energético
 
 - [ ] (Medio) **Fase 2: recalibración con el peso (TDEE empírico).** Ya decidida en el [ADR 0001](adr/0001-gasto-energetico.md), punto 4. Depende del registro de comidas y del de pesajes. Antes de implementarla, cerrar el pendiente de cómo se trata el repunte de agua al empezar una pausa o el mantenimiento.
