@@ -28,4 +28,21 @@ describe('MIGRATIONS', () => {
       ])
     },
   )
+
+  databaseTest(
+    'migrar otra vez no reaplica nada y conserva los datos',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await database.exec(
+        "INSERT INTO plato (id, slug, nombre) VALUES (1, 'panqueque', 'Panqueque')",
+      )
+
+      await migrate(database, MIGRATIONS)
+
+      expect(await readSchemaVersion(database)).toBe(1)
+      expect(await database.select('SELECT id, slug FROM plato')).toEqual([
+        { id: 1, slug: 'panqueque' },
+      ])
+    },
+  )
 })
