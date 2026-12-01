@@ -31,4 +31,23 @@ describe('createWorkerClient', () => {
       ])
     },
   )
+
+  workerTest(
+    'exec con parámetros guarda literal un texto con comillas, sin ejecutarlo como SQL',
+    async ({ client }) => {
+      const injection = "O'Brien' OR 1=1; DROP TABLE nota; --"
+      await client.exec(
+        'CREATE TABLE nota (id INTEGER PRIMARY KEY, texto TEXT) STRICT',
+      )
+
+      await client.exec('INSERT INTO nota (id, texto) VALUES (?, ?)', [
+        1,
+        injection,
+      ])
+
+      expect(await client.select('SELECT id, texto FROM nota')).toEqual([
+        { id: 1, texto: injection },
+      ])
+    },
+  )
 })
