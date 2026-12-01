@@ -116,8 +116,29 @@ FROM plato p
 JOIN medida_en_plato mp ON mp.plato_id = p.id
 GROUP BY p.id;
 
+-- Una comida es su plato más el vaso: cantidad × factor_comestible de la medida.
 CREATE VIEW v_comida_nutricion AS
-SELECT id AS comida_id FROM comida;
+WITH vaso AS (
+  SELECT
+    m.id AS medida_id,
+    a.*,
+    m.cantidad * m.factor_comestible AS peso_neto
+  FROM medida m
+  JOIN alimento a ON a.id = m.alimento_id
+)
+SELECT
+  c.id AS comida_id,
+  c.nombre AS comida,
+  c.tipo,
+  vp.calorias_kcal + v.calorias_kcal * v.peso_neto / v.cantidad_referencia AS calorias_kcal,
+  vp.proteinas_g + v.proteinas_g * v.peso_neto / v.cantidad_referencia AS proteinas_g,
+  vp.grasas_g + v.grasas_g * v.peso_neto / v.cantidad_referencia AS grasas_g,
+  vp.carbohidratos_disponibles_g + v.carbohidratos_disponibles_g * v.peso_neto / v.cantidad_referencia AS carbohidratos_disponibles_g,
+  vp.azucares_g + v.azucares_g * v.peso_neto / v.cantidad_referencia AS azucares_g,
+  vp.fibra_g + v.fibra_g * v.peso_neto / v.cantidad_referencia AS fibra_g
+FROM comida c
+JOIN v_plato_nutricion vp ON vp.plato_id = c.plato_id
+LEFT JOIN vaso v ON v.medida_id = c.bebida_id;
 
 CREATE VIEW v_dia_nutricion AS
 SELECT fecha FROM registro;
