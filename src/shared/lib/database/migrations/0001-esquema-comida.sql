@@ -89,8 +89,32 @@ CREATE TABLE registro (
   comida_id INTEGER NOT NULL REFERENCES comida (id)
 ) STRICT;
 
+-- peso_neto = medida.cantidad × factor_comestible × plato_medida.cantidad
+-- nutriente = alimento.nutriente × peso_neto / cantidad_referencia, sumado por plato.
+-- Sin redondeo; SUM ignora los NULL, así que con un pendiente el total es un mínimo.
 CREATE VIEW v_plato_nutricion AS
-SELECT id AS plato_id FROM plato;
+WITH medida_en_plato AS (
+  SELECT
+    pm.plato_id,
+    a.*,
+    m.cantidad * m.factor_comestible * pm.cantidad AS peso_neto
+  FROM plato_medida pm
+  JOIN medida m ON m.id = pm.medida_id
+  JOIN alimento a ON a.id = m.alimento_id
+)
+SELECT
+  p.id AS plato_id,
+  p.nombre AS plato,
+  SUM(mp.peso_neto) AS peso_neto,
+  SUM(mp.calorias_kcal * mp.peso_neto / mp.cantidad_referencia) AS calorias_kcal,
+  SUM(mp.proteinas_g * mp.peso_neto / mp.cantidad_referencia) AS proteinas_g,
+  SUM(mp.grasas_g * mp.peso_neto / mp.cantidad_referencia) AS grasas_g,
+  SUM(mp.carbohidratos_disponibles_g * mp.peso_neto / mp.cantidad_referencia) AS carbohidratos_disponibles_g,
+  SUM(mp.azucares_g * mp.peso_neto / mp.cantidad_referencia) AS azucares_g,
+  SUM(mp.fibra_g * mp.peso_neto / mp.cantidad_referencia) AS fibra_g
+FROM plato p
+JOIN medida_en_plato mp ON mp.plato_id = p.id
+GROUP BY p.id;
 
 CREATE VIEW v_comida_nutricion AS
 SELECT id AS comida_id FROM comida;
