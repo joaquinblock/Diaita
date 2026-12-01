@@ -172,6 +172,64 @@ describe('v_comida_nutricion', () => {
       ])
     },
   )
+
+  databaseTest(
+    'un plato con los azúcares pendientes más un vaso da los azúcares del vaso',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+      await database.exec('UPDATE alimento SET azucares_g = NULL WHERE id = 1')
+      await insertVasoDeLeche(database)
+      await database.exec('UPDATE comida SET bebida_id = 2 WHERE id = 1')
+
+      expect(
+        await database.select(
+          'SELECT azucares_g FROM v_comida_nutricion WHERE comida_id = 1',
+        ),
+      ).toEqual([{ azucares_g: 5 }])
+    },
+  )
+
+  databaseTest(
+    'un plato sin medidas más un vaso da los valores del vaso',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertVasoDeLeche(database)
+      await insertRow(database, 'plato', buildPlato())
+      await insertRow(database, 'comida', buildComida({ bebida_id: 2 }))
+
+      expect(
+        await database.select(
+          `SELECT calorias_kcal, proteinas_g, grasas_g, carbohidratos_disponibles_g, azucares_g, fibra_g
+           FROM v_comida_nutricion WHERE comida_id = 1`,
+        ),
+      ).toEqual([
+        {
+          calorias_kcal: 42,
+          proteinas_g: 3,
+          grasas_g: 1,
+          carbohidratos_disponibles_g: 5,
+          azucares_g: 5,
+          fibra_g: 0,
+        },
+      ])
+    },
+  )
+
+  databaseTest(
+    'sin vaso, un nutriente pendiente en todo el plato sigue pendiente',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+      await database.exec('UPDATE alimento SET fibra_g = NULL WHERE id = 1')
+
+      expect(
+        await database.select(
+          'SELECT fibra_g FROM v_comida_nutricion WHERE comida_id = 1',
+        ),
+      ).toEqual([{ fibra_g: null }])
+    },
+  )
 })
 
 describe('v_dia_nutricion', () => {
@@ -264,6 +322,32 @@ describe('v_dia_nutricion', () => {
     },
   )
 })
+
+/** Leche (alimento 2) y un vaso de 100 ml (medida 2): 42 kcal y 5 g de azúcares. */
+async function insertVasoDeLeche(database: Database): Promise<void> {
+  await insertRow(
+    database,
+    'alimento',
+    buildAlimento({
+      id: 2,
+      slug: 'leche',
+      nombre: 'Leche',
+      unidad_base: 'ml',
+      cantidad_referencia: 100,
+      calorias_kcal: 42,
+      proteinas_g: 3,
+      grasas_g: 1,
+      carbohidratos_disponibles_g: 5,
+      azucares_g: 5,
+      fibra_g: 0,
+    }),
+  )
+  await insertRow(
+    database,
+    'medida',
+    buildMedida({ id: 2, slug: 'leche-vaso', alimento_id: 2, cantidad: 100 }),
+  )
+}
 
 /** Dos comidas (ids 1 y 2) con el mismo plato: 100 g de un alimento de 350 kcal c/100 g. */
 async function insertComidasOf350Kcal(database: Database): Promise<void> {
