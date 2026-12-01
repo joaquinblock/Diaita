@@ -392,4 +392,16 @@ describe('0001-esquema-comida', () => {
       await database.select(`SELECT COUNT(*) AS total FROM ${table}`),
     ).toEqual([{ total: expectedCount }])
   })
+
+  databaseTest(
+    'no deja borrar un alimento que tiene medidas',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+
+      await expect(
+        database.exec('DELETE FROM alimento WHERE id = 1'),
+      ).rejects.toThrow('FOREIGN KEY constraint failed')
+    },
+  )
 })
