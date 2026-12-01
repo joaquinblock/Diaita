@@ -50,4 +50,15 @@ describe('createWorkerClient', () => {
       ])
     },
   )
+
+  workerTest(
+    'un SQL inválido rechaza con el mensaje de SQLite y el pedido siguiente funciona',
+    async ({ client }) => {
+      await expect(client.select('SELEC 1')).rejects.toThrow(
+        'near "SELEC": syntax error',
+      )
+
+      expect(await client.select('SELECT 1 AS uno')).toEqual([{ uno: 1 }])
+    },
+  )
 })
