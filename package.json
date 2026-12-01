@@ -13,7 +13,9 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
     "build": "tsc -b && vite build",
+    "verify": "pnpm run lint && pnpm run format:check && pnpm run test && pnpm run build",
     "preview": "vite preview"
   },
   "dependencies": {
