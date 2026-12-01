@@ -171,3 +171,19 @@ describe('v_comida_nutricion', () => {
     },
   )
 })
+
+describe('v_dia_nutricion', () => {
+  databaseTest(
+    'el 2026-11-25 (el desayuno de la comida 1) da 503,0 kcal',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await loadSampleData(database)
+
+      const [dia] = await database.select<{ calorias_kcal: number }>(
+        "SELECT calorias_kcal FROM v_dia_nutricion WHERE fecha = '2026-11-25'",
+      )
+
+      expect(dia.calorias_kcal).toBeCloseTo(503.0, ONE_DECIMAL)
+    },
+  )
+})
