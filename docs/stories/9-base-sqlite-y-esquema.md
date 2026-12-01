@@ -1,7 +1,7 @@
 # 9: Base SQLite local con migraciones y el esquema de comida
 
 **Tipo:** Enabler
-**Estado:** aprobado
+**Estado:** terminado
 **Funcionalidad:** Épica 1, base técnica, #1
 **Habilita:** #3, #5 y las épicas 3 y 4
 
