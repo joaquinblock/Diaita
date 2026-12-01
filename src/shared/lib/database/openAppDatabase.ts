@@ -7,12 +7,15 @@ import { createWorkerClient } from './workerClient'
 
 export type AppDatabase = {
   database: Database
-  /** Si el navegador prometió no borrar la base por falta de espacio. */
-  isStoragePersisted: boolean
+  /**
+   * Si el navegador prometió no borrar la base por falta de espacio. No se
+   * espera al abrir: en Firefox `persist()` muestra un aviso que puede quedar sin contestar.
+   */
+  isStoragePersisted: Promise<boolean>
 }
 
 /**
- * Abre la base en su worker, la migra y pide almacenamiento persistente.
+ * Abre la base en su worker, la migra y pide almacenamiento persistente sin esperarlo.
  * Cualquier falla sale como `DatabaseOpenError` con el motivo.
  */
 export async function openAppDatabase(): Promise<AppDatabase> {
@@ -23,8 +26,10 @@ export async function openAppDatabase(): Promise<AppDatabase> {
     )
     const database = createWorkerClient(worker)
     await migrate(database, MIGRATIONS)
-    const isStoragePersisted = await requestPersistentStorage(navigator.storage)
-    return { database, isStoragePersisted }
+    return {
+      database,
+      isStoragePersisted: requestPersistentStorage(navigator.storage),
+    }
   } catch (error) {
     throw new DatabaseOpenError(errorMessage(error), { cause: error })
   }
