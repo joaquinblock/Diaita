@@ -1,0 +1,8 @@
+dist/
+dev-dist/
+pnpm-lock.yaml
+herramientas/
+mockup/
+docs/
+*.csv
+*.md
