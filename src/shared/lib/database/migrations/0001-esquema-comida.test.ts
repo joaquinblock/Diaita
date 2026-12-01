@@ -404,4 +404,21 @@ describe('0001-esquema-comida', () => {
       ).rejects.toThrow('FOREIGN KEY constraint failed')
     },
   )
+
+  databaseTest(
+    'rechaza un texto en una columna numérica',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await expect(
+        insertRow(
+          database,
+          'alimento',
+          buildAlimento({ calorias_kcal: 'abc' }),
+        ),
+      ).rejects.toThrow(
+        'cannot store TEXT value in REAL column alimento.calorias_kcal',
+      )
+    },
+  )
 })
