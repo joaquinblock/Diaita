@@ -30,4 +30,11 @@ describe('requestPersistentStorage', () => {
 
     expect(await requestPersistentStorage(storage)).toBe(false)
   })
+
+  it('si ya estaba persistido, devuelve true sin volver a pedir', async () => {
+    const storage = fakeStorage({ isPersisted: true, grantsPersistence: true })
+
+    expect(await requestPersistentStorage(storage)).toBe(true)
+    expect(storage.persist).not.toHaveBeenCalled()
+  })
 })
