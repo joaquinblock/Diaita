@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest'
-import { databaseTest } from '../../../testing/databaseTest'
+import { databaseTest, listSchemaObjects } from '../../../testing/databaseTest'
 import { migrate, readSchemaVersion, type Migration } from './migrate'
 
 const CREATE_NOTE: Migration = {
@@ -12,6 +12,13 @@ const ADD_NOTE: Migration = {
   version: 2,
   name: 'agrega-nota',
   sql: "INSERT INTO nota (id, texto) VALUES (1, 'hola')",
+}
+
+const FAILS_HALFWAY: Migration = {
+  version: 2,
+  name: 'falla-a-mitad',
+  sql: `CREATE TABLE etiqueta (id INTEGER PRIMARY KEY) STRICT;
+        INSERT INTO tabla_inexistente VALUES (1)`,
 }
 
 describe('migrate', () => {
@@ -41,6 +48,25 @@ describe('migrate', () => {
       ).toEqual([
         { id: 1, texto: 'hola' },
         { id: 7, texto: 'previa' },
+      ])
+    },
+  )
+
+  databaseTest(
+    'si la migración 2 falla a mitad, la revierte entera y el error la nombra',
+    async ({ database }) => {
+      await migrate(database, [CREATE_NOTE])
+
+      await expect(
+        migrate(database, [CREATE_NOTE, FAILS_HALFWAY]),
+      ).rejects.toThrow(
+        /^Falló la migración 2 \(falla-a-mitad\): .*no such table: tabla_inexistente$/,
+      )
+
+      expect(await readSchemaVersion(database)).toBe(1)
+      expect(await listSchemaObjects(database, 'table')).toEqual([
+        'nota',
+        'schema_version',
       ])
     },
   )
