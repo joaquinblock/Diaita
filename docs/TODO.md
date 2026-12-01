@@ -16,3 +16,7 @@ Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-or
 ## Motor de gasto energético
 
 - [ ] (Medio) **Fase 2: recalibración con el peso (TDEE empírico).** Ya decidida en el [ADR 0001](adr/0001-gasto-energetico.md), punto 4. Depende del registro de comidas y del de pesajes. Antes de implementarla, cerrar el pendiente de cómo se trata el repunte de agua al empezar una pausa o el mantenimiento.
+
+## App
+
+- [ ] (Bajo) **Logo e íconos:** la PWA usa una "D" blanca sobre tostado, provisoria. La propuesta es la manzana con la aguja de balanza, redibujada como SVG sin texto, con pocas marcas gruesas y dentro de la zona segura del ícono *maskable*. Falta decidir el color (verde oscuro o el tostado de la app) y corregir el nombre, que dice "Daitia". Después, regenerar los PNG de `public/`.
