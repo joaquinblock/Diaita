@@ -1,6 +1,14 @@
 import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import {
+  buildAlimento,
+  buildMedida,
+  buildPlato,
+  buildPlatoMedida,
+  insertComidaChain,
+} from '../../../../testing/foodBuilders'
+import {
+  insertRow,
   loadSampleData,
   readExpectedPlatoNutricion,
 } from '../../../../testing/sampleData'
@@ -68,4 +76,31 @@ describe('v_plato_nutricion', () => {
       expect(roundedPlato).toEqual(expectedPlato)
     },
   )
+
+  databaseTest(
+    'si el único alimento del plato tiene la fibra pendiente, la fibra del plato es NULL',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertRow(database, 'alimento', buildAlimento({ fibra_g: null }))
+      await insertRow(database, 'medida', buildMedida())
+      await insertRow(database, 'plato', buildPlato({ id: 1 }))
+      await insertRow(database, 'plato_medida', buildPlatoMedida())
+
+      expect(
+        await database.select(
+          'SELECT fibra_g FROM v_plato_nutricion WHERE plato_id = 1',
+        ),
+      ).toEqual([{ fibra_g: null }])
+    },
+  )
+
+  databaseTest('un plato sin medidas no aparece', async ({ database }) => {
+    await migrate(database, MIGRATIONS)
+    await insertComidaChain(database)
+    await insertRow(database, 'plato', buildPlato({ id: 2, slug: 'vacio' }))
+
+    expect(
+      await database.select('SELECT plato_id FROM v_plato_nutricion'),
+    ).toEqual([{ plato_id: 1 }])
+  })
 })
