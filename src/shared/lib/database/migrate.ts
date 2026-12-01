@@ -1,0 +1,51 @@
+import type { Database } from './database'
+
+/** Un cambio de esquema en SQL puro; `version` define el orden en que se aplica. */
+export type Migration = {
+  version: number
+  name: string
+  sql: string
+}
+
+/** Una fila por migración aplicada: la versión actual es la mayor. */
+const CREATE_SCHEMA_VERSION = `CREATE TABLE IF NOT EXISTS schema_version (
+  version INTEGER PRIMARY KEY,
+  name TEXT NOT NULL
+) STRICT`
+
+/**
+ * Lleva la base a la última versión: aplica solo las migraciones posteriores a
+ * la actual, así abrir la base dos veces no reaplica nada.
+ */
+export async function migrate(
+  database: Database,
+  migrations: readonly Migration[],
+): Promise<void> {
+  const currentVersion = await readSchemaVersion(database)
+  const pending = migrations.filter(({ version }) => version > currentVersion)
+
+  for (const migration of pending) {
+    await applyMigration(database, migration)
+  }
+}
+
+/** Versión del esquema; 0 si la base es nueva. Crea la tabla de versión si falta. */
+export async function readSchemaVersion(database: Database): Promise<number> {
+  await database.exec(CREATE_SCHEMA_VERSION)
+  const [row] = await database.select<{ version: number }>(
+    'SELECT COALESCE(MAX(version), 0) AS version FROM schema_version',
+  )
+  return row.version
+}
+
+/** Corre el SQL de la migración y registra su versión. */
+async function applyMigration(
+  database: Database,
+  migration: Migration,
+): Promise<void> {
+  await database.exec(migration.sql)
+  await database.exec(
+    'INSERT INTO schema_version (version, name) VALUES (?, ?)',
+    [migration.version, migration.name],
+  )
+}
