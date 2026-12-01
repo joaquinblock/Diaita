@@ -15,10 +15,19 @@ export default defineConfig({
       ],
       manifest: APP_MANIFEST,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Lo que el service worker precachea para abrir offline; wasm es el motor de SQLite.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,wasm}'],
       },
     }),
   ],
+  optimizeDeps: {
+    // El prebundle de Vite rompe la ruta con que sqlite-wasm carga su .wasm.
+    exclude: ['@sqlite.org/sqlite-wasm'],
+  },
+  worker: {
+    // Worker como módulo ES, porque usa import (el default 'iife' no los admite al dividir código).
+    format: 'es',
+  },
   test: {
     environment: 'node',
     sequence: { shuffle: true },
