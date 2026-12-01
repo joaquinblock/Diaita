@@ -24,7 +24,6 @@ Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-or
 
 ## Base de datos
 
-- [ ] (Medio) **Segunda pestaña:** hoy muestra "No se pudo abrir la base" con el motivo de SQLite, porque `opfs-sahpool` no deja abrir el pool desde dos pestañas a la vez. Conviene detectarlo y mostrar un mensaje propio ("La app ya está abierta en otra pestaña"). Surgió en el ticket 9.
 - [ ] (Bajo) **Worker que no carga:** si falla el script del worker, los pedidos quedan esperando sin error y la app no muestra nada. Habría que escuchar `worker.onerror` en `openAppDatabase` y rechazar con el motivo.
 
 ## Documentación
