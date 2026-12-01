@@ -37,4 +37,19 @@ describe('requestPersistentStorage', () => {
     expect(await requestPersistentStorage(storage)).toBe(true)
     expect(storage.persist).not.toHaveBeenCalled()
   })
+
+  it.for([
+    { situation: 'sin navigator.storage', storage: undefined },
+    {
+      situation: 'si persist() tira un error',
+      storage: {
+        persisted: async () => false,
+        persist: async () => {
+          throw new Error('SecurityError')
+        },
+      },
+    },
+  ])('$situation devuelve false sin error', async ({ storage }) => {
+    expect(await requestPersistentStorage(storage)).toBe(false)
+  })
 })
