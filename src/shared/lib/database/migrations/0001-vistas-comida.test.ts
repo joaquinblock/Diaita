@@ -220,6 +220,49 @@ describe('v_dia_nutricion', () => {
       ])
     },
   )
+
+  databaseTest(
+    'la misma comida registrada dos veces en un día cuenta dos veces',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidasOf350Kcal(database)
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+      )
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 2, fecha: '2026-11-25', comida_id: 1 }),
+      )
+
+      expect(
+        await database.select(
+          "SELECT calorias_kcal FROM v_dia_nutricion WHERE fecha = '2026-11-25'",
+        ),
+      ).toEqual([{ calorias_kcal: 700 }])
+    },
+  )
+
+  databaseTest(
+    'una fecha sin registros no tiene fila',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidasOf350Kcal(database)
+      await insertRow(
+        database,
+        'registro',
+        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+      )
+
+      expect(
+        await database.select(
+          "SELECT fecha FROM v_dia_nutricion WHERE fecha = '2026-11-24'",
+        ),
+      ).toEqual([])
+    },
+  )
 })
 
 /** Dos comidas (ids 1 y 2) con el mismo plato: 100 g de un alimento de 350 kcal c/100 g. */
