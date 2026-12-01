@@ -64,7 +64,7 @@ Las dos pasan por `wrapSqliteConnection`, que activa `PRAGMA foreign_keys = ON` 
 
 ### 5. Arranque
 
-`main.tsx` hace un `await` de `openAppDatabase()` antes del primer render: abre el worker, migra y pide `navigator.storage.persist()`. Si algo falla, muestra `DatabaseErrorScreen` y nunca sigue con una base en memoria. La pantalla explica en español qué pasó y qué hacer ("Diaita ya está abierta en otra pestaña" o un mensaje genérico), con el error técnico plegado en "Detalle técnico".
+`main.tsx` hace un `await` de `openAppDatabase()` antes del primer render: abre el worker y migra. `navigator.storage.persist()` se pide sin esperarlo, porque en Firefox muestra un aviso que puede quedar sin contestar, y `isStoragePersisted` es una promesa. Si algo falla, muestra `DatabaseErrorScreen` y nunca sigue con una base en memoria. La pantalla explica en español qué pasó y qué hacer ("Diaita ya está abierta en otra pestaña" o un mensaje genérico), con el error técnico plegado en "Detalle técnico".
 
 ## Alternativas descartadas
 
@@ -82,4 +82,3 @@ Las dos pasan por `wrapSqliteConnection`, que activa `PRAGMA foreign_keys = ON` 
 - Cambiar el esquema es agregar un `.sql` y una línea en `MIGRATIONS`.
 - **Negativa:** las reglas de rango pueden quedar duplicadas en Zod (para el mensaje en el formulario) y en los CHECK (para la base). Hay que mantener las dos iguales; conviene revisarlo cuando llegue el primer formulario que las use.
 - **Negativa:** la base vive en un solo worker. Una segunda pestaña no puede abrir el pool de OPFS: muestra que la app ya está abierta en otra pestaña y no se puede usar desde las dos a la vez. La detección se basa en el texto del error de Chrome.
-- **Negativa:** si el script del worker no carga, los pedidos quedan esperando sin error (pendiente en `docs/TODO.md`).

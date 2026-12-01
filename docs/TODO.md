@@ -24,7 +24,8 @@ Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-or
 
 ## Base de datos
 
-- [ ] (Bajo) **Worker que no carga:** si falla el script del worker, los pedidos quedan esperando sin error y la app no muestra nada. Habría que escuchar `worker.onerror` en `openAppDatabase` y rechazar con el motivo.
+- [ ] (Medio) **Un plato siempre tiene medidas:** la base acepta un plato sin `plato_medida` (SQLite no puede exigirlo con un CHECK). Se valida al guardar el plato, en la épica 3, como la regla del vaso líquido.
+- [ ] (Bajo) **`foreign_keys` en las migraciones:** el runner corre cada migración dentro de `BEGIN` con `foreign_keys = ON`, y ahí el PRAGMA no se puede apagar. La primera migración que reconstruya una tabla padre (los 12 pasos de SQLite) tiene que apagarlo antes del `BEGIN` y correr `PRAGMA foreign_key_check` antes del `COMMIT`.
 
 ## Documentación
 
