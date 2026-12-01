@@ -117,29 +117,46 @@ JOIN medida_en_plato mp ON mp.plato_id = p.id
 GROUP BY p.id;
 
 -- Una comida es su plato más el vaso: cantidad × factor_comestible de la medida.
--- Sin vaso (bebida_id vacío) el COALESCE evita que plato + NULL dé NULL.
+-- Se suman como partes con SUM, igual que los alimentos del plato: un pendiente
+-- deja el total como mínimo, y solo da NULL si está pendiente en todas las partes.
 CREATE VIEW v_comida_nutricion AS
-WITH vaso AS (
+WITH parte AS (
   SELECT
-    m.id AS medida_id,
-    a.*,
-    m.cantidad * m.factor_comestible AS peso_neto
-  FROM medida m
+    c.id AS comida_id,
+    vp.calorias_kcal,
+    vp.proteinas_g,
+    vp.grasas_g,
+    vp.carbohidratos_disponibles_g,
+    vp.azucares_g,
+    vp.fibra_g
+  FROM comida c
+  JOIN v_plato_nutricion vp ON vp.plato_id = c.plato_id
+  UNION ALL
+  SELECT
+    c.id,
+    a.calorias_kcal * m.cantidad * m.factor_comestible / a.cantidad_referencia,
+    a.proteinas_g * m.cantidad * m.factor_comestible / a.cantidad_referencia,
+    a.grasas_g * m.cantidad * m.factor_comestible / a.cantidad_referencia,
+    a.carbohidratos_disponibles_g * m.cantidad * m.factor_comestible / a.cantidad_referencia,
+    a.azucares_g * m.cantidad * m.factor_comestible / a.cantidad_referencia,
+    a.fibra_g * m.cantidad * m.factor_comestible / a.cantidad_referencia
+  FROM comida c
+  JOIN medida m ON m.id = c.bebida_id
   JOIN alimento a ON a.id = m.alimento_id
 )
 SELECT
   c.id AS comida_id,
   c.nombre AS comida,
   c.tipo,
-  vp.calorias_kcal + COALESCE(v.calorias_kcal * v.peso_neto / v.cantidad_referencia, 0) AS calorias_kcal,
-  vp.proteinas_g + COALESCE(v.proteinas_g * v.peso_neto / v.cantidad_referencia, 0) AS proteinas_g,
-  vp.grasas_g + COALESCE(v.grasas_g * v.peso_neto / v.cantidad_referencia, 0) AS grasas_g,
-  vp.carbohidratos_disponibles_g + COALESCE(v.carbohidratos_disponibles_g * v.peso_neto / v.cantidad_referencia, 0) AS carbohidratos_disponibles_g,
-  vp.azucares_g + COALESCE(v.azucares_g * v.peso_neto / v.cantidad_referencia, 0) AS azucares_g,
-  vp.fibra_g + COALESCE(v.fibra_g * v.peso_neto / v.cantidad_referencia, 0) AS fibra_g
+  SUM(p.calorias_kcal) AS calorias_kcal,
+  SUM(p.proteinas_g) AS proteinas_g,
+  SUM(p.grasas_g) AS grasas_g,
+  SUM(p.carbohidratos_disponibles_g) AS carbohidratos_disponibles_g,
+  SUM(p.azucares_g) AS azucares_g,
+  SUM(p.fibra_g) AS fibra_g
 FROM comida c
-JOIN v_plato_nutricion vp ON vp.plato_id = c.plato_id
-LEFT JOIN vaso v ON v.medida_id = c.bebida_id;
+JOIN parte p ON p.comida_id = c.id
+GROUP BY c.id;
 
 -- El día suma cada registro: la misma comida dos veces cuenta dos veces.
 CREATE VIEW v_dia_nutricion AS
