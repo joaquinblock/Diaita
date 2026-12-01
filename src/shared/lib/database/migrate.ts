@@ -22,6 +22,7 @@ export async function migrate(
   migrations: readonly Migration[],
 ): Promise<void> {
   const currentVersion = await readSchemaVersion(database)
+  assertAppKnowsVersion(currentVersion, migrations)
   const pending = migrations.filter(({ version }) => version > currentVersion)
 
   for (const migration of pending) {
@@ -36,6 +37,22 @@ export async function readSchemaVersion(database: Database): Promise<number> {
     'SELECT COALESCE(MAX(version), 0) AS version FROM schema_version',
   )
   return row.version
+}
+
+/**
+ * Una base migrada por una versión más nueva de la app no se toca: esta app no
+ * conoce su esquema.
+ */
+function assertAppKnowsVersion(
+  databaseVersion: number,
+  migrations: readonly Migration[],
+): void {
+  const appVersion = migrations.length
+  if (databaseVersion > appVersion) {
+    throw new Error(
+      `La base es de la versión ${databaseVersion} y la app conoce hasta la ${appVersion}`,
+    )
+  }
 }
 
 /**
