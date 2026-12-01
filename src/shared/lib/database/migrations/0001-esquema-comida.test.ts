@@ -12,6 +12,7 @@ import {
   insertComidaChain,
 } from '../../../../testing/foodBuilders'
 import { insertRow, loadSampleData } from '../../../../testing/sampleData'
+import type { SqlValue } from '../database'
 import { migrate } from '../migrate'
 import { MIGRATIONS } from '../migrations'
 
@@ -76,6 +77,103 @@ const REQUIRED_COLUMNS = [
     row: { ...validRow, [column]: null },
   })),
 )
+
+const NUTRIENTS = [
+  'calorias_kcal',
+  'proteinas_g',
+  'grasas_g',
+  'carbohidratos_disponibles_g',
+  'azucares_g',
+  'fibra_g',
+]
+
+const newAlimento = (overrides: Record<string, SqlValue>) =>
+  buildAlimento({ id: 2, slug: 'otro', ...overrides })
+const newMedida = (overrides: Record<string, SqlValue>) =>
+  buildMedida({ id: 3, slug: 'tercera', ...overrides })
+
+const INVALID_VALUES = [
+  {
+    value: "unidad_base = 'kg'",
+    table: 'alimento',
+    row: newAlimento({ unidad_base: 'kg' }),
+  },
+  {
+    value: "categoria = 'postre'",
+    table: 'alimento',
+    row: newAlimento({ categoria: 'postre' }),
+  },
+  {
+    value: 'cantidad_referencia = 0',
+    table: 'alimento',
+    row: newAlimento({ cantidad_referencia: 0 }),
+  },
+  ...NUTRIENTS.map((nutrient) => ({
+    value: `${nutrient} = -1`,
+    table: 'alimento',
+    row: newAlimento({ [nutrient]: -1 }),
+  })),
+  {
+    value: 'capacidad_ml = 0',
+    table: 'recipiente',
+    row: buildRecipiente({ capacidad_ml: 0 }),
+  },
+  {
+    value: 'medida.cantidad = 0',
+    table: 'medida',
+    row: newMedida({ cantidad: 0 }),
+  },
+  {
+    value: 'factor_comestible = 0',
+    table: 'medida',
+    row: newMedida({ factor_comestible: 0 }),
+  },
+  {
+    value: 'factor_comestible = 1.01',
+    table: 'medida',
+    row: newMedida({ factor_comestible: 1.01 }),
+  },
+  {
+    value: 'verificada = 2',
+    table: 'medida',
+    row: newMedida({ verificada: 2 }),
+  },
+  {
+    value: 'peso_min_g = 0',
+    table: 'rango_tamano',
+    row: buildRangoTamano({ peso_min_g: 0 }),
+  },
+  {
+    value: 'peso_max_g = 0',
+    table: 'rango_tamano',
+    row: buildRangoTamano({ peso_max_g: 0 }),
+  },
+  {
+    value: 'peso_min_g mayor que peso_max_g',
+    table: 'rango_tamano',
+    row: buildRangoTamano({ peso_min_g: 60, peso_max_g: 50 }),
+  },
+  {
+    value: 'plato_medida.cantidad = 0',
+    table: 'plato_medida',
+    row: buildPlatoMedida({ plato_id: 1, medida_id: 2, cantidad: 0 }),
+  },
+  {
+    value: "tipo = 'brunch'",
+    table: 'comida',
+    row: buildComida({ id: 2, slug: 'otra', tipo: 'brunch' }),
+  },
+  {
+    value: "fecha = '2026-02-30'",
+    table: 'registro',
+    row: buildRegistro({ fecha: '2026-02-30' }),
+  },
+  {
+    value: "fecha = '25/11/2026'",
+    table: 'registro',
+    row: buildRegistro({ fecha: '25/11/2026' }),
+  },
+]
 
 describe('0001-esquema-comida', () => {
   databaseTest(
@@ -233,6 +331,19 @@ describe('0001-esquema-comida', () => {
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
         `NOT NULL constraint failed: ${column}`,
+      )
+    },
+  )
+
+  databaseTest.for(INVALID_VALUES)(
+    'rechaza $value',
+    async ({ table, row }, { database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertComidaChain(database)
+      await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+
+      await expect(insertRow(database, table, row)).rejects.toThrow(
+        'CHECK constraint failed',
       )
     },
   )
