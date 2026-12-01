@@ -13,10 +13,11 @@ describe('DatabaseErrorScreen', () => {
     expect(
       alert.getByRole('heading', { name: 'No se pudo abrir la base' }),
     ).toHaveProperty('tagName', 'H1')
-    expect(alert.getByText('Access Handles cannot be created')).toHaveProperty(
-      'tagName',
-      'P',
-    )
+    expect(
+      within(screen.getByRole('main')).getByText(
+        'Access Handles cannot be created',
+      ),
+    ).toHaveProperty('tagName', 'P')
   })
 
   it('con otra pestaña abierta dice qué hacer y deja el error técnico plegado', () => {
@@ -31,10 +32,7 @@ describe('DatabaseErrorScreen', () => {
         'Diaita ya está abierta en otra pestaña. Cerrala y recargá esta.',
       ),
     ).toHaveProperty('tagName', 'P')
-    expect(alert.getByText(reason).parentElement).toHaveProperty(
-      'tagName',
-      'DETAILS',
-    )
+    expectTechnicalDetailFolded(reason)
   })
 
   it('con cualquier otro error da un mensaje genérico y deja el error técnico plegado', () => {
@@ -49,9 +47,15 @@ describe('DatabaseErrorScreen', () => {
         'Algo falló al abrir tus datos. Recargá la página; si sigue pasando, copiá el detalle técnico.',
       ),
     ).toHaveProperty('tagName', 'P')
-    expect(alert.getByText(reason).parentElement).toHaveProperty(
-      'tagName',
-      'DETAILS',
-    )
+    expectTechnicalDetailFolded(reason)
   })
 })
+
+/** El motivo técnico queda cerrado en "Detalle técnico", fuera de la alerta. */
+function expectTechnicalDetailFolded(reason: string): void {
+  const details = screen.getByRole('group')
+  expect(within(details).getByText('Detalle técnico')).toBeDefined()
+  expect(within(details).getByText(reason)).toBeDefined()
+  expect(details).toHaveProperty('open', false)
+  expect(within(screen.getByRole('alert')).queryByText(reason)).toBeNull()
+}
