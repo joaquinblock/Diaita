@@ -36,4 +36,22 @@ describe('DatabaseErrorScreen', () => {
       'DETAILS',
     )
   })
+
+  it('con cualquier otro error da un mensaje genérico y deja el error técnico plegado', () => {
+    const reason =
+      'Falló la migración 1 (esquema-comida): SQLITE_FULL: database or disk is full'
+
+    render(<DatabaseErrorScreen reason={reason} />)
+
+    const alert = within(screen.getByRole('alert'))
+    expect(
+      alert.getByText(
+        'Algo falló al abrir tus datos. Recargá la página; si sigue pasando, copiá el detalle técnico.',
+      ),
+    ).toHaveProperty('tagName', 'P')
+    expect(alert.getByText(reason).parentElement).toHaveProperty(
+      'tagName',
+      'DETAILS',
+    )
+  })
 })
