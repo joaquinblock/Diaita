@@ -17,3 +17,7 @@ export type MessageEndpoint = {
   postMessage(message: unknown): void
   onmessage: ((event: MessageEvent) => void) | null
 }
+
+/** Del lado del cliente también se escucha el `error` del worker. */
+export type ClientEndpoint = MessageEndpoint &
+  Pick<EventTarget, 'addEventListener'>
