@@ -21,5 +21,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
+    sequence: { shuffle: true },
+    restoreMocks: true,
   },
 })
