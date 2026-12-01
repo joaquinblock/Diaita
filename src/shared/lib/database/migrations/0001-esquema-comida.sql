@@ -4,7 +4,7 @@
 
 CREATE TABLE alimento (
   id INTEGER PRIMARY KEY,
-  slug TEXT,
+  slug TEXT UNIQUE,
   nombre TEXT,
   categoria TEXT,
   descripcion TEXT,
@@ -23,14 +23,14 @@ CREATE TABLE alimento (
 
 CREATE TABLE recipiente (
   id INTEGER PRIMARY KEY,
-  slug TEXT,
+  slug TEXT UNIQUE,
   nombre TEXT,
   capacidad_ml REAL
 ) STRICT;
 
 CREATE TABLE medida (
   id INTEGER PRIMARY KEY,
-  slug TEXT,
+  slug TEXT UNIQUE,
   alimento_id INTEGER REFERENCES alimento (id),
   recipiente_id INTEGER REFERENCES recipiente (id),
   nombre TEXT,
@@ -50,7 +50,7 @@ CREATE TABLE rango_tamano (
 
 CREATE TABLE plato (
   id INTEGER PRIMARY KEY,
-  slug TEXT,
+  slug TEXT UNIQUE,
   nombre TEXT,
   nota TEXT
 ) STRICT;
@@ -63,7 +63,7 @@ CREATE TABLE plato_medida (
 
 CREATE TABLE comida (
   id INTEGER PRIMARY KEY,
-  slug TEXT,
+  slug TEXT UNIQUE,
   nombre TEXT,
   tipo TEXT,
   plato_id INTEGER REFERENCES plato (id),
