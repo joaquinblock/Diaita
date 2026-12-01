@@ -111,6 +111,23 @@ describe('migrate', () => {
     },
   )
 
+  databaseTest.for([
+    { order: '[1, 3]', migrations: [CREATE_NOTE, { ...ADD_NOTE, version: 3 }] },
+    { order: '[2, 1]', migrations: [ADD_NOTE, CREATE_NOTE] },
+  ])(
+    'con las migraciones $order rechaza sin aplicar nada',
+    async ({ migrations }, { database }) => {
+      await expect(migrate(database, migrations)).rejects.toThrow(
+        new Error('Las migraciones tienen que ser consecutivas desde 1'),
+      )
+
+      expect(await readSchemaVersion(database)).toBe(0)
+      expect(await listSchemaObjects(database, 'table')).toEqual([
+        'schema_version',
+      ])
+    },
+  )
+
   databaseTest(
     'sobre una base vacía con [1, 2], si falla la 2 la 1 queda aplicada',
     async ({ database }) => {

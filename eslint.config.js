@@ -29,7 +29,7 @@ export default defineConfig([
       // Fixture de Vitest (test.extend) con una base en memoria nueva por test.
       'vitest/no-standalone-expect': [
         'error',
-        { additionalTestBlockFunctions: ['databaseTest'] },
+        { additionalTestBlockFunctions: ['databaseTest', 'databaseTest.for'] },
       ],
     },
   },
