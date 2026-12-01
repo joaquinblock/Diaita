@@ -61,4 +61,17 @@ describe('createWorkerClient', () => {
       expect(await client.select('SELECT 1 AS uno')).toEqual([{ uno: 1 }])
     },
   )
+
+  workerTest(
+    'dos pedidos en paralelo reciben cada uno su respuesta',
+    async ({ client }) => {
+      const [first, second] = await Promise.all([
+        client.select('SELECT 1 AS valor'),
+        client.select('SELECT 2 AS valor'),
+      ])
+
+      expect(first).toEqual([{ valor: 1 }])
+      expect(second).toEqual([{ valor: 2 }])
+    },
+  )
 })
