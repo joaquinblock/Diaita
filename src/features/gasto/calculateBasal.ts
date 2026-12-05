@@ -1,4 +1,4 @@
-import type { Profile } from '../perfil/profileSchema'
+import type { Profile, Sex } from '../perfil/profileSchema'
 
 export type BasalResult = {
   basalKcal: number
@@ -14,6 +14,9 @@ const TEN_HAAF = {
   intercept: 29.279,
 } as const
 
+// Ten Haaf codifica el sexo como 1 (hombre) o 0 (mujer).
+const SEX_FACTOR = { male: 1, female: 0 } as const satisfies Record<Sex, number>
+
 const CENTIMETERS_PER_METER = 100
 
 export function calculateBasal(profile: Profile): BasalResult {
@@ -22,7 +25,7 @@ export function calculateBasal(profile: Profile): BasalResult {
     TEN_HAAF.perKg * profile.weightKg +
     TEN_HAAF.perMeter * heightMeters -
     TEN_HAAF.perYear * profile.age +
-    TEN_HAAF.male +
+    TEN_HAAF.male * SEX_FACTOR[profile.sex] +
     TEN_HAAF.intercept
   return { basalKcal }
 }
