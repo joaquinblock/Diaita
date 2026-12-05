@@ -34,6 +34,19 @@ describe('profileSchema', () => {
   })
 
   test.each([
+    { age: 18 },
+    { age: 100 },
+    { weightKg: 30 },
+    { weightKg: 300 },
+    { heightCm: 100 },
+    { heightCm: 250 },
+  ])('el límite %o es válido', (limit) => {
+    const profile = buildProfile(limit)
+
+    expect(profileSchema.safeParse(profile).data).toEqual(profile)
+  })
+
+  test.each([
     { label: '17', age: 17 },
     { label: '101', age: 101 },
     { label: '0', age: 0 },
