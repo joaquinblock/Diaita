@@ -25,6 +25,17 @@ describe('0002-perfil', () => {
     },
   )
 
+  databaseTest(
+    'rechaza una segunda fila: el perfil es uno solo',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await expect(
+        insertRow(database, 'perfil', buildPerfilRow({ id: 2 })),
+      ).rejects.toThrow('CHECK constraint failed')
+    },
+  )
+
   // STRICT rechaza un decimal en una columna INTEGER antes de mirar el CHECK.
   databaseTest.for([
     { column: 'edad', value: 26.5 },
