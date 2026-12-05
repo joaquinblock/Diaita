@@ -43,7 +43,7 @@ con sexo = 1 para hombre y 0 para mujer. Esta story no tiene pantalla: se verifi
   Dado un perfil de hombre de 80 kg y 178 cm
   Cuando se calcula la basal con 35 años
   Entonces devuelve el resultado completo sin aviso
-  Y con 36 años devuelve el mismo resultado completo, calculado con la misma ecuación, más un campo `warning` con el texto: "A partir de los ~35–40 años empieza a cambiar ligeramente la proporción de masa magra respecto al peso total, por lo que la estimación teórica inicial puede tener un poco más de desvío respecto a una calorimetría real."
+  Y con 36 años devuelve el mismo resultado completo, calculado con la misma ecuación, más un campo `warning` con el texto: "Esta ecuación se validó en deportistas recreativos de 18 a 35 años. A partir de los ~35–40 años suele bajar la proporción de masa magra respecto al peso total, así que la estimación puede desviarse respecto a una calorimetría real."
 
 ## Fuera de alcance
 - La pantalla de Perfil y el ícono de info con la fuente.
