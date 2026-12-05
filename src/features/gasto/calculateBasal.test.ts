@@ -13,4 +13,15 @@ describe('calculateBasal', () => {
 
     expect(result.basalKcal).toBeCloseTo(2009.98784, 5)
   })
+
+  test('una mujer con los mismos datos gasta 1818,96084 kcal: sin el término de hombre', () => {
+    const result = calculateBasal({
+      sex: 'female',
+      age: 26,
+      weightKg: 80,
+      heightCm: 178,
+    })
+
+    expect(result.basalKcal).toBeCloseTo(1818.96084, 5)
+  })
 })
