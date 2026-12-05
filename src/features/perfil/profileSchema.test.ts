@@ -51,4 +51,22 @@ describe('profileSchema', () => {
       },
     ])
   })
+
+  test.each([
+    { label: '29,99', weightKg: 29.99 },
+    { label: '300,01', weightKg: 300.01 },
+    { label: '0', weightKg: 0 },
+    { label: '-1', weightKg: -1 },
+    { label: 'NaN', weightKg: NaN },
+    { label: 'Infinity', weightKg: Infinity },
+    { label: 'ausente', weightKg: ABSENT },
+    { label: 'el texto "80"', weightKg: '80' },
+  ])('un peso $label falla en weightKg con su rango', ({ weightKg }) => {
+    expect(issuesOf(profileWith('weightKg', weightKg))).toEqual([
+      {
+        path: ['weightKg'],
+        message: 'El peso tiene que estar entre 30 y 300 kg',
+      },
+    ])
+  })
 })
