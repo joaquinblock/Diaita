@@ -119,4 +119,42 @@ describe('profileSchema', () => {
       { path: ['sex'], message: 'Elegí hombre o mujer' },
     ])
   })
+
+  test('una edad de 17 y un peso de 301 a la vez dan un error en cada campo', () => {
+    const profile = buildProfile({ age: 17, weightKg: 301 })
+
+    expect(issuesOf(profile)).toEqual([
+      {
+        path: ['age'],
+        message: 'La edad tiene que ser un número entero entre 18 y 100',
+      },
+      {
+        path: ['weightKg'],
+        message: 'El peso tiene que estar entre 30 y 300 kg',
+      },
+    ])
+  })
+
+  test.each([
+    {
+      field: 'sex',
+      message: 'Elegí hombre o mujer',
+    },
+    {
+      field: 'age',
+      message: 'La edad tiene que ser un número entero entre 18 y 100',
+    },
+    {
+      field: 'weightKg',
+      message: 'El peso tiene que estar entre 30 y 300 kg',
+    },
+    {
+      field: 'heightCm',
+      message: 'La altura tiene que ser un número entero entre 100 y 250 cm',
+    },
+  ])('$field en null explícito falla con su mensaje', ({ field, message }) => {
+    expect(issuesOf(profileWith(field, null))).toEqual([
+      { path: [field], message },
+    ])
+  })
 })
