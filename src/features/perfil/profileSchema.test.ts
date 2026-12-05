@@ -69,4 +69,24 @@ describe('profileSchema', () => {
       },
     ])
   })
+
+  test.each([
+    { label: '99', heightCm: 99 },
+    { label: '251', heightCm: 251 },
+    { label: '0', heightCm: 0 },
+    { label: '-1', heightCm: -1 },
+    { label: '178,5', heightCm: 178.5 },
+    { label: '1,78 (en metros)', heightCm: 1.78 },
+    { label: 'NaN', heightCm: NaN },
+    { label: 'Infinity', heightCm: Infinity },
+    { label: 'ausente', heightCm: ABSENT },
+    { label: 'el texto "178"', heightCm: '178' },
+  ])('una altura $label falla en heightCm con su rango', ({ heightCm }) => {
+    expect(issuesOf(profileWith('heightCm', heightCm))).toEqual([
+      {
+        path: ['heightCm'],
+        message: 'La altura tiene que ser un número entero entre 100 y 250 cm',
+      },
+    ])
+  })
 })
