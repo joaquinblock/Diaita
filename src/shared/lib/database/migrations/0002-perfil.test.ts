@@ -7,6 +7,22 @@ import { MIGRATIONS } from './migrations'
 
 describe('0002-perfil', () => {
   databaseTest.for([
+    { edad: 18 },
+    { edad: 100 },
+    { peso_kg: 30 },
+    { peso_kg: 300 },
+    { altura_cm: 100 },
+    { altura_cm: 250 },
+  ])('guarda el límite %o', async (limit, { database }) => {
+    await migrate(database, MIGRATIONS)
+    const row = buildPerfilRow(limit)
+
+    await insertRow(database, 'perfil', row)
+
+    expect(await database.select('SELECT * FROM perfil')).toEqual([row])
+  })
+
+  databaseTest.for([
     { column: 'edad', value: 17 },
     { column: 'edad', value: 101 },
     { column: 'peso_kg', value: 29.99 },
