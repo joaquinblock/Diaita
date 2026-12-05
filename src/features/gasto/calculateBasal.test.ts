@@ -37,6 +37,23 @@ describe('calculateBasal', () => {
     expect(result).not.toHaveProperty('warning')
   })
 
+  test.each([
+    { age: 18, hasWarning: false },
+    { age: 100, hasWarning: true },
+  ])(
+    'con $age años, en el borde del rango válido, ¿avisa? $hasWarning',
+    ({ age, hasWarning }) => {
+      const result = calculateBasal({
+        sex: 'male',
+        age,
+        weightKg: 80,
+        heightCm: 178,
+      })
+
+      expect(Object.hasOwn(result, 'warning')).toBe(hasWarning)
+    },
+  )
+
   test('con 36 años calcula con la misma ecuación y avisa que puede desviarse', () => {
     const result = calculateBasal({
       sex: 'male',
