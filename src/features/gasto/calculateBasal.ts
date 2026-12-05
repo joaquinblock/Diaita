@@ -19,13 +19,27 @@ const SEX_FACTOR = { male: 1, female: 0 } as const satisfies Record<Sex, number>
 
 const CENTIMETERS_PER_METER = 100
 
+// Ten Haaf se validó hasta los 35 años; después se calcula igual, con aviso.
+const MAX_VALIDATED_AGE = 35
+
+const AGE_DEVIATION_WARNING =
+  'A partir de los ~35–40 años empieza a cambiar ligeramente la proporción de masa magra respecto al peso total, por lo que la estimación teórica inicial puede tener un poco más de desvío respecto a una calorimetría real.'
+
 export function calculateBasal(profile: Profile): BasalResult {
+  const basalKcal = applyTenHaaf(profile)
+  if (profile.age > MAX_VALIDATED_AGE) {
+    return { basalKcal, warning: AGE_DEVIATION_WARNING }
+  }
+  return { basalKcal }
+}
+
+function applyTenHaaf(profile: Profile): number {
   const heightMeters = profile.heightCm / CENTIMETERS_PER_METER
-  const basalKcal =
+  return (
     TEN_HAAF.perKg * profile.weightKg +
     TEN_HAAF.perMeter * heightMeters -
     TEN_HAAF.perYear * profile.age +
     TEN_HAAF.male * SEX_FACTOR[profile.sex] +
     TEN_HAAF.intercept
-  return { basalKcal }
+  )
 }
