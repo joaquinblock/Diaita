@@ -23,7 +23,7 @@ const CENTIMETERS_PER_METER = 100
 const MAX_VALIDATED_AGE = 35
 
 const AGE_DEVIATION_WARNING =
-  'A partir de los ~35–40 años empieza a cambiar ligeramente la proporción de masa magra respecto al peso total, por lo que la estimación teórica inicial puede tener un poco más de desvío respecto a una calorimetría real.'
+  'Esta ecuación se validó en deportistas recreativos de 18 a 35 años. A partir de los ~35–40 años suele bajar la proporción de masa magra respecto al peso total, así que la estimación puede desviarse respecto a una calorimetría real.'
 
 export function calculateBasal(profile: Profile): BasalResult {
   const basalKcal = applyTenHaaf(profile)
