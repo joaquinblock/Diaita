@@ -46,6 +46,12 @@ describe('profileSchema', () => {
     expect(profileSchema.safeParse(profile).data).toEqual(profile)
   })
 
+  test('un peso con decimales, 78,5 kg, es válido', () => {
+    const profile = buildProfile({ weightKg: 78.5 })
+
+    expect(profileSchema.safeParse(profile).data).toEqual(profile)
+  })
+
   test.each([
     { label: '17', age: 17 },
     { label: '101', age: 101 },
