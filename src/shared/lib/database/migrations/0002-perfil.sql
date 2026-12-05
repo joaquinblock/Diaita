@@ -2,7 +2,7 @@
 -- (ADR 0005, punto 3).
 
 CREATE TABLE perfil (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY CHECK (id = 1),
   sexo TEXT CHECK (sexo IN ('male', 'female')),
   edad INTEGER CHECK (edad BETWEEN 18 AND 100),
   peso_kg REAL CHECK (peso_kg BETWEEN 30 AND 300),
