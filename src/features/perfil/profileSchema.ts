@@ -12,12 +12,13 @@ export const PROFILE_RANGES = {
 } as const
 
 const { age, weightKg, heightCm } = PROFILE_RANGES
+const SEX_MESSAGE = 'Elegí hombre o mujer'
 const AGE_MESSAGE = `La edad tiene que ser un número entero entre ${age.min} y ${age.max}`
 const WEIGHT_MESSAGE = `El peso tiene que estar entre ${weightKg.min} y ${weightKg.max} kg`
 const HEIGHT_MESSAGE = `La altura tiene que ser un número entero entre ${heightCm.min} y ${heightCm.max} cm`
 
 export const profileSchema = z.object({
-  sex: z.enum(SEXES),
+  sex: z.enum(SEXES, { error: SEX_MESSAGE }),
   age: z
     .number({ error: AGE_MESSAGE })
     .int({ error: AGE_MESSAGE })
