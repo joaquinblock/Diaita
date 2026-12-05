@@ -25,6 +25,18 @@ describe('calculateBasal', () => {
     expect(result.basalKcal).toBeCloseTo(1818.96084, 5)
   })
 
+  test('con 35 años devuelve el resultado completo, sin aviso', () => {
+    const result = calculateBasal({
+      sex: 'male',
+      age: 35,
+      weightKg: 80,
+      heightCm: 178,
+    })
+
+    expect(result.basalKcal).toBeCloseTo(1936.82684, 5)
+    expect(result).not.toHaveProperty('warning')
+  })
+
   test('con 36 años calcula con la misma ecuación y avisa que puede tener más desvío', () => {
     const result = calculateBasal({
       sex: 'male',
