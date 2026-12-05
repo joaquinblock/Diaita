@@ -36,6 +36,19 @@ describe('0002-perfil', () => {
     },
   )
 
+  databaseTest.for([
+    { column: 'sexo' },
+    { column: 'edad' },
+    { column: 'peso_kg' },
+    { column: 'altura_cm' },
+  ])('rechaza $column en NULL', async ({ column }, { database }) => {
+    await migrate(database, MIGRATIONS)
+
+    await expect(
+      insertRow(database, 'perfil', buildPerfilRow({ [column]: null })),
+    ).rejects.toThrow(`NOT NULL constraint failed: perfil.${column}`)
+  })
+
   // STRICT rechaza un decimal en una columna INTEGER antes de mirar el CHECK.
   databaseTest.for([
     { column: 'edad', value: 26.5 },
