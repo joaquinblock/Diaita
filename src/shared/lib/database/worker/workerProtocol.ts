@@ -1,4 +1,4 @@
-import type { SqlParams, SqlRow } from './database'
+import type { SqlParams, SqlRow } from '../database'
 
 /** Lo que el cliente le pide al worker; `id` empareja cada respuesta con su pedido. */
 export type DatabaseRequest = {

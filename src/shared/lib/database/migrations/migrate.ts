@@ -1,5 +1,5 @@
-import type { Database } from './database'
-import { errorMessage } from '../errorMessage'
+import type { Database } from '../database'
+import { errorMessage } from '../../../utils/errorMessage'
 
 /** Un cambio de esquema en SQL puro; `version` define el orden en que se aplica. */
 export type Migration = {

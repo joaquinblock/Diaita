@@ -1,6 +1,6 @@
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm'
 import { DatabaseOpenError, type Database } from './database'
-import { errorMessage } from '../errorMessage'
+import { errorMessage } from '../../utils/errorMessage'
 import { wrapSqliteConnection } from './sqliteDatabase'
 
 const DATABASE_FILENAME = '/diaita.sqlite3'

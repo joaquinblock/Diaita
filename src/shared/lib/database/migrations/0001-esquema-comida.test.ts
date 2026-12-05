@@ -13,8 +13,8 @@ import {
 } from '../../../../testing/foodBuilders'
 import { insertRow, loadSampleData } from '../../../../testing/sampleData'
 import type { SqlValue } from '../database'
-import { migrate } from '../migrate'
-import { MIGRATIONS } from '../migrations'
+import { migrate } from './migrate'
+import { MIGRATIONS } from './migrations'
 
 const REQUIRED_COLUMNS = [
   {

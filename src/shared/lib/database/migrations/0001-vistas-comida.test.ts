@@ -15,8 +15,8 @@ import {
   readExpectedPlatoNutricion,
 } from '../../../../testing/sampleData'
 import type { Database } from '../database'
-import { migrate } from '../migrate'
-import { MIGRATIONS } from '../migrations'
+import { migrate } from './migrate'
+import { MIGRATIONS } from './migrations'
 
 const ONE_DECIMAL = 1
 

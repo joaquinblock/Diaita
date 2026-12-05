@@ -1,9 +1,9 @@
-import { errorMessage } from '../errorMessage'
+import { errorMessage } from '../../utils/errorMessage'
 import { DatabaseOpenError, type Database } from './database'
-import { migrate } from './migrate'
-import { MIGRATIONS } from './migrations'
+import { migrate } from './migrations/migrate'
+import { MIGRATIONS } from './migrations/migrations'
 import { requestPersistentStorage } from './persistentStorage'
-import { createWorkerClient } from './workerClient'
+import { createWorkerClient } from './worker/workerClient'
 
 export type AppDatabase = {
   database: Database
@@ -21,7 +21,7 @@ export type AppDatabase = {
 export async function openAppDatabase(): Promise<AppDatabase> {
   try {
     const worker = new Worker(
-      new URL('./database.worker.ts', import.meta.url),
+      new URL('./worker/database.worker.ts', import.meta.url),
       { type: 'module' },
     )
     const database = createWorkerClient(worker)

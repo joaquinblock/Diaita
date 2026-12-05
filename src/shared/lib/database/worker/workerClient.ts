@@ -1,4 +1,4 @@
-import type { Database, SqlParams, SqlRow } from './database'
+import type { Database, SqlParams, SqlRow } from '../database'
 import type {
   ClientEndpoint,
   DatabaseRequest,

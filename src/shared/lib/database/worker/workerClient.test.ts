@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { databaseTest } from '../../../testing/databaseTest'
-import type { Database } from './database'
+import { databaseTest } from '../../../../testing/databaseTest'
+import type { Database } from '../database'
 import { createWorkerClient } from './workerClient'
 import { serveDatabase } from './workerHandler'
 
