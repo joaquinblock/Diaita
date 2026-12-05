@@ -89,4 +89,15 @@ describe('profileSchema', () => {
       },
     ])
   })
+
+  test.each([
+    { label: '"other"', sex: 'other' },
+    { label: 'vacío', sex: '' },
+    { label: '"MALE"', sex: 'MALE' },
+    { label: 'ausente', sex: ABSENT },
+  ])('un sexo $label falla en sex', ({ sex }) => {
+    expect(issuesOf(profileWith('sex', sex))).toEqual([
+      { path: ['sex'], message: 'Elegí hombre o mujer' },
+    ])
+  })
 })
