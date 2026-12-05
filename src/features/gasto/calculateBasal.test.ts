@@ -24,4 +24,18 @@ describe('calculateBasal', () => {
 
     expect(result.basalKcal).toBeCloseTo(1818.96084, 5)
   })
+
+  test('con 36 años calcula con la misma ecuación y avisa que puede tener más desvío', () => {
+    const result = calculateBasal({
+      sex: 'male',
+      age: 36,
+      weightKg: 80,
+      heightCm: 178,
+    })
+
+    expect(result.basalKcal).toBeCloseTo(1928.69784, 5)
+    expect(result.warning).toBe(
+      'A partir de los ~35–40 años empieza a cambiar ligeramente la proporción de masa magra respecto al peso total, por lo que la estimación teórica inicial puede tener un poco más de desvío respecto a una calorimetría real.',
+    )
+  })
 })
