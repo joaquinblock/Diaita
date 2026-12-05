@@ -1,0 +1,44 @@
+import { describe, expect } from 'vitest'
+import { databaseTest } from '../../../../testing/databaseTest'
+import { buildPerfilRow } from '../../../../testing/profileBuilders'
+import { insertRow } from '../../../../testing/sampleData'
+import { migrate } from './migrate'
+import { MIGRATIONS } from './migrations'
+
+describe('0002-perfil', () => {
+  databaseTest.for([
+    { column: 'edad', value: 17 },
+    { column: 'edad', value: 101 },
+    { column: 'peso_kg', value: 29.99 },
+    { column: 'peso_kg', value: 300.01 },
+    { column: 'altura_cm', value: 99 },
+    { column: 'altura_cm', value: 251 },
+    { column: 'sexo', value: 'other' },
+  ])(
+    'rechaza $column = $value fuera de su rango',
+    async ({ column, value }, { database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await expect(
+        insertRow(database, 'perfil', buildPerfilRow({ [column]: value })),
+      ).rejects.toThrow('CHECK constraint failed')
+    },
+  )
+
+  // STRICT rechaza un decimal en una columna INTEGER antes de mirar el CHECK.
+  databaseTest.for([
+    { column: 'edad', value: 26.5 },
+    { column: 'altura_cm', value: 178.5 },
+  ])(
+    'rechaza $column = $value porque es entero',
+    async ({ column, value }, { database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await expect(
+        insertRow(database, 'perfil', buildPerfilRow({ [column]: value })),
+      ).rejects.toThrow(
+        `cannot store REAL value in INTEGER column perfil.${column}`,
+      )
+    },
+  )
+})
