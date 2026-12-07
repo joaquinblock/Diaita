@@ -55,6 +55,21 @@ describe('createProfileRepository', () => {
       expect(await countProfileRows(database)).toBe(1)
     },
   )
+
+  databaseTest(
+    'guardar dos veces el mismo perfil deja una sola fila',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+      const profile = buildProfile()
+
+      await repository.saveProfile(profile)
+      await repository.saveProfile(profile)
+
+      expect(await countProfileRows(database)).toBe(1)
+      expect(await repository.getProfile()).toEqual(profile)
+    },
+  )
 })
 
 async function countProfileRows(database: Database): Promise<number> {
