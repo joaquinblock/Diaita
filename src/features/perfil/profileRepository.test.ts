@@ -87,6 +87,23 @@ describe('createProfileRepository', () => {
       expect(await repository.getProfile()).toBeNull()
     },
   )
+
+  databaseTest(
+    'guardar una edad de 17 rechaza y conserva el perfil de 80 kg ya guardado',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+      const saved = buildProfile({ age: 26, weightKg: 80 })
+      await repository.saveProfile(saved)
+
+      const saving = repository.saveProfile(buildProfile({ age: 17 }))
+
+      await expect(saving).rejects.toThrow(
+        'La edad tiene que ser un número entero entre 18 y 100',
+      )
+      expect(await repository.getProfile()).toEqual(saved)
+    },
+  )
 })
 
 async function countProfileRows(database: Database): Promise<number> {
