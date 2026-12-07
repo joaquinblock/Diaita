@@ -1,4 +1,5 @@
 import { describe, expect } from 'vitest'
+import { ZodError } from 'zod'
 import type { Database } from '../../shared/lib/database/database'
 import { databaseTest } from '../../testing/databaseTest'
 import { buildProfile } from '../../testing/profileBuilders'
@@ -68,6 +69,22 @@ describe('createProfileRepository', () => {
 
       expect(await countProfileRows(database)).toBe(1)
       expect(await repository.getProfile()).toEqual(profile)
+    },
+  )
+
+  databaseTest(
+    'guardar un peso de 301 kg lo rechaza el esquema, antes de la base',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+
+      const saving = repository.saveProfile(buildProfile({ weightKg: 301 }))
+
+      await expect(saving).rejects.toBeInstanceOf(ZodError)
+      await expect(saving).rejects.toThrow(
+        'El peso tiene que estar entre 30 y 300 kg',
+      )
+      expect(await repository.getProfile()).toBeNull()
     },
   )
 })
