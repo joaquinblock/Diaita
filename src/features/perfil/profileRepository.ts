@@ -28,7 +28,12 @@ export function createProfileRepository(database: Database): ProfileRepository {
     async saveProfile(profile) {
       const row = toPerfilRow(profile)
       await database.exec(
-        'INSERT INTO perfil (id, sexo, edad, peso_kg, altura_cm) VALUES (?, ?, ?, ?, ?)',
+        `INSERT INTO perfil (id, sexo, edad, peso_kg, altura_cm) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           sexo = excluded.sexo,
+           edad = excluded.edad,
+           peso_kg = excluded.peso_kg,
+           altura_cm = excluded.altura_cm`,
         [PROFILE_ID, row.sexo, row.edad, row.peso_kg, row.altura_cm],
       )
     },
