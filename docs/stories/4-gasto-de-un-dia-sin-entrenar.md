@@ -1,7 +1,7 @@
 # 4: Ver lo que gasto en un día sin entrenar
 
 **Tipo:** Story
-**Estado:** borrador
+**Estado:** aprobado
 **Funcionalidad:** Épica 2, gasto energético (Fase 1), #2
 
 ## Historia
