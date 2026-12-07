@@ -1,7 +1,7 @@
 # 3: Ver mi gasto basal
 
 **Tipo:** Story
-**Estado:** aprobado
+**Estado:** terminado
 **Funcionalidad:** Épica 2, gasto energético (Fase 1), #2
 
 ## Historia
