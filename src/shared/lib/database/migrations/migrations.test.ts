@@ -1,19 +1,23 @@
 import { describe, expect } from 'vitest'
-import { databaseTest, listSchemaObjects } from '../../../testing/databaseTest'
+import {
+  databaseTest,
+  listSchemaObjects,
+} from '../../../../testing/databaseTest'
 import { migrate, readSchemaVersion } from './migrate'
 import { MIGRATIONS } from './migrations'
 
 describe('MIGRATIONS', () => {
   databaseTest(
-    'sobre una base vacía aplica la 1 y crea las 8 tablas y las 3 vistas de comida',
+    'sobre una base vacía aplica la 1 y la 2: las tablas y vistas de comida y la tabla perfil',
     async ({ database }) => {
       await migrate(database, MIGRATIONS)
 
-      expect(await readSchemaVersion(database)).toBe(1)
+      expect(await readSchemaVersion(database)).toBe(2)
       expect(await listSchemaObjects(database, 'table')).toEqual([
         'alimento',
         'comida',
         'medida',
+        'perfil',
         'plato',
         'plato_medida',
         'rango_tamano',
@@ -39,7 +43,7 @@ describe('MIGRATIONS', () => {
 
       await migrate(database, MIGRATIONS)
 
-      expect(await readSchemaVersion(database)).toBe(1)
+      expect(await readSchemaVersion(database)).toBe(2)
       expect(await database.select('SELECT id, slug FROM plato')).toEqual([
         { id: 1, slug: 'panqueque' },
       ])

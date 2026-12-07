@@ -1,5 +1,5 @@
-import type { Database } from './database'
-import { openPersistentDatabase } from './persistentDatabase'
+import type { Database } from '../database'
+import { openPersistentDatabase } from '../persistentDatabase'
 import { serveDatabase } from './workerHandler'
 import type { MessageEndpoint } from './workerProtocol'
 

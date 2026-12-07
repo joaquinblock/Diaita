@@ -2,7 +2,7 @@ import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
 import { DatabaseErrorScreen } from './app/DatabaseErrorScreen.tsx'
-import { errorMessage } from './shared/lib/errorMessage.ts'
+import { errorMessage } from './shared/utils/errorMessage.ts'
 import { openAppDatabase } from './shared/lib/database/openAppDatabase.ts'
 
 const rootElement = document.getElementById('root')

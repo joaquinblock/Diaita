@@ -1,5 +1,5 @@
-import type { Database } from './database'
-import { errorMessage } from '../errorMessage'
+import type { Database } from '../database'
+import { errorMessage } from '../../../utils/errorMessage'
 import type {
   DatabaseRequest,
   DatabaseResponse,

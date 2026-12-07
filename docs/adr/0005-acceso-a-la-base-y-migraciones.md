@@ -37,11 +37,12 @@ Las dos pasan por `wrapSqliteConnection`, que activa `PRAGMA foreign_keys = ON` 
 
 ### 2. Migraciones con `schema_version`
 
-- Cada migración es un archivo `migrations/NNNN-nombre.sql`, importado con `?raw` y listado en orden en `MIGRATIONS`. La versión de la app es la cantidad de migraciones, y tienen que ser consecutivas desde 1.
+- Cada migración es un archivo `migrations/NNNN-nombre.sql`, importado con `?raw` y listado en orden en `MIGRATIONS`. Hay una por área (`0001-esquema-comida`, `0002-perfil`): un área nueva suma un archivo. La versión de la app es la cantidad de migraciones, y tienen que ser consecutivas desde 1.
 - `schema_version (version, name)` guarda una fila por migración aplicada. La versión de la base es la mayor.
 - `migrate(database, migrations)` aplica solo las posteriores a la versión de la base. Cada una corre en una transacción junto con su fila de versión: si falla, se revierte entera y el error dice `Falló la migración N (nombre): <motivo de SQLite>`. Las anteriores quedan aplicadas.
 - Una base más nueva que la app no se toca: `La base es de la versión N y la app conoce hasta la M`.
-- **Una migración aplicada no se edita, se agrega otra.** Mientras la 1 no salió de la rama, se edita en el lugar.
+- **Hasta el primer deploy, un cambio del esquema edita la migración de su área.** Por ejemplo, la story 4 agrega `trabajo` editando la `0002-perfil`, sin crear una `0003`. La app la desarrolla una sola persona y no sale a producción hasta estar completa, así que no hay ninguna base que no se pueda recrear.
+- **Desde el primer deploy, una migración aplicada no se edita: se agrega otra.** Quien ya la corrió no la vuelve a correr, y su esquema quedaría distinto sin aviso.
 
 ### 3. Las reglas de los datos van en el esquema
 
@@ -79,6 +80,7 @@ Las dos pasan por `wrapSqliteConnection`, que activa `PRAGMA foreign_keys = ON` 
 ## Consecuencias
 
 - Los repositorios de cada story reciben un `Database` y se prueban en Node contra la base en memoria, con el mismo SQL que corre en el navegador.
-- Cambiar el esquema es agregar un `.sql` y una línea en `MIGRATIONS`.
+- Hasta el primer deploy, cambiar el esquema es editar el `.sql` de su área (y sus tests); un área nueva es un `.sql` y una línea en `MIGRATIONS`.
+- Editar una migración ya aplicada deja desactualizada la base de `pnpm dev`: hay que borrarla (DevTools → Application → Storage). Los tests no se enteran, porque usan una base en memoria nueva por test.
 - **Negativa:** las reglas de rango pueden quedar duplicadas en Zod (para el mensaje en el formulario) y en los CHECK (para la base). Hay que mantener las dos iguales; conviene revisarlo cuando llegue el primer formulario que las use.
 - **Negativa:** la base vive en un solo worker. Una segunda pestaña no puede abrir el pool de OPFS: muestra que la app ya está abierta en otra pestaña y no se puede usar desde las dos a la vez. La detección se basa en el texto del error de Chrome.

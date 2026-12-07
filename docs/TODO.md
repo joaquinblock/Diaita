@@ -21,11 +21,24 @@ Salen de la pantalla Plan del mockup, que se sacó con el [ADR 0004](adr/0004-or
 ## Motor de gasto energético
 
 - [ ] (Medio) **Fase 2: recalibración con el peso (TDEE empírico).** Ya decidida en el [ADR 0001](adr/0001-gasto-energetico.md), punto 4. Depende del registro de comidas y del de pesajes. Antes de implementarla, cerrar el pendiente de cómo se trata el repunte de agua al empezar una pausa o el mantenimiento.
+- [ ] (Alto) **Registro de pesajes (historial de peso):** hace falta antes de la Fase 2, que viene después del gasto por actividad (stories 3 a 6) y es lo más importante de la app. Hoy `perfil.peso_kg` se sobreescribe en cada cambio, y la recalibración necesita los pesajes de 14 días ([ADR 0001](adr/0001-gasto-energetico.md), puntos 1 y 4). El peso en el tiempo es multivaluado: va en una tabla propia, por ejemplo `pesaje (fecha, peso_kg, origen)`, uno por día (cuenta el primero), con origen manual o Health Connect, que inserta filas en vez de pisar el perfil. Armar la story con `/ticket`. Pregunta abierta, qué pasa con `perfil.peso_kg`:
+  - **Dejarlo como peso inicial** (preferida, sin decidir): se usa hasta que haya pesajes, y el peso nuevo se muestra en la UI una vez por semana, cuando se recalcula el gasto, así el gasto y el peso que se ven coinciden.
+  - **Sacarlo:** el peso de la basal sale del último pesaje o de la EMA de la tendencia.
+- [ ] (Bajo) **Basal por masa magra con un % de grasa medido:** campo opcional y manual, con método y fecha (DEXA, plicometría ISAK, bioimpedancia de consultorio o balanza hogareña). La ecuación por masa magra (versión FFM de Ten Haaf o Cunningham) se usa solo con métodos confiables; con una balanza hogareña o Health Connect el dato se muestra, pero la basal sigue por peso. Reabre el descarte de Katch-McArdle del [ADR 0001](adr/0001-gasto-energetico.md) y pide traer los coeficientes del paper a `docs/fuentes/`. Charlarlo con `/ticket` después de la Fase 2: la calibración ya corrige la basal a las 2–3 semanas, así que primero medir si el error de esas semanas molesta.
+
+- [ ] (Medio) **La edad guardada no se actualiza sola:** el perfil guarda la edad (story 3) y no la fecha de nacimiento, así que al año la basal sale con un año menos (unas 8 kcal en Ten Haaf). Decidir si se pide la fecha de nacimiento y se calcula la edad, o si la app le pide al usuario revisar el perfil una vez por año.
 
 ## Base de datos
 
 - [ ] (Medio) **Un plato siempre tiene medidas:** la base acepta un plato sin `plato_medida` (SQLite no puede exigirlo con un CHECK). Se valida al guardar el plato, en la épica 3, como la regla del vaso líquido.
 - [ ] (Bajo) **`foreign_keys` en las migraciones:** el runner corre cada migración dentro de `BEGIN` con `foreign_keys = ON`, y ahí el PRAGMA no se puede apagar. La primera migración que reconstruya una tabla padre (los 12 pasos de SQLite) tiene que apagarlo antes del `BEGIN` y correr `PRAGMA foreign_key_check` antes del `COMMIT`.
+- [ ] (Bajo) **Índices en las FK:** SQLite no los crea solo, y la `0001` no tiene ninguno. Las vistas de nutrición hacen JOIN por `plato_id`, `medida_id`, `alimento_id` y `comida_id`. Con los datos de una persona no hace falta; revisarlo cuando haya muchos registros o una pantalla tarde, midiendo con `EXPLAIN QUERY PLAN` antes y después.
+- [ ] (Medio) **Un solo idioma entre la base y el código:** hoy la base está en español (`perfil.edad`, `peso_kg`, `alimento`) y el código en inglés (`Profile.age`, `weightKg`), y el repositorio traduce un nombre por otro. Es incómodo: se arma una fila con `edad` y se espera un `age`. Decidir el idioma y unificar en un refactor; hasta el primer deploy, la 0001 y la 0002 se editan en el lugar (ADR 0005, punto 2), junto con los CSV y los tests que usan esos nombres.
+- [ ] (Bajo) **Botón "Reset DB" en modo dev:** hasta el primer deploy, las migraciones se editan en el lugar ([ADR 0005](adr/0005-acceso-a-la-base-y-migraciones.md), punto 2), y eso deja desactualizada la base de `pnpm dev`. Cuando borrarla a mano se vuelva frecuente: un botón visible solo con `import.meta.env.DEV` que cierre la base, la borre de OPFS y recargue la página.
+
+## Pantallas
+
+- [ ] (Medio) **Pantalla de Perfil, campos numéricos:** el peso acepta coma o punto (`80,5` y `80.5`), normalizado antes de parsear, porque el esquema recibe números (story 3). Peso y altura con `type="text"` e `inputmode="decimal"` (peso) o `"numeric"` (altura), y el sufijo kg o cm visible.
 
 ## Documentación
 

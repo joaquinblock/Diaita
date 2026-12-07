@@ -1,5 +1,8 @@
 import { describe, expect } from 'vitest'
-import { databaseTest, listSchemaObjects } from '../../../testing/databaseTest'
+import {
+  databaseTest,
+  listSchemaObjects,
+} from '../../../../testing/databaseTest'
 import { migrate, readSchemaVersion, type Migration } from './migrate'
 
 const CREATE_NOTE: Migration = {
