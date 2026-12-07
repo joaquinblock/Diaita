@@ -1,5 +1,5 @@
 import type { Database } from '../../shared/lib/database/database'
-import type { Profile, Sex } from './profileSchema'
+import { profileSchema, type Profile, type Sex } from './profileSchema'
 
 export interface ProfileRepository {
   getProfile(): Promise<Profile | null>
@@ -26,7 +26,7 @@ export function createProfileRepository(database: Database): ProfileRepository {
       return row ? toProfile(row) : null
     },
     async saveProfile(profile) {
-      const row = toPerfilRow(profile)
+      const row = toPerfilRow(profileSchema.parse(profile))
       await database.exec(
         `INSERT INTO perfil (id, sexo, edad, peso_kg, altura_cm) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
