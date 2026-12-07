@@ -6,6 +6,9 @@ export interface ProfileRepository {
   saveProfile(profile: Profile): Promise<void>
 }
 
+// La tabla admite una sola fila, siempre con este id (CHECK en 0002-perfil).
+const PROFILE_ID = 1
+
 type PerfilRow = {
   sexo: Sex
   edad: number
@@ -22,7 +25,22 @@ export function createProfileRepository(database: Database): ProfileRepository {
       )
       return row ? toProfile(row) : null
     },
-    saveProfile: async () => {},
+    async saveProfile(profile) {
+      const row = toPerfilRow(profile)
+      await database.exec(
+        'INSERT INTO perfil (id, sexo, edad, peso_kg, altura_cm) VALUES (?, ?, ?, ?, ?)',
+        [PROFILE_ID, row.sexo, row.edad, row.peso_kg, row.altura_cm],
+      )
+    },
+  }
+}
+
+function toPerfilRow(profile: Profile): PerfilRow {
+  return {
+    sexo: profile.sex,
+    edad: profile.age,
+    peso_kg: profile.weightKg,
+    altura_cm: profile.heightCm,
   }
 }
 
