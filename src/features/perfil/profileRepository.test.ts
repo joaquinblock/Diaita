@@ -1,5 +1,7 @@
 import { describe, expect } from 'vitest'
+import type { Database } from '../../shared/lib/database/database'
 import { databaseTest } from '../../testing/databaseTest'
+import { buildProfile } from '../../testing/profileBuilders'
 import { migrate } from '../../shared/lib/database/migrations/migrate'
 import { MIGRATIONS } from '../../shared/lib/database/migrations/migrations'
 import { createProfileRepository } from './profileRepository'
@@ -36,4 +38,28 @@ describe('createProfileRepository', () => {
       })
     },
   )
+
+  databaseTest(
+    'editar el peso de 80 a 78 kg y reabrir deja un único perfil, con 78 kg',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+      await repository.saveProfile(buildProfile({ weightKg: 80 }))
+
+      await repository.saveProfile(buildProfile({ weightKg: 78 }))
+
+      const reopened = createProfileRepository(database)
+      expect(await reopened.getProfile()).toEqual(
+        buildProfile({ weightKg: 78 }),
+      )
+      expect(await countProfileRows(database)).toBe(1)
+    },
+  )
 })
+
+async function countProfileRows(database: Database): Promise<number> {
+  const [{ total }] = await database.select<{ total: number }>(
+    'SELECT COUNT(*) AS total FROM perfil',
+  )
+  return total
+}
