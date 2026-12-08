@@ -46,4 +46,20 @@ describe('calculateDailyExpenditure', () => {
       'Falta elegir el trabajo para calcular el gasto del día',
     )
   })
+
+  test('con 36 años trae el mismo aviso que la basal', () => {
+    const profile = buildProfile({ age: 36 })
+
+    const result = calculateDailyExpenditure(profile)
+
+    expect(result.warning).toBe(
+      'Esta ecuación se validó en deportistas recreativos de 18 a 35 años. A partir de los ~35–40 años suele bajar la proporción de masa magra respecto al peso total, así que la estimación puede desviarse respecto a una calorimetría real.',
+    )
+  })
+
+  test('con 35 años no trae aviso', () => {
+    const result = calculateDailyExpenditure(buildProfile({ age: 35 }))
+
+    expect(result).not.toHaveProperty('warning')
+  })
 })
