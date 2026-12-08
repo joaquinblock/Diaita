@@ -1,5 +1,7 @@
 import type { Profile, Sex } from '../perfil/profileSchema'
 
+export type BodyMetrics = Pick<Profile, 'sex' | 'age' | 'weightKg' | 'heightCm'>
+
 export type BasalResult = {
   basalKcal: number
   warning?: string
@@ -25,21 +27,21 @@ const MAX_VALIDATED_AGE = 35
 const AGE_DEVIATION_WARNING =
   'Esta ecuación se validó en deportistas recreativos de 18 a 35 años. A partir de los ~35–40 años suele bajar la proporción de masa magra respecto al peso total, así que la estimación puede desviarse respecto a una calorimetría real.'
 
-export function calculateBasal(profile: Profile): BasalResult {
-  const basalKcal = applyTenHaaf(profile)
-  if (profile.age > MAX_VALIDATED_AGE) {
+export function calculateBasal(metrics: BodyMetrics): BasalResult {
+  const basalKcal = applyTenHaaf(metrics)
+  if (metrics.age > MAX_VALIDATED_AGE) {
     return { basalKcal, warning: AGE_DEVIATION_WARNING }
   }
   return { basalKcal }
 }
 
-function applyTenHaaf(profile: Profile): number {
-  const heightMeters = profile.heightCm / CENTIMETERS_PER_METER
+function applyTenHaaf(metrics: BodyMetrics): number {
+  const heightMeters = metrics.heightCm / CENTIMETERS_PER_METER
   return (
-    TEN_HAAF.perKg * profile.weightKg +
+    TEN_HAAF.perKg * metrics.weightKg +
     TEN_HAAF.perMeter * heightMeters -
-    TEN_HAAF.perYear * profile.age +
-    TEN_HAAF.male * SEX_FACTOR[profile.sex] +
+    TEN_HAAF.perYear * metrics.age +
+    TEN_HAAF.male * SEX_FACTOR[metrics.sex] +
     TEN_HAAF.intercept
   )
 }
