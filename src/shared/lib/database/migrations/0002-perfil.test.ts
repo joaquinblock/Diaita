@@ -65,6 +65,32 @@ describe('0002-perfil', () => {
     ).rejects.toThrow(`NOT NULL constraint failed: perfil.${column}`)
   })
 
+  databaseTest.for([
+    { trabajo: 'sitting' },
+    { trabajo: 'standing' },
+    { trabajo: 'moving' },
+    { trabajo: 'heavy' },
+    { trabajo: null },
+  ])('guarda trabajo = $trabajo', async ({ trabajo }, { database }) => {
+    await migrate(database, MIGRATIONS)
+    const row = buildPerfilRow({ trabajo })
+
+    await insertRow(database, 'perfil', row)
+
+    expect(await database.select('SELECT * FROM perfil')).toEqual([row])
+  })
+
+  databaseTest(
+    'rechaza un trabajo fuera de los cuatro niveles',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+
+      await expect(
+        insertRow(database, 'perfil', buildPerfilRow({ trabajo: 'office' })),
+      ).rejects.toThrow('CHECK constraint failed')
+    },
+  )
+
   // STRICT rechaza un decimal en una columna INTEGER antes de mirar el CHECK.
   databaseTest.for([
     { column: 'edad', value: 26.5 },
