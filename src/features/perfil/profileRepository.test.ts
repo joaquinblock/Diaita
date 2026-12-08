@@ -2,10 +2,12 @@ import { describe, expect } from 'vitest'
 import { ZodError } from 'zod'
 import type { Database } from '../../shared/lib/database/database'
 import { databaseTest } from '../../testing/databaseTest'
-import { buildProfile } from '../../testing/profileBuilders'
+import { buildPerfilRow, buildProfile } from '../../testing/profileBuilders'
+import { insertRow } from '../../testing/sampleData'
 import { migrate } from '../../shared/lib/database/migrations/migrate'
 import { MIGRATIONS } from '../../shared/lib/database/migrations/migrations'
 import { createProfileRepository } from './profileRepository'
+import type { WorkType } from './profileSchema'
 
 describe('createProfileRepository', () => {
   databaseTest(
@@ -104,6 +106,86 @@ describe('createProfileRepository', () => {
         'La edad tiene que ser un número entero entre 18 y 100',
       )
       expect(await repository.getProfile()).toEqual(saved)
+    },
+  )
+
+  databaseTest(
+    'guardar con trabajo sentado, cambiarlo a de pie y reabrir deja un único perfil, de pie',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+      await repository.saveProfile(buildProfile({ workType: 'sitting' }))
+
+      await repository.saveProfile(buildProfile({ workType: 'standing' }))
+
+      const reopened = createProfileRepository(database)
+      expect(await reopened.getProfile()).toEqual(
+        buildProfile({ workType: 'standing' }),
+      )
+      expect(await countProfileRows(database)).toBe(1)
+    },
+  )
+
+  databaseTest(
+    'guardar sin trabajo lo rechaza el esquema y la base sigue sin perfil',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+
+      const saving = repository.saveProfile(buildProfile({ workType: null }))
+
+      await expect(saving).rejects.toBeInstanceOf(ZodError)
+      await expect(saving).rejects.toThrow(
+        'Elegí qué tan exigente es tu trabajo',
+      )
+      expect(await repository.getProfile()).toBeNull()
+    },
+  )
+
+  databaseTest(
+    'guardar un trabajo inválido rechaza y conserva el perfil sentado ya guardado',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      const repository = createProfileRepository(database)
+      const saved = buildProfile({ workType: 'sitting' })
+      await repository.saveProfile(saved)
+
+      const saving = repository.saveProfile({
+        ...saved,
+        workType: 'office' as WorkType,
+      })
+
+      await expect(saving).rejects.toThrow(
+        'Elegí qué tan exigente es tu trabajo',
+      )
+      expect(await repository.getProfile()).toEqual(saved)
+    },
+  )
+
+  databaseTest(
+    'un perfil guardado antes del trabajo se lee con workType null y el resto intacto',
+    async ({ database }) => {
+      await migrate(database, MIGRATIONS)
+      await insertRow(
+        database,
+        'perfil',
+        buildPerfilRow({
+          sexo: 'female',
+          edad: 40,
+          peso_kg: 62.5,
+          altura_cm: 165,
+          trabajo: null,
+        }),
+      )
+      const repository = createProfileRepository(database)
+
+      expect(await repository.getProfile()).toEqual({
+        sex: 'female',
+        age: 40,
+        weightKg: 62.5,
+        heightCm: 165,
+        workType: null,
+      })
     },
   )
 })
