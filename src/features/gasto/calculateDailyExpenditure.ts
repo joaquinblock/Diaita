@@ -29,6 +29,9 @@ export function calculateDailyExpenditure(
   profile: Profile,
 ): DailyExpenditureResult {
   if (profile.workType === null) throw new MissingWorkTypeError()
-  const { basalKcal } = calculateBasal(profile)
-  return { dailyKcal: basalKcal * PAL_BY_WORK_TYPE[profile.workType] }
+  const { basalKcal, ...warning } = calculateBasal(profile)
+  return {
+    dailyKcal: basalKcal * PAL_BY_WORK_TYPE[profile.workType],
+    ...warning,
+  }
 }
