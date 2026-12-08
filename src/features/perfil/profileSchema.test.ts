@@ -122,6 +122,32 @@ describe('profileSchema', () => {
     ])
   })
 
+  test.each([
+    { workType: 'sitting' },
+    { workType: 'standing' },
+    { workType: 'moving' },
+    { workType: 'heavy' },
+  ] as const)(
+    'el trabajo $workType es válido y vuelve igual',
+    ({ workType }) => {
+      const profile = buildProfile({ workType })
+
+      expect(profileSchema.safeParse(profile).data?.workType).toBe(workType)
+    },
+  )
+
+  test.each([
+    { label: '"office"', workType: 'office' },
+    { label: 'vacío', workType: '' },
+    { label: 'null', workType: null },
+    { label: 'ausente', workType: ABSENT },
+    { label: '"SITTING"', workType: 'SITTING' },
+  ])('un trabajo $label falla en workType', ({ workType }) => {
+    expect(issuesOf(profileWith('workType', workType))).toEqual([
+      { path: ['workType'], message: 'Elegí qué tan exigente es tu trabajo' },
+    ])
+  })
+
   test('una edad de 17 y un peso de 301 a la vez dan un error en cada campo', () => {
     const profile = buildProfile({ age: 17, weightKg: 301 })
 
