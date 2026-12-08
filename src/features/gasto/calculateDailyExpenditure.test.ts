@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { formatKcal } from '../../shared/utils/formatKcal'
 import { buildProfile } from '../../testing/profileBuilders'
-import { calculateDailyExpenditure } from './calculateDailyExpenditure'
+import {
+  calculateDailyExpenditure,
+  MissingWorkTypeError,
+} from './calculateDailyExpenditure'
 
 // Valores esperados: CA1 y CA2 de la story 4. Basal del perfil de ejemplo 2009,98784 (story 3) × PAL base.
 describe('calculateDailyExpenditure', () => {
@@ -33,4 +36,14 @@ describe('calculateDailyExpenditure', () => {
       expect(formatKcal(result.dailyKcal)).toBe(shown)
     },
   )
+
+  test('un perfil sin trabajo no calcula y avisa que falta elegirlo', () => {
+    const calculating = () =>
+      calculateDailyExpenditure(buildProfile({ workType: null }))
+
+    expect(calculating).toThrow(MissingWorkTypeError)
+    expect(calculating).toThrow(
+      'Falta elegir el trabajo para calcular el gasto del día',
+    )
+  })
 })
