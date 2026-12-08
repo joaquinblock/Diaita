@@ -4,6 +4,10 @@ export const SEXES = ['male', 'female'] as const
 
 export type Sex = (typeof SEXES)[number]
 
+export const WORK_TYPES = ['sitting', 'standing', 'moving', 'heavy'] as const
+
+export type WorkType = (typeof WORK_TYPES)[number]
+
 /** Rangos válidos del perfil, límites incluidos. La tabla `perfil` los repite en sus CHECK. */
 export const PROFILE_RANGES = {
   age: { min: 18, max: 100 },
@@ -33,6 +37,10 @@ export const profileSchema = z.object({
     .int({ error: HEIGHT_MESSAGE })
     .min(heightCm.min, { error: HEIGHT_MESSAGE })
     .max(heightCm.max, { error: HEIGHT_MESSAGE }),
+  workType: z.enum(WORK_TYPES),
 })
 
-export type Profile = z.infer<typeof profileSchema>
+/** Un perfil guardado antes de la story 4 se lee con `workType: null`; el esquema lo frena al guardar. */
+export type Profile = Omit<z.infer<typeof profileSchema>, 'workType'> & {
+  workType: WorkType | null
+}
