@@ -23,6 +23,7 @@ describe('profileSchema', () => {
       age: 26,
       weightKg: 80,
       heightCm: 178,
+      workType: 'sitting',
     })
 
     expect(result.data).toEqual({
@@ -30,6 +31,7 @@ describe('profileSchema', () => {
       age: 26,
       weightKg: 80,
       heightCm: 178,
+      workType: 'sitting',
     })
   })
 
@@ -117,6 +119,32 @@ describe('profileSchema', () => {
   ])('un sexo $label falla en sex', ({ sex }) => {
     expect(issuesOf(profileWith('sex', sex))).toEqual([
       { path: ['sex'], message: 'Elegí hombre o mujer' },
+    ])
+  })
+
+  test.each([
+    { workType: 'sitting' },
+    { workType: 'standing' },
+    { workType: 'moving' },
+    { workType: 'heavy' },
+  ] as const)(
+    'el trabajo $workType es válido y vuelve igual',
+    ({ workType }) => {
+      const profile = buildProfile({ workType })
+
+      expect(profileSchema.safeParse(profile).data?.workType).toBe(workType)
+    },
+  )
+
+  test.each([
+    { label: '"office"', workType: 'office' },
+    { label: 'vacío', workType: '' },
+    { label: 'null', workType: null },
+    { label: 'ausente', workType: ABSENT },
+    { label: '"SITTING"', workType: 'SITTING' },
+  ])('un trabajo $label falla en workType', ({ workType }) => {
+    expect(issuesOf(profileWith('workType', workType))).toEqual([
+      { path: ['workType'], message: 'Elegí qué tan exigente es tu trabajo' },
     ])
   })
 
