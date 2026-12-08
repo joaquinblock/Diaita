@@ -19,7 +19,7 @@ describe('createProfileRepository', () => {
   )
 
   databaseTest(
-    'guardar un perfil y leerlo devuelve el mismo, campo por campo',
+    'guardar un perfil y leerlo devuelve el mismo, campo por campo, trabajo incluido',
     async ({ database }) => {
       await migrate(database, MIGRATIONS)
       const repository = createProfileRepository(database)
@@ -29,6 +29,7 @@ describe('createProfileRepository', () => {
         age: 26,
         weightKg: 80,
         heightCm: 178,
+        workType: 'moving',
       })
 
       expect(await repository.getProfile()).toEqual({
@@ -36,6 +37,7 @@ describe('createProfileRepository', () => {
         age: 26,
         weightKg: 80,
         heightCm: 178,
+        workType: 'moving',
       })
     },
   )

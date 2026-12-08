@@ -23,6 +23,7 @@ describe('profileSchema', () => {
       age: 26,
       weightKg: 80,
       heightCm: 178,
+      workType: 'sitting',
     })
 
     expect(result.data).toEqual({
@@ -30,6 +31,7 @@ describe('profileSchema', () => {
       age: 26,
       weightKg: 80,
       heightCm: 178,
+      workType: 'sitting',
     })
   })
 
