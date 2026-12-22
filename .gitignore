@@ -15,3 +15,10 @@ node_modules/
 dist/
 dev-dist/
 *.tsbuildinfo
+
+# Android y Gradle
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties

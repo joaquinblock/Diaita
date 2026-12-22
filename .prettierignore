@@ -7,3 +7,6 @@ docs/
 *.csv
 *.md
 spike-android/
+app/
+build/
+.gradle/
