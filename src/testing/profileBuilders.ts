@@ -13,14 +13,15 @@ export function buildProfile(overrides: Partial<Profile> = {}): Profile {
   }
 }
 
-type PerfilColumn = 'id' | 'sexo' | 'edad' | 'peso_kg' | 'altura_cm' | 'trabajo'
+type PerfilColumn =
+  'id_perfil' | 'sexo' | 'edad' | 'peso_kg' | 'altura_cm' | 'trabajo'
 
 /** El mismo perfil como fila de la tabla `perfil`, para insertarlo directo por SQL. */
 export function buildPerfilRow(
   overrides: Partial<Record<PerfilColumn, SqlValue>> = {},
 ): Record<string, SqlValue> {
   return {
-    id: 1,
+    id_perfil: 1,
     sexo: 'male',
     edad: 26,
     peso_kg: 80,

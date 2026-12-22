@@ -6,7 +6,7 @@ type Row = Record<string, SqlValue>
 /** Filas válidas para cada tabla de comida: el test pisa solo lo que le importa. */
 export function buildAlimento(overrides: Row = {}): Row {
   return {
-    id: 1,
+    id_alimento: 1,
     slug: 'avena',
     nombre: 'Avena',
     categoria: 'carbo',
@@ -24,7 +24,7 @@ export function buildAlimento(overrides: Row = {}): Row {
 
 export function buildRecipiente(overrides: Row = {}): Row {
   return {
-    id: 1,
+    id_recipiente: 1,
     slug: 'vaso',
     nombre: 'Vaso',
     capacidad_ml: 200,
@@ -34,10 +34,10 @@ export function buildRecipiente(overrides: Row = {}): Row {
 
 export function buildMedida(overrides: Row = {}): Row {
   return {
-    id: 1,
+    id_medida: 1,
     slug: 'avena-taza',
-    alimento_id: 1,
-    recipiente_id: null,
+    id_alimento: 1,
+    id_recipiente: null,
     nombre: 'Taza',
     cantidad: 100,
     factor_comestible: 1,
@@ -48,8 +48,8 @@ export function buildMedida(overrides: Row = {}): Row {
 
 export function buildRangoTamano(overrides: Row = {}): Row {
   return {
-    id: 1,
-    alimento_id: 1,
+    id_rango_tamano: 1,
+    id_alimento: 1,
     nombre: 'Mediano',
     peso_min_g: 48,
     peso_max_g: 54,
@@ -58,27 +58,37 @@ export function buildRangoTamano(overrides: Row = {}): Row {
 }
 
 export function buildPlato(overrides: Row = {}): Row {
-  return { id: 1, slug: 'panqueque', nombre: 'Panqueque', ...overrides }
+  return { id_plato: 1, slug: 'panqueque', nombre: 'Panqueque', ...overrides }
 }
 
 export function buildPlatoMedida(overrides: Row = {}): Row {
-  return { plato_id: 1, medida_id: 1, cantidad: 1, ...overrides }
+  return { id_plato: 1, id_medida: 1, cantidad: 1, ...overrides }
+}
+
+export function buildBebida(overrides: Row = {}): Row {
+  return {
+    id_bebida: 1,
+    slug: 'leche-taza',
+    nombre: 'Taza de leche',
+    id_medida: 1,
+    ...overrides,
+  }
 }
 
 export function buildComida(overrides: Row = {}): Row {
   return {
-    id: 1,
+    id_comida: 1,
     slug: 'desayuno',
     nombre: 'Desayuno',
     tipo: 'desayuno',
-    plato_id: 1,
-    bebida_id: null,
+    id_plato: 1,
+    id_bebida: null,
     ...overrides,
   }
 }
 
 export function buildRegistro(overrides: Row = {}): Row {
-  return { id: 1, fecha: '2026-11-25', comida_id: 1, ...overrides }
+  return { id_registro: 1, fecha: '2026-11-25', id_comida: 1, ...overrides }
 }
 
 /** Un alimento, su medida, un plato que la usa y una comida con ese plato (todos con id 1). */

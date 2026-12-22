@@ -1,4 +1,4 @@
-id,slug,alimento_id,recipiente_id,nombre,cantidad,factor_comestible,verificada
+id_medida,slug,id_alimento,id_recipiente,nombre,cantidad,factor_comestible,verificada
 1,huevo-grande-entero,1,,Huevo grande entero (80 g con cáscara),80,0.88,true
 2,huevo-mediano-entero,1,,Huevo mediano entero (70 g con cáscara),70,0.88,true
 3,clara-huevo-grande,2,,Clara de huevo grande (80 g con cáscara),80,0.58,true

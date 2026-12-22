@@ -11,7 +11,7 @@ export interface ProfileRepository {
   saveProfile(profile: Profile): Promise<void>
 }
 
-// La tabla admite una sola fila, siempre con este id (CHECK en 0002-perfil).
+// La tabla admite una sola fila, siempre con este id (CHECK en perfil.sql).
 const PROFILE_ID = 1
 
 type PerfilRow = {
@@ -34,8 +34,8 @@ export function createProfileRepository(database: Database): ProfileRepository {
     async saveProfile(profile) {
       const row = toPerfilRow(profileSchema.parse(profile))
       await database.exec(
-        `INSERT INTO perfil (id, sexo, edad, peso_kg, altura_cm, trabajo) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET
+        `INSERT INTO perfil (id_perfil, sexo, edad, peso_kg, altura_cm, trabajo) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id_perfil) DO UPDATE SET
            sexo = excluded.sexo,
            edad = excluded.edad,
            peso_kg = excluded.peso_kg,

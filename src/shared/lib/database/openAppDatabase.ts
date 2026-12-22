@@ -1,7 +1,6 @@
 import { errorMessage } from '../../utils/errorMessage'
 import { DatabaseOpenError, type Database } from './database'
-import { migrate } from './migrations/migrate'
-import { MIGRATIONS } from './migrations/migrations'
+import { createSchema } from './ddl/createSchema'
 import { requestPersistentStorage } from './persistentStorage'
 import { createWorkerClient } from './worker/workerClient'
 
@@ -15,7 +14,7 @@ export type AppDatabase = {
 }
 
 /**
- * Abre la base en su worker, la migra y pide almacenamiento persistente sin esperarlo.
+ * Abre la base en su worker, crea el esquema que falte y pide almacenamiento persistente sin esperarlo.
  * Cualquier falla sale como `DatabaseOpenError` con el motivo.
  */
 export async function openAppDatabase(): Promise<AppDatabase> {
@@ -25,7 +24,7 @@ export async function openAppDatabase(): Promise<AppDatabase> {
       { type: 'module' },
     )
     const database = createWorkerClient(worker)
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
     return {
       database,
       isStoragePersisted: requestPersistentStorage(navigator.storage),

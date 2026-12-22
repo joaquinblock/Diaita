@@ -2,6 +2,7 @@ import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import {
   buildAlimento,
+  buildBebida,
   buildComida,
   buildMedida,
   buildPlato,
@@ -15,8 +16,7 @@ import {
   readExpectedPlatoNutricion,
 } from '../../../../testing/sampleData'
 import type { Database } from '../database'
-import { migrate } from './migrate'
-import { MIGRATIONS } from './migrations'
+import { createSchema } from './createSchema'
 
 const ONE_DECIMAL = 1
 
@@ -38,7 +38,7 @@ describe('v_plato_nutricion', () => {
   databaseTest(
     'el panqueque de 4 huevos da 281,6 g netos, 402,7 kcal y 35,4 g de proteína',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await loadSampleData(database)
 
       const [plato] = await database.select<{
@@ -46,7 +46,7 @@ describe('v_plato_nutricion', () => {
         calorias_kcal: number
         proteinas_g: number
       }>(
-        'SELECT peso_neto, calorias_kcal, proteinas_g FROM v_plato_nutricion WHERE plato_id = 1',
+        'SELECT peso_neto, calorias_kcal, proteinas_g FROM v_plato_nutricion WHERE id_plato = 1',
       )
 
       // 4 huevos grandes × 80 g × 0,88 = 281,6 g; 143 kcal y 12,56 g c/100 g.
@@ -57,14 +57,14 @@ describe('v_plato_nutricion', () => {
   )
 
   databaseTest.for(readExpectedPlatoNutricion())(
-    'el plato $plato_id ($plato) coincide con vista_plato_calculado.csv',
+    'el plato $id_plato ($plato) coincide con vista_plato_calculado.csv',
     async (expected, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await loadSampleData(database)
 
       const [plato] = await database.select<Record<string, number>>(
-        `SELECT ${PLATO_COLUMNS.join(', ')} FROM v_plato_nutricion WHERE plato_id = ?`,
-        [Number(expected.plato_id)],
+        `SELECT ${PLATO_COLUMNS.join(', ')} FROM v_plato_nutricion WHERE id_plato = ?`,
+        [Number(expected.id_plato)],
       )
 
       const roundedPlato = Object.fromEntries(
@@ -83,28 +83,32 @@ describe('v_plato_nutricion', () => {
   databaseTest(
     'si el único alimento del plato tiene la fibra pendiente, la fibra del plato es NULL',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertRow(database, 'alimento', buildAlimento({ fibra_g: null }))
       await insertRow(database, 'medida', buildMedida())
-      await insertRow(database, 'plato', buildPlato({ id: 1 }))
+      await insertRow(database, 'plato', buildPlato({ id_plato: 1 }))
       await insertRow(database, 'plato_medida', buildPlatoMedida())
 
       expect(
         await database.select(
-          'SELECT fibra_g FROM v_plato_nutricion WHERE plato_id = 1',
+          'SELECT fibra_g FROM v_plato_nutricion WHERE id_plato = 1',
         ),
       ).toEqual([{ fibra_g: null }])
     },
   )
 
   databaseTest('un plato sin medidas no aparece', async ({ database }) => {
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
     await insertComidaChain(database)
-    await insertRow(database, 'plato', buildPlato({ id: 2, slug: 'vacio' }))
+    await insertRow(
+      database,
+      'plato',
+      buildPlato({ id_plato: 2, slug: 'vacio' }),
+    )
 
     expect(
-      await database.select('SELECT plato_id FROM v_plato_nutricion'),
-    ).toEqual([{ plato_id: 1 }])
+      await database.select('SELECT id_plato FROM v_plato_nutricion'),
+    ).toEqual([{ id_plato: 1 }])
   })
 })
 
@@ -112,11 +116,11 @@ describe('v_comida_nutricion', () => {
   databaseTest(
     'la comida 1 (panqueque con banana + taza de leche) da 503,0 kcal',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await loadSampleData(database)
 
       const [comida] = await database.select<{ calorias_kcal: number }>(
-        'SELECT calorias_kcal FROM v_comida_nutricion WHERE comida_id = 1',
+        'SELECT calorias_kcal FROM v_comida_nutricion WHERE id_comida = 1',
       )
 
       // Plato 2: 347,6 kcal + 370 ml de leche a 42 kcal c/100 ml (155,4).
@@ -127,7 +131,7 @@ describe('v_comida_nutricion', () => {
   databaseTest(
     'una comida sin vaso aparece con los valores de su plato',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertRow(
         database,
         'alimento',
@@ -152,13 +156,13 @@ describe('v_comida_nutricion', () => {
         'plato_medida',
         buildPlatoMedida({ cantidad: 2 }),
       )
-      await insertRow(database, 'comida', buildComida({ bebida_id: null }))
+      await insertRow(database, 'comida', buildComida({ id_bebida: null }))
 
       // 50 g × 2 = 100 g netos: los valores por 100 g del alimento, tal cual.
       expect(
         await database.select(
           `SELECT calorias_kcal, proteinas_g, grasas_g, carbohidratos_disponibles_g, azucares_g, fibra_g
-           FROM v_comida_nutricion WHERE comida_id = 1`,
+           FROM v_comida_nutricion WHERE id_comida = 1`,
         ),
       ).toEqual([
         {
@@ -176,15 +180,17 @@ describe('v_comida_nutricion', () => {
   databaseTest(
     'un plato con los azúcares pendientes más un vaso da los azúcares del vaso',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
-      await database.exec('UPDATE alimento SET azucares_g = NULL WHERE id = 1')
+      await database.exec(
+        'UPDATE alimento SET azucares_g = NULL WHERE id_alimento = 1',
+      )
       await insertVasoDeLeche(database)
-      await database.exec('UPDATE comida SET bebida_id = 2 WHERE id = 1')
+      await database.exec('UPDATE comida SET id_bebida = 1 WHERE id_comida = 1')
 
       expect(
         await database.select(
-          'SELECT azucares_g FROM v_comida_nutricion WHERE comida_id = 1',
+          'SELECT azucares_g FROM v_comida_nutricion WHERE id_comida = 1',
         ),
       ).toEqual([{ azucares_g: 5 }])
     },
@@ -193,15 +199,15 @@ describe('v_comida_nutricion', () => {
   databaseTest(
     'un plato sin medidas más un vaso da los valores del vaso',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertVasoDeLeche(database)
       await insertRow(database, 'plato', buildPlato())
-      await insertRow(database, 'comida', buildComida({ bebida_id: 2 }))
+      await insertRow(database, 'comida', buildComida({ id_bebida: 1 }))
 
       expect(
         await database.select(
           `SELECT calorias_kcal, proteinas_g, grasas_g, carbohidratos_disponibles_g, azucares_g, fibra_g
-           FROM v_comida_nutricion WHERE comida_id = 1`,
+           FROM v_comida_nutricion WHERE id_comida = 1`,
         ),
       ).toEqual([
         {
@@ -219,13 +225,15 @@ describe('v_comida_nutricion', () => {
   databaseTest(
     'sin vaso, un nutriente pendiente en todo el plato sigue pendiente',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
-      await database.exec('UPDATE alimento SET fibra_g = NULL WHERE id = 1')
+      await database.exec(
+        'UPDATE alimento SET fibra_g = NULL WHERE id_alimento = 1',
+      )
 
       expect(
         await database.select(
-          'SELECT fibra_g FROM v_comida_nutricion WHERE comida_id = 1',
+          'SELECT fibra_g FROM v_comida_nutricion WHERE id_comida = 1',
         ),
       ).toEqual([{ fibra_g: null }])
     },
@@ -236,7 +244,7 @@ describe('v_dia_nutricion', () => {
   databaseTest(
     'el 2026-11-25 (el desayuno de la comida 1) da 503,0 kcal',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await loadSampleData(database)
 
       const [dia] = await database.select<{ calorias_kcal: number }>(
@@ -250,22 +258,22 @@ describe('v_dia_nutricion', () => {
   databaseTest(
     'suma los registros de la misma fecha y no mezcla los de otra',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidasOf350Kcal(database)
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+        buildRegistro({ id_registro: 1, fecha: '2026-11-25', id_comida: 1 }),
       )
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 2, fecha: '2026-11-25', comida_id: 2 }),
+        buildRegistro({ id_registro: 2, fecha: '2026-11-25', id_comida: 2 }),
       )
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 3, fecha: '2026-11-26', comida_id: 1 }),
+        buildRegistro({ id_registro: 3, fecha: '2026-11-26', id_comida: 1 }),
       )
 
       expect(
@@ -282,17 +290,17 @@ describe('v_dia_nutricion', () => {
   databaseTest(
     'la misma comida registrada dos veces en un día cuenta dos veces',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidasOf350Kcal(database)
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+        buildRegistro({ id_registro: 1, fecha: '2026-11-25', id_comida: 1 }),
       )
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 2, fecha: '2026-11-25', comida_id: 1 }),
+        buildRegistro({ id_registro: 2, fecha: '2026-11-25', id_comida: 1 }),
       )
 
       expect(
@@ -306,12 +314,12 @@ describe('v_dia_nutricion', () => {
   databaseTest(
     'una fecha sin registros no tiene fila',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidasOf350Kcal(database)
       await insertRow(
         database,
         'registro',
-        buildRegistro({ id: 1, fecha: '2026-11-25', comida_id: 1 }),
+        buildRegistro({ id_registro: 1, fecha: '2026-11-25', id_comida: 1 }),
       )
 
       expect(
@@ -323,13 +331,13 @@ describe('v_dia_nutricion', () => {
   )
 })
 
-/** Leche (alimento 2) y un vaso de 100 ml (medida 2): 42 kcal y 5 g de azúcares. */
+/** Leche (alimento 2) y la bebida 1, un vaso de 100 ml (medida 2): 42 kcal y 5 g de azúcares. */
 async function insertVasoDeLeche(database: Database): Promise<void> {
   await insertRow(
     database,
     'alimento',
     buildAlimento({
-      id: 2,
+      id_alimento: 2,
       slug: 'leche',
       nombre: 'Leche',
       unidad_base: 'ml',
@@ -345,8 +353,14 @@ async function insertVasoDeLeche(database: Database): Promise<void> {
   await insertRow(
     database,
     'medida',
-    buildMedida({ id: 2, slug: 'leche-vaso', alimento_id: 2, cantidad: 100 }),
+    buildMedida({
+      id_medida: 2,
+      slug: 'leche-vaso',
+      id_alimento: 2,
+      cantidad: 100,
+    }),
   )
+  await insertRow(database, 'bebida', buildBebida({ id_medida: 2 }))
 }
 
 /** Dos comidas (ids 1 y 2) con el mismo plato: 100 g de un alimento de 350 kcal c/100 g. */
@@ -366,11 +380,11 @@ async function insertComidasOf350Kcal(database: Database): Promise<void> {
   await insertRow(
     database,
     'comida',
-    buildComida({ id: 1, slug: 'desayuno', bebida_id: null }),
+    buildComida({ id_comida: 1, slug: 'desayuno', id_bebida: null }),
   )
   await insertRow(
     database,
     'comida',
-    buildComida({ id: 2, slug: 'cena', tipo: 'cena', bebida_id: null }),
+    buildComida({ id_comida: 2, slug: 'cena', tipo: 'cena', id_bebida: null }),
   )
 }

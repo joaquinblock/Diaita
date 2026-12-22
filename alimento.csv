@@ -1,4 +1,4 @@
-id,slug,nombre,categoria,descripcion,cantidad_referencia,unidad_base,base_referencia,calorias_kcal,proteinas_g,grasas_g,carbohidratos_disponibles_g,azucares_g,fibra_g,fuente,fuente_ref
+id_alimento,slug,nombre,categoria,descripcion,cantidad_referencia,unidad_base,base_referencia,calorias_kcal,proteinas_g,grasas_g,carbohidratos_disponibles_g,azucares_g,fibra_g,fuente,fuente_ref
 1,huevo-entero,Huevo entero (crudo),huevo,Clara + yema juntas.,100,g,100 g de huevo sin cáscara,143.0,12.56,9.51,0.72,0.37,0.0,USDA FoodData Central,FDC 171287 (SR Legacy)
 2,clara-huevo,Clara de huevo (cruda),huevo,Solo la clara.,100,g,100 g de clara,52.0,10.7,0.0,2.36,,0.0,USDA FoodData Central,FDC 747997 (Foundation 2019); azúcares PENDIENTE
 3,yema-huevo,Yema de huevo (cruda),huevo,Solo la yema.,100,g,100 g de yema,322.0,15.86,26.54,3.59,0.56,0.0,USDA FoodData Central,FDC 172184 (SR Legacy)

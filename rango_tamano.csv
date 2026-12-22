@@ -1,4 +1,4 @@
-id,alimento_id,nombre,peso_min_g,peso_max_g,fuente
+id_rango_tamano,id_alimento,nombre,peso_min_g,peso_max_g,fuente
 1,1,Chico (N° 4),42,48,SENASA: 42 a 47.9 g con cáscara
 2,1,Mediano (N° 3),48,54,SENASA: 48 a 53.9 g con cáscara
 3,1,Grande (N° 2),54,62,SENASA: 54 a 61.9 g con cáscara

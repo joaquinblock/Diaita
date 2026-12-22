@@ -1,4 +1,4 @@
-plato_id,medida_id,cantidad
+id_plato,id_medida,cantidad
 1,1,4
 2,1,2
 2,3,2

@@ -2,6 +2,7 @@ import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import {
   buildAlimento,
+  buildBebida,
   buildComida,
   buildMedida,
   buildPlato,
@@ -13,13 +14,12 @@ import {
 } from '../../../../testing/foodBuilders'
 import { insertRow, loadSampleData } from '../../../../testing/sampleData'
 import type { SqlValue } from '../database'
-import { migrate } from './migrate'
-import { MIGRATIONS } from './migrations'
+import { createSchema } from './createSchema'
 
 const REQUIRED_COLUMNS = [
   {
     table: 'alimento',
-    validRow: buildAlimento({ id: 2, slug: 'otro' }),
+    validRow: buildAlimento({ id_alimento: 2, slug: 'otro' }),
     columns: [
       'slug',
       'nombre',
@@ -35,10 +35,10 @@ const REQUIRED_COLUMNS = [
   },
   {
     table: 'medida',
-    validRow: buildMedida({ id: 3, slug: 'tercera' }),
+    validRow: buildMedida({ id_medida: 3, slug: 'tercera' }),
     columns: [
       'slug',
-      'alimento_id',
+      'id_alimento',
       'nombre',
       'cantidad',
       'factor_comestible',
@@ -48,27 +48,32 @@ const REQUIRED_COLUMNS = [
   {
     table: 'rango_tamano',
     validRow: buildRangoTamano(),
-    columns: ['alimento_id', 'nombre'],
+    columns: ['id_alimento', 'nombre'],
   },
   {
     table: 'plato',
-    validRow: buildPlato({ id: 2, slug: 'otro' }),
+    validRow: buildPlato({ id_plato: 2, slug: 'otro' }),
     columns: ['slug', 'nombre'],
   },
   {
     table: 'plato_medida',
-    validRow: buildPlatoMedida({ plato_id: 1, medida_id: 2 }),
-    columns: ['plato_id', 'medida_id', 'cantidad'],
+    validRow: buildPlatoMedida({ id_plato: 1, id_medida: 2 }),
+    columns: ['id_plato', 'id_medida', 'cantidad'],
+  },
+  {
+    table: 'bebida',
+    validRow: buildBebida({ id_bebida: 2, slug: 'otra' }),
+    columns: ['slug', 'nombre', 'id_medida'],
   },
   {
     table: 'comida',
-    validRow: buildComida({ id: 2, slug: 'otra' }),
-    columns: ['slug', 'nombre', 'tipo', 'plato_id'],
+    validRow: buildComida({ id_comida: 2, slug: 'otra' }),
+    columns: ['slug', 'nombre', 'tipo', 'id_plato'],
   },
   {
     table: 'registro',
     validRow: buildRegistro(),
-    columns: ['fecha', 'comida_id'],
+    columns: ['fecha', 'id_comida'],
   },
 ].flatMap(({ table, validRow, columns }) =>
   columns.map((column) => ({
@@ -88,9 +93,9 @@ const NUTRIENTS = [
 ]
 
 const newAlimento = (overrides: Record<string, SqlValue>) =>
-  buildAlimento({ id: 2, slug: 'otro', ...overrides })
+  buildAlimento({ id_alimento: 2, slug: 'otro', ...overrides })
 const newMedida = (overrides: Record<string, SqlValue>) =>
-  buildMedida({ id: 3, slug: 'tercera', ...overrides })
+  buildMedida({ id_medida: 3, slug: 'tercera', ...overrides })
 
 const INVALID_VALUES = [
   {
@@ -156,12 +161,12 @@ const INVALID_VALUES = [
   {
     value: 'plato_medida.cantidad = 0',
     table: 'plato_medida',
-    row: buildPlatoMedida({ plato_id: 1, medida_id: 2, cantidad: 0 }),
+    row: buildPlatoMedida({ id_plato: 1, id_medida: 2, cantidad: 0 }),
   },
   {
     value: "tipo = 'brunch'",
     table: 'comida',
-    row: buildComida({ id: 2, slug: 'otra', tipo: 'brunch' }),
+    row: buildComida({ id_comida: 2, slug: 'otra', tipo: 'brunch' }),
   },
   {
     value: "fecha = '2026-02-30'",
@@ -175,11 +180,11 @@ const INVALID_VALUES = [
   },
 ]
 
-describe('0001-esquema-comida', () => {
+describe('alimentos.sql', () => {
   databaseTest(
-    'acepta los 8 CSV completos, con todas sus filas',
+    'acepta los 8 CSV completos y la bebida del ejemplo, con todas sus filas',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await loadSampleData(database)
 
@@ -191,6 +196,7 @@ describe('0001-esquema-comida', () => {
           (SELECT COUNT(*) FROM rango_tamano) AS rango_tamano,
           (SELECT COUNT(*) FROM plato) AS plato,
           (SELECT COUNT(*) FROM plato_medida) AS plato_medida,
+          (SELECT COUNT(*) FROM bebida) AS bebida,
           (SELECT COUNT(*) FROM comida) AS comida,
           (SELECT COUNT(*) FROM registro) AS registro`,
       )
@@ -202,6 +208,7 @@ describe('0001-esquema-comida', () => {
           rango_tamano: 21,
           plato: 3,
           plato_medida: 7,
+          bebida: 1,
           comida: 1,
           registro: 1,
         },
@@ -212,7 +219,7 @@ describe('0001-esquema-comida', () => {
   databaseTest(
     'un vacío del CSV queda como NULL, no como 0',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await loadSampleData(database)
 
@@ -226,57 +233,62 @@ describe('0001-esquema-comida', () => {
       ])
       expect(
         await database.select(
-          "SELECT recipiente_id FROM medida WHERE slug = 'huevo-grande-entero'",
+          "SELECT id_recipiente FROM medida WHERE slug = 'huevo-grande-entero'",
         ),
-      ).toEqual([{ recipiente_id: null }])
+      ).toEqual([{ id_recipiente: null }])
     },
   )
 
   databaseTest.for([
     {
-      column: 'medida.alimento_id',
+      column: 'medida.id_alimento',
       table: 'medida',
-      row: buildMedida({ id: 2, slug: 'otra', alimento_id: 99 }),
+      row: buildMedida({ id_medida: 2, slug: 'otra', id_alimento: 99 }),
     },
     {
-      column: 'medida.recipiente_id',
+      column: 'medida.id_recipiente',
       table: 'medida',
-      row: buildMedida({ id: 2, slug: 'otra', recipiente_id: 99 }),
+      row: buildMedida({ id_medida: 2, slug: 'otra', id_recipiente: 99 }),
     },
     {
-      column: 'rango_tamano.alimento_id',
+      column: 'rango_tamano.id_alimento',
       table: 'rango_tamano',
-      row: buildRangoTamano({ alimento_id: 99 }),
+      row: buildRangoTamano({ id_alimento: 99 }),
     },
     {
-      column: 'plato_medida.plato_id',
+      column: 'plato_medida.id_plato',
       table: 'plato_medida',
-      row: buildPlatoMedida({ plato_id: 99 }),
+      row: buildPlatoMedida({ id_plato: 99 }),
     },
     {
-      column: 'plato_medida.medida_id',
+      column: 'plato_medida.id_medida',
       table: 'plato_medida',
-      row: buildPlatoMedida({ medida_id: 99 }),
+      row: buildPlatoMedida({ id_medida: 99 }),
     },
     {
-      column: 'comida.plato_id',
+      column: 'comida.id_plato',
       table: 'comida',
-      row: buildComida({ id: 2, slug: 'otra', plato_id: 99 }),
+      row: buildComida({ id_comida: 2, slug: 'otra', id_plato: 99 }),
     },
     {
-      column: 'comida.bebida_id',
+      column: 'bebida.id_medida',
+      table: 'bebida',
+      row: buildBebida({ id_medida: 99 }),
+    },
+    {
+      column: 'comida.id_bebida',
       table: 'comida',
-      row: buildComida({ id: 2, slug: 'otra', bebida_id: 99 }),
+      row: buildComida({ id_comida: 2, slug: 'otra', id_bebida: 99 }),
     },
     {
-      column: 'registro.comida_id',
+      column: 'registro.id_comida',
       table: 'registro',
-      row: buildRegistro({ comida_id: 99 }),
+      row: buildRegistro({ id_comida: 99 }),
     },
   ])(
     'rechaza $column apuntando a una fila que no existe',
     async ({ table, row }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
@@ -286,17 +298,19 @@ describe('0001-esquema-comida', () => {
   )
 
   databaseTest.for([
-    { table: 'alimento', row: buildAlimento({ id: 2 }) },
-    { table: 'recipiente', row: buildRecipiente({ id: 2 }) },
-    { table: 'medida', row: buildMedida({ id: 2 }) },
-    { table: 'plato', row: buildPlato({ id: 2 }) },
-    { table: 'comida', row: buildComida({ id: 2 }) },
+    { table: 'alimento', row: buildAlimento({ id_alimento: 2 }) },
+    { table: 'recipiente', row: buildRecipiente({ id_recipiente: 2 }) },
+    { table: 'medida', row: buildMedida({ id_medida: 2 }) },
+    { table: 'plato', row: buildPlato({ id_plato: 2 }) },
+    { table: 'bebida', row: buildBebida({ id_bebida: 2 }) },
+    { table: 'comida', row: buildComida({ id_comida: 2 }) },
   ])(
     'rechaza un slug repetido en $table',
     async ({ table, row }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
       await insertRow(database, 'recipiente', buildRecipiente())
+      await insertRow(database, 'bebida', buildBebida())
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
         `UNIQUE constraint failed: ${table}.slug`,
@@ -307,17 +321,17 @@ describe('0001-esquema-comida', () => {
   databaseTest(
     'rechaza la misma medida dos veces en el mismo plato',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
 
       await expect(
         insertRow(
           database,
           'plato_medida',
-          buildPlatoMedida({ plato_id: 1, medida_id: 1, cantidad: 2 }),
+          buildPlatoMedida({ id_plato: 1, id_medida: 1, cantidad: 2 }),
         ),
       ).rejects.toThrow(
-        'UNIQUE constraint failed: plato_medida.plato_id, plato_medida.medida_id',
+        'UNIQUE constraint failed: plato_medida.id_plato, plato_medida.id_medida',
       )
     },
   )
@@ -325,9 +339,13 @@ describe('0001-esquema-comida', () => {
   databaseTest.for(REQUIRED_COLUMNS)(
     'rechaza $column vacío',
     async ({ column, table, row }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
-      await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+      await insertRow(
+        database,
+        'medida',
+        buildMedida({ id_medida: 2, slug: 'otra' }),
+      )
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
         `NOT NULL constraint failed: ${column}`,
@@ -338,9 +356,13 @@ describe('0001-esquema-comida', () => {
   databaseTest.for(INVALID_VALUES)(
     'rechaza $value',
     async ({ table, row }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
-      await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+      await insertRow(
+        database,
+        'medida',
+        buildMedida({ id_medida: 2, slug: 'otra' }),
+      )
 
       await expect(insertRow(database, table, row)).rejects.toThrow(
         'CHECK constraint failed',
@@ -382,9 +404,13 @@ describe('0001-esquema-comida', () => {
       expectedCount: 1,
     },
   ])('acepta $value', async ({ table, row, expectedCount }, { database }) => {
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
     await insertComidaChain(database)
-    await insertRow(database, 'medida', buildMedida({ id: 2, slug: 'otra' }))
+    await insertRow(
+      database,
+      'medida',
+      buildMedida({ id_medida: 2, slug: 'otra' }),
+    )
 
     await insertRow(database, table, row)
 
@@ -396,11 +422,11 @@ describe('0001-esquema-comida', () => {
   databaseTest(
     'no deja borrar un alimento que tiene medidas',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertComidaChain(database)
 
       await expect(
-        database.exec('DELETE FROM alimento WHERE id = 1'),
+        database.exec('DELETE FROM alimento WHERE id_alimento = 1'),
       ).rejects.toThrow('FOREIGN KEY constraint failed')
     },
   )
@@ -408,7 +434,7 @@ describe('0001-esquema-comida', () => {
   databaseTest(
     'rechaza un texto en una columna numérica',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await expect(
         insertRow(

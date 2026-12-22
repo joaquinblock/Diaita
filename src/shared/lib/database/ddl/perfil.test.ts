@@ -2,10 +2,9 @@ import { describe, expect } from 'vitest'
 import { databaseTest } from '../../../../testing/databaseTest'
 import { buildPerfilRow } from '../../../../testing/profileBuilders'
 import { insertRow } from '../../../../testing/sampleData'
-import { migrate } from './migrate'
-import { MIGRATIONS } from './migrations'
+import { createSchema } from './createSchema'
 
-describe('0002-perfil', () => {
+describe('perfil.sql', () => {
   databaseTest.for([
     { edad: 18 },
     { edad: 100 },
@@ -14,7 +13,7 @@ describe('0002-perfil', () => {
     { altura_cm: 100 },
     { altura_cm: 250 },
   ])('guarda el límite %o', async (limit, { database }) => {
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
     const row = buildPerfilRow(limit)
 
     await insertRow(database, 'perfil', row)
@@ -33,7 +32,7 @@ describe('0002-perfil', () => {
   ])(
     'rechaza $column = $value fuera de su rango',
     async ({ column, value }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await expect(
         insertRow(database, 'perfil', buildPerfilRow({ [column]: value })),
@@ -44,10 +43,10 @@ describe('0002-perfil', () => {
   databaseTest(
     'rechaza una segunda fila: el perfil es uno solo',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await expect(
-        insertRow(database, 'perfil', buildPerfilRow({ id: 2 })),
+        insertRow(database, 'perfil', buildPerfilRow({ id_perfil: 2 })),
       ).rejects.toThrow('CHECK constraint failed')
     },
   )
@@ -58,7 +57,7 @@ describe('0002-perfil', () => {
     { column: 'peso_kg' },
     { column: 'altura_cm' },
   ])('rechaza $column en NULL', async ({ column }, { database }) => {
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
 
     await expect(
       insertRow(database, 'perfil', buildPerfilRow({ [column]: null })),
@@ -72,7 +71,7 @@ describe('0002-perfil', () => {
     { trabajo: 'heavy' },
     { trabajo: null },
   ])('guarda trabajo = $trabajo', async ({ trabajo }, { database }) => {
-    await migrate(database, MIGRATIONS)
+    await createSchema(database)
     const row = buildPerfilRow({ trabajo })
 
     await insertRow(database, 'perfil', row)
@@ -83,7 +82,7 @@ describe('0002-perfil', () => {
   databaseTest(
     'rechaza un trabajo fuera de los cuatro niveles',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await expect(
         insertRow(database, 'perfil', buildPerfilRow({ trabajo: 'office' })),
@@ -98,7 +97,7 @@ describe('0002-perfil', () => {
   ])(
     'rechaza $column = $value porque es entero',
     async ({ column, value }, { database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
 
       await expect(
         insertRow(database, 'perfil', buildPerfilRow({ [column]: value })),

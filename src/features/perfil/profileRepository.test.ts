@@ -4,16 +4,15 @@ import type { Database } from '../../shared/lib/database/database'
 import { databaseTest } from '../../testing/databaseTest'
 import { buildPerfilRow, buildProfile } from '../../testing/profileBuilders'
 import { insertRow } from '../../testing/sampleData'
-import { migrate } from '../../shared/lib/database/migrations/migrate'
-import { MIGRATIONS } from '../../shared/lib/database/migrations/migrations'
+import { createSchema } from '../../shared/lib/database/ddl/createSchema'
 import { createProfileRepository } from './profileRepository'
 import type { WorkType } from './profileSchema'
 
 describe('createProfileRepository', () => {
   databaseTest(
-    'sobre una base migrada y vacía, getProfile devuelve null',
+    'sobre una base vacía, getProfile devuelve null',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
 
       expect(await repository.getProfile()).toBeNull()
@@ -23,7 +22,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar un perfil y leerlo devuelve el mismo, campo por campo, trabajo incluido',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
 
       await repository.saveProfile({
@@ -47,7 +46,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'editar el peso de 80 a 78 kg y reabrir deja un único perfil, con 78 kg',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
       await repository.saveProfile(buildProfile({ weightKg: 80 }))
 
@@ -64,7 +63,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar dos veces el mismo perfil deja una sola fila',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
       const profile = buildProfile()
 
@@ -79,7 +78,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar un peso de 301 kg lo rechaza el esquema, antes de la base',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
 
       const saving = repository.saveProfile(buildProfile({ weightKg: 301 }))
@@ -95,7 +94,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar una edad de 17 rechaza y conserva el perfil de 80 kg ya guardado',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
       const saved = buildProfile({ age: 26, weightKg: 80 })
       await repository.saveProfile(saved)
@@ -112,7 +111,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar con trabajo sentado, cambiarlo a de pie y reabrir deja un único perfil, de pie',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
       await repository.saveProfile(buildProfile({ workType: 'sitting' }))
 
@@ -129,7 +128,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar sin trabajo lo rechaza el esquema y la base sigue sin perfil',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
 
       const saving = repository.saveProfile(buildProfile({ workType: null }))
@@ -145,7 +144,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'guardar un trabajo inválido rechaza y conserva el perfil sentado ya guardado',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       const repository = createProfileRepository(database)
       const saved = buildProfile({ workType: 'sitting' })
       await repository.saveProfile(saved)
@@ -165,7 +164,7 @@ describe('createProfileRepository', () => {
   databaseTest(
     'un perfil guardado antes del trabajo se lee con workType null y el resto intacto',
     async ({ database }) => {
-      await migrate(database, MIGRATIONS)
+      await createSchema(database)
       await insertRow(
         database,
         'perfil',

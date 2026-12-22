@@ -1,4 +1,4 @@
-id,slug,nombre,capacidad_ml
+id_recipiente,slug,nombre,capacidad_ml
 1,taza-sapito,Taza sapito,300
 2,taza-pera,Taza pera con florcitas,220
 3,vaso,Vaso,200

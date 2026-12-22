@@ -13,16 +13,27 @@ import type { Database, SqlValue } from '../shared/lib/database/database'
 type CsvRow = Record<string, string>
 
 /** Los CSV de la raíz en orden de claves foráneas: cada tabla después de las que referencia. */
-export const SAMPLE_TABLES = [
+const CATALOG_AND_PLATOS = [
   { table: 'alimento', csv: alimentoCsv },
   { table: 'recipiente', csv: recipienteCsv },
   { table: 'medida', csv: medidaCsv },
   { table: 'rango_tamano', csv: rangoTamanoCsv },
   { table: 'plato', csv: platoCsv },
   { table: 'plato_medida', csv: platoMedidaCsv },
+] as const
+
+const COMIDAS = [
   { table: 'comida', csv: comidaCsv },
   { table: 'registro', csv: registroCsv },
 ] as const
+
+/** La bebida de la comida 1: leche en la taza mariposa (medida 14). */
+const EXAMPLE_BEBIDA = {
+  id_bebida: 1,
+  slug: 'taza-grande-leche',
+  nombre: 'Taza grande de leche',
+  id_medida: 14,
+}
 
 export function parseCsv(csv: string): CsvRow[] {
   return parse(csv, { columns: true, skip_empty_lines: true })
@@ -54,7 +65,16 @@ export async function insertRow(
 }
 
 export async function loadSampleData(database: Database): Promise<void> {
-  for (const { table, csv } of SAMPLE_TABLES) {
+  await insertCsvTables(database, CATALOG_AND_PLATOS)
+  await insertRow(database, 'bebida', EXAMPLE_BEBIDA)
+  await insertCsvTables(database, COMIDAS)
+}
+
+async function insertCsvTables(
+  database: Database,
+  tables: readonly { table: string; csv: string }[],
+): Promise<void> {
+  for (const { table, csv } of tables) {
     for (const row of parseCsv(csv)) {
       const values = Object.fromEntries(
         Object.entries(row).map(([column, text]) => [column, toSqlValue(text)]),
