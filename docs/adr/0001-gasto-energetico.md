@@ -1,6 +1,6 @@
 # ADR 0001: Gasto energético
 
-- **Estado:** aceptada
+- **Estado:** aceptada. El [0007](0007-historial-de-peso-y-objetivo.md) reemplaza el pesaje del día (punto 2), cuándo se reinicia la ventana (4.2), la EMA (4.3 y 6.4) y que el % de grasa no se guarde (5.1.1)
 - **Fecha:** 2026-11-29
 
 ## Resumen

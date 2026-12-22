@@ -1,6 +1,6 @@
 # ADR 0002: Plataforma: PWA offline first con SQLite local; Capacitor para Health Connect
 
-- **Estado:** aceptada
+- **Estado:** reemplazada por [0006](0006-android-nativo.md)
 - **Fecha:** 2026-11-29
 
 ## Resumen
