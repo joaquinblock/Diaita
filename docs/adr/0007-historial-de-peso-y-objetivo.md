@@ -57,6 +57,8 @@ El peso es un atributo multivaluado del perfil, así que va en su propia tabla. 
 
 - El peso estimado pide **3 pesajes en los 7 días**. Con menos, queda el último estimado que los tuvo; si nunca hubo uno, el promedio de lo que haya.
 - `perfil` no guarda el peso: la basal usa el peso estimado.
+- **`perfil` guarda `fecha_nacimiento`, no la edad:** la edad se calcula con la fecha de hoy, que entra como parámetro. Tiene que dar de 18 a 100 años.
+- **La basal y el gasto teórico tampoco se guardan:** salen del perfil y del peso estimado.
 - **La recalibración no usa el peso estimado:** sigue con la recta sobre todos los pesajes de la ventana (ADR 0001, punto 4.3).
 - **La masa magra no es el músculo:** también cuenta agua, huesos y órganos. Health Connect no tiene un tipo de dato para el músculo.
 
@@ -101,6 +103,7 @@ $$
 | `origen` y `app` en dos columnas | Una se deduce de la otra: hay que controlar que coincidan |
 | Fecha y hora en dos columnas, sin el instante | Un cambio de zona horaria desordena los pesajes |
 | Guardar el peso estimado en `perfil` | Queda viejo con cada pesaje nuevo |
+| Guardar la edad en `perfil` | Queda vieja en cada cumpleaños |
 | EMA de 20 días como tendencia | Se atrasa unos 10 días; el promedio de 7, unos 3 |
 | Guardar las dos metas, la elegida y la calculada | No se sabe cuál se eligió, y la calculada queda vieja |
 | `meta_tipo` y `meta_valor` | Mezcla kg y % en una columna |
@@ -119,6 +122,8 @@ $$
 
 ## Pendiente
 
+- Guardar el gasto recalibrado, una fila por revisión, porque cada una parte del vigente. Se define en el ticket de la recalibración.
+- Guardar el gasto y la meta de cada día al cerrarlo, para que cambiar el perfil no cambie los días pasados. Se define en el ticket del Diario.
 - Cargar a mano el peso de un día pasado, y corregir o borrar uno guardado.
 - Agua y hueso: Health Connect los admite; falta ver si la balanza los manda y para qué se usarían.
 - El objetivo por grasa al ganar músculo: la cuenta supone que la masa magra no cambia, y ahí cambia.
