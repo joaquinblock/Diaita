@@ -26,21 +26,21 @@ class GastoDelDiaTest {
 
     @Test
     fun `con 36 años trae el mismo aviso que la basal`() {
-        val perfil = perfilDeEjemplo.copy(edad = 36)
+        val perfil = perfilConEdad(36)
 
-        val aviso = calcularGastoDelDia(perfil, PESO_DE_EJEMPLO_KG).aviso
+        val aviso = calcularGastoDelDia(perfil, PESO_DE_EJEMPLO_KG, hoyDeEjemplo).aviso
 
         assertNotNull(aviso)
-        assertEquals(calcularBasal(perfil, PESO_DE_EJEMPLO_KG).aviso, aviso)
+        assertEquals(calcularBasal(perfil, PESO_DE_EJEMPLO_KG, hoyDeEjemplo).aviso, aviso)
     }
 
     @Test
     fun `con 35 años no trae aviso`() {
-        assertNull(calcularGastoDelDia(perfilDeEjemplo.copy(edad = 35), PESO_DE_EJEMPLO_KG).aviso)
+        assertNull(calcularGastoDelDia(perfilConEdad(35), PESO_DE_EJEMPLO_KG, hoyDeEjemplo).aviso)
     }
 
     private fun verificarGasto(trabajo: Trabajo, kcal: Double, enPantalla: String) {
-        val gasto = calcularGastoDelDia(perfilDeEjemplo.copy(trabajo = trabajo), PESO_DE_EJEMPLO_KG)
+        val gasto = calcularGastoDelDia(perfilDeEjemplo.copy(trabajo = trabajo), PESO_DE_EJEMPLO_KG, hoyDeEjemplo)
 
         assertEquals(kcal, gasto.kcal, TOLERANCIA_KCAL)
         assertEquals(enPantalla, formatearKcal(gasto.kcal))

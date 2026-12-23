@@ -2,9 +2,10 @@ package com.diaita.gasto
 
 import com.diaita.perfil.Perfil
 import com.diaita.perfil.Trabajo
+import java.time.LocalDate
 
-fun calcularGastoDelDia(perfil: Perfil, pesoKg: Double): GastoEstimado {
-    val basal = calcularBasal(perfil, pesoKg)
+fun calcularGastoDelDia(perfil: Perfil, pesoKg: Double, hoy: LocalDate = LocalDate.now()): GastoEstimado {
+    val basal = calcularBasal(perfil, pesoKg, hoy)
     return basal.copy(kcal = basal.kcal * palBase(perfil.trabajo))
 }
 
