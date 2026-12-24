@@ -11,17 +11,17 @@ Antes de trabajar cualquier funcionalidad, leé los ADR de `docs/adr/`. Ahí est
 
 ## Comandos
 
-Proyecto Vite + React + TypeScript estricto, PWA, con pnpm. Las dependencias van con versión exacta, sin `^` ni `~` (`saveExact` en `pnpm-workspace.yaml`).
+App Android nativa: Kotlin, Jetpack Compose y Room, con Gradle. Las dependencias van en `gradle/libs.versions.toml`, con versión exacta. La versión anterior, en TypeScript, está en el tag `ts-final`.
 
-- **Verificación completa:** `pnpm run verify`. Corre lint, formato, tests y build, en ese orden, y es lo mismo que corre el CI (`.github/workflows/verify.yml`).
-- `pnpm run dev`: la app en desarrollo.
-- `pnpm run lint`: ESLint.
-- `pnpm run format:check`: Prettier. `pnpm run format` lo corrige.
-- `pnpm run typecheck`: `tsc` con `strict`.
-- `pnpm test`: Vitest.
-- `pnpm run build`: typecheck y build de producción. `pnpm run preview` sirve el build para probar la PWA.
+Desde Git Bash, cada comando lleva adelante `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
+
+- **Verificación completa:** `./gradlew testDebugUnitTest assembleDebug lintDebug`. Corre tests, build y lint, y es lo mismo que corre el CI (`.github/workflows/verify.yml`).
+- `./gradlew testDebugUnitTest`: los tests, en la PC. Los que usan la base corren con Robolectric y SQLite real, en memoria.
+- `./gradlew assembleDebug`: compila la app.
+- `./gradlew lintDebug`: Android Lint.
+- `./gradlew installDebug`: instala la app en el emulador o el celular conectado.
 
 ## Comentarios
 
-- En este repo, los comentarios de código (`//`, JSDoc y `--` en SQL) van **en español**, como excepción a la skill `docs`, que pide inglés.
-- Son muy breves: un `//` de una línea en lo que no es obvio de la config o de una librería, y un JSDoc de una o dos líneas en lo exportado de infraestructura (qué hace y por qué). Un ejemplo concreto vale más que una explicación.
+- En este repo, los comentarios de código (`//`, KDoc y `--` en SQL) van **en español**, como excepción a la skill `docs`, que pide inglés.
+- Son muy breves: un `//` de una línea en lo que no es obvio de la config o de una librería, y un KDoc de una o dos líneas en lo exportado de infraestructura (qué hace y por qué). Un ejemplo concreto vale más que una explicación.
