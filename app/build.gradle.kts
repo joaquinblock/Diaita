@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.sqlite.bundled)
+    implementation(libs.commons.csv)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
