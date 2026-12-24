@@ -75,6 +75,13 @@ class RangosDeAlimentosTest {
         }
     }
 
+    @Test
+    fun `la cantidad de una medida en un registro tiene que ser mayor que 0`() {
+        verificarRechazo("cantidad tiene que ser mayor que 0: 0.0") {
+            RegistroMedida(idRegistro = 1, idMedida = 1, cantidad = 0.0)
+        }
+    }
+
     private fun verificarRechazo(mensaje: String, crear: () -> Unit) {
         val error = assertThrows(IllegalArgumentException::class.java) { crear() }
 

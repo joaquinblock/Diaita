@@ -13,6 +13,9 @@ import com.diaita.alimentos.PlatoMomento
 import com.diaita.alimentos.PlatosDao
 import com.diaita.alimentos.RangoTamano
 import com.diaita.alimentos.Recipiente
+import com.diaita.alimentos.Registro
+import com.diaita.alimentos.RegistroMedida
+import com.diaita.alimentos.RegistrosDao
 import com.diaita.perfil.Perfil
 import com.diaita.perfil.PerfilDao
 import java.time.LocalDate
@@ -28,6 +31,8 @@ import java.time.LocalDate
         Plato::class,
         PlatoMedida::class,
         PlatoMomento::class,
+        Registro::class,
+        RegistroMedida::class,
     ],
     version = 1,
     exportSchema = false,
@@ -39,6 +44,8 @@ abstract class DiaitaDatabase : RoomDatabase() {
     abstract fun alimentosDao(): AlimentosDao
 
     abstract fun platosDao(): PlatosDao
+
+    abstract fun registrosDao(): RegistrosDao
 }
 
 /** SQLite no tiene tipo fecha: se guarda como texto, por ejemplo "2000-12-24". */

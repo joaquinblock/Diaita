@@ -78,7 +78,7 @@ $$
 
 1. **Alimento es todo lo que se puede medir y tiene nutrientes**, también una bebida o un envasado. Lleva **una sola categoría**, que dice qué es. Las bebidas van en `bebida`, sin el momento del día.
 2. **El plato es un conjunto de medidas con nombre** (`plato_medida`): una comida, una bebida o las dos juntas. Lleva uno o varios momentos (`plato_momento`). No guarda metas ni si es para un día de entrenamiento: eso es del día.
-3. **El registro es lo que se comió:** fecha, momento y, opcionalmente, el plato. Sus cantidades van en `registro_medida`, copiadas del plato al anotarlo. Editar el plato no cambia el historial.
+3. **El registro es lo que se comió:** fecha, momento y, opcionalmente, el plato. Sus cantidades van en `registro_medida`, copiadas del plato al anotarlo. Editar el plato no cambia el historial, y borrarlo tampoco: el registro queda sin plato, con sus cantidades. Un día puede tener varios registros del mismo momento, por ejemplo dos snacks.
 4. **Que algo lleve plato depende de cómo se comió, no del alimento:** la banana va en el panqueque o sola.
 5. **Hay ocho momentos:** desayuno, media mañana, almuerzo, merienda, cena, snack, pre entreno y post entreno. Los tres últimos no tienen un lugar fijo en el día. Cada comida lleva uno solo: si el almuerzo es lo que se come antes de entrenar, sigue siendo almuerzo.
 
