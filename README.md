@@ -1,6 +1,6 @@
 # Modelo de datos: calculador de calorías
 
-Una **comida** es **un plato + un vaso**, como la arma una nutricionista. El **registro** anota qué comida comiste cada día. Hay 6 tablas.
+Un **plato** es un conjunto de medidas con nombre: una comida, una bebida o las dos juntas. El **registro** anota qué comiste, qué día y en qué momento. Hay 9 tablas de comida, y el porqué de cada decisión está en el [ADR 0003](docs/adr/0003-alimentos-y-medidas.md).
 
 Cada dato vive en un solo lugar: los nutrientes están únicamente en `alimento` (por 100 g o 100 ml). El resto guarda cantidades, y las calorías se **calculan** en vistas.
 
@@ -10,17 +10,19 @@ Cada dato vive en un solo lugar: los nutrientes están únicamente en `alimento`
 erDiagram
     ALIMENTO ||--o{ MEDIDA : "se mide con"
     RECIPIENTE |o--o{ MEDIDA : "se llena con"
+    ALIMENTO ||--o{ RANGO_TAMANO : "tiene tallas"
+    PLATO ||--o{ PLATO_MOMENTO : "se come en"
     PLATO ||--o{ PLATO_MEDIDA : "lleva"
     MEDIDA ||--o{ PLATO_MEDIDA : "se usa en"
-    PLATO ||--o{ COMIDA : "plato_id"
-    MEDIDA |o--o{ COMIDA : "bebida_id (solo ml)"
-    COMIDA ||--o{ REGISTRO : "comida_id"
+    PLATO |o--o{ REGISTRO : "se anota como"
+    REGISTRO ||--o{ REGISTRO_MEDIDA : "detalla"
+    MEDIDA ||--o{ REGISTRO_MEDIDA : "se comió"
 
     ALIMENTO {
-        int id PK
+        int id_alimento PK
         string slug UK
         string nombre
-        string categoria "huevo | fruta | carbo | pan | pan_sandwich | queso | untable | leche | endulzante | grasa | acompanante | bebida_desayuno_merienda | bebida_almuerzo_cena | verdura | carne | legumbre"
+        enum categoria "huevo | fruta | carbo | pan | pan_sandwich | queso | untable | leche | endulzante | grasa | acompanante | bebida | verdura | carne | legumbre"
         decimal cantidad_referencia "100"
         string unidad_base "g | ml"
         decimal calorias_kcal "por cantidad_referencia"
@@ -33,42 +35,54 @@ erDiagram
         string fuente_ref
     }
     RECIPIENTE {
-        int id PK
+        int id_recipiente PK
         string slug UK
         string nombre "Taza sapito, Cuchara sopera..."
         decimal capacidad_ml "medida con agua, al ras"
     }
     MEDIDA {
-        int id PK
+        int id_medida PK
         string slug UK
-        int alimento_id FK
-        int recipiente_id FK "opcional: no lo tienen huevo ni fruta"
+        int id_alimento FK
+        int id_recipiente FK "opcional: no lo tienen huevo ni fruta"
         string nombre "Vaso, Taza sapito..."
         decimal cantidad "en la unidad_base del alimento"
         decimal factor_comestible "1 si ya es neto"
+        boolean verificada
+    }
+    RANGO_TAMANO {
+        int id_rango_tamano PK
+        int id_alimento FK
+        string nombre "Grande (N° 2)"
+        decimal peso_min_g "opcional"
+        decimal peso_max_g "opcional"
+        string fuente
     }
     PLATO {
-        int id PK
+        int id_plato PK
         string slug UK
         string nombre "Panqueque con banana"
+        string nota "opcional"
+    }
+    PLATO_MOMENTO {
+        int id_plato PK,FK
+        enum momento PK
     }
     PLATO_MEDIDA {
-        int plato_id PK,FK
-        int medida_id PK,FK
+        int id_plato PK,FK
+        int id_medida PK,FK
         decimal cantidad "0.5, 2, 4..."
     }
-    COMIDA {
-        int id PK
-        string slug UK
-        string nombre
-        string tipo "desayuno | almuerzo | merienda | cena"
-        int plato_id FK "obligatorio"
-        int bebida_id FK "opcional, medida en ml"
-    }
     REGISTRO {
-        int id PK
+        int id_registro PK
         date fecha
-        int comida_id FK
+        enum momento "desayuno | media_manana | almuerzo | merienda | cena | snack | pre_entreno | post_entreno"
+        int id_plato FK "opcional"
+    }
+    REGISTRO_MEDIDA {
+        int id_registro PK,FK
+        int id_medida PK,FK
+        decimal cantidad "lo que se comió esa vez"
     }
 ```
 
@@ -79,40 +93,55 @@ erDiagram
 | `alimento` | Valores nutricionales de referencia por 100 g o 100 ml. | Leche Protein: 42 kcal / 100 ml |
 | `recipiente` | Una taza, un vaso o una cuchara tuya, con su capacidad medida con agua. | Taza sapito = 300 ml |
 | `medida` | Una forma concreta de medir un alimento, con su factor comestible. | Taza sapito de avena = 100 g; huevo grande = 80 g × 0,88 |
-| `plato` | La cantidad total que comiste en una comida, armada con medidas. | Panqueque con banana |
+| `rango_tamano` | Las tallas de lo que se mide por unidad. | Huevo grande (N° 2): de 54 a 62 g |
+| `plato` | Un conjunto de medidas con nombre: comida, bebida o las dos juntas. | Panqueque con banana |
 | `plato_medida` | Qué medidas lleva cada plato y cuántas. | Panqueque con banana = huevo grande × 2 + clara grande × 2 + banana × 1 |
-| `comida` | Un plato más un vaso, con su momento del día. | Desayuno: panqueque con banana + taza grande de leche |
-| `registro` | Qué comida comiste y en qué fecha. | 25/11/2026 → desayuno 1 |
+| `plato_momento` | En qué momentos se come cada plato, uno o varios. | Panqueque con banana → desayuno y merienda |
+| `registro` | Algo que comiste: fecha, momento y, si lo tiene, su plato. | 25/11/2026, desayuno, panqueque con banana |
+| `registro_medida` | Cuánto comiste esa vez. | Lo del panqueque + taza grande de leche × 1 |
 
 ## Relaciones
 
 - **Alimento → Medida (1 a N).** Un alimento tiene varias medidas (vaso, taza grande) y cada medida es de un solo alimento.
 - **Recipiente → Medida (1 a N, opcional).** Un mismo recipiente tiene una medida por cada alimento que le ponés: la taza sapito con avena pesa 100 g y con leche son 300 ml. El huevo y la fruta no usan recipiente.
-- **Plato ↔ Medida (N a N)** con `plato_medida`. Es la única tabla intermedia, porque un plato lleva varias medidas y una medida aparece en muchos platos. La `cantidad` es propia de ese plato: media taza de arroz en uno, una entera en otro.
-- **Plato → Comida (1 a N).** Cada comida tiene un solo plato. El mismo plato puede estar en muchas comidas.
-- **Medida → Comida (1 a N, opcional).** Cada comida tiene como máximo un vaso. Sin vaso, por ejemplo con agua, `bebida_id` queda vacío.
-- **Comida → Registro (1 a N).** Cada registro es una comida en una fecha. La misma comida se puede registrar muchos días.
-- `plato_medida` usa clave primaria compuesta (`plato_id, medida_id`). Las demás tablas usan `id` como PK y `slug` como `UNIQUE`.
+- **Alimento → Rango de tamaño (1 a N).** Solo lo tiene lo que se mide por unidad, como el huevo o la fruta.
+- **Plato ↔ Medida (N a N)** con `plato_medida`, porque un plato lleva varias medidas y una medida aparece en muchos platos. La `cantidad` es propia de ese plato: media taza de arroz en uno, una entera en otro.
+- **Plato → Momento (1 a N)** con `plato_momento`: el mismo plato puede ser desayuno y merienda.
+- **Plato → Registro (1 a N, opcional).** El mismo plato se puede registrar muchos días. Lo que se come suelto, como un alfajor, no tiene plato.
+- **Registro ↔ Medida (N a N)** con `registro_medida`: lo que se comió esa vez, copiado del plato al anotarlo.
+- **Claves:** `plato_medida`, `plato_momento` y `registro_medida` usan clave compuesta. Las demás tablas usan `id_<tabla>`, y las FK se llaman igual que la clave a la que apuntan.
+
+**Al borrar:**
+
+| Se borra | Qué pasa |
+|---|---|
+| Un alimento o un recipiente con medidas | No se puede |
+| Una medida que está en un plato o en un registro | No se puede |
+| Un plato | Se borran sus medidas y momentos. Sus registros quedan, sin plato y con sus cantidades |
+| Un registro | Se borran sus medidas |
 
 ## Cómo se calculan las calorías
 
 ```mermaid
 flowchart LR
     A["alimento<br/>kcal c/100"] --> M["medida<br/>cantidad × factor_comestible"]
-    M --> PM["plato_medida<br/>× cantidad"]
+    M --> VM["v_medida_nutricion<br/>lo que aporta una medida"]
+    VM --> PM["plato_medida<br/>× cantidad"]
     PM --> VP["v_plato_nutricion<br/>suma del plato"]
-    VP --> VC["v_comida_nutricion<br/>plato + vaso"]
-    M -- "bebida_id" --> VC
-    VC --> VD["v_dia_nutricion<br/>suma de los registros de la fecha"]
+    VM --> RM["registro_medida<br/>× cantidad"]
+    RM --> VR["v_registro_nutricion<br/>suma del registro"]
+    VR --> VD["v_dia_nutricion<br/>suma de los registros de la fecha"]
 ```
 
 ```
-peso_neto  = medida.cantidad × medida.factor_comestible × plato_medida.cantidad
+peso_neto  = medida.cantidad × medida.factor_comestible × cantidad (la del plato o la del registro)
 nutriente  = alimento.nutriente × peso_neto / alimento.cantidad_referencia
 plato      = suma de sus medidas
-comida     = plato + vaso (si hay)
-día        = suma de las comidas registradas en esa fecha
+registro   = suma de sus medidas
+día        = suma de los registros de esa fecha
 ```
+
+El día sale de lo que se comió (`registro_medida`), nunca del plato: así, cambiar un plato no cambia los días pasados.
 
 Ejemplo de desayuno: panqueque con banana (347,6 kcal) + taza grande de mariposa con leche (370 ml → 42 × 370 / 100 = 155,4 kcal) = **503,0 kcal**.
 
@@ -120,13 +149,11 @@ Ejemplo de desayuno: panqueque con banana (347,6 kcal) + taza grande de mariposa
 
 ## Reglas
 
-- **Una comida es un plato + un vaso.** Si repetís plato y vaso, es la misma comida: no se carga dos veces.
-- **El plato y el vaso son simbólicos: representan cuánto comiste y tomaste, no la vajilla.** Una comida nunca lleva dos platos ni dos vasos. Si repetís, se arma otro plato con la cantidad total:
-  - Plato "chuleta + ½ taza de arroz" y repetiste → plato "2 chuletas + 1 taza de arroz".
-  - Repetiste medio plato → plato "1½ chuleta + ¾ taza de arroz".
-  - Tomaste dos vasos de leche → medida "2 vasos de leche (400 ml)".
-- **El vaso tiene que ser líquido:** la medida de `bebida_id` debe ser de un alimento con `unidad_base = 'ml'`. Como un `CHECK` de SQL no puede mirar otra tabla, por ahora la regla se valida en el código al guardar la comida. Cuando definamos la base de datos, se puede sumar un trigger.
-- **Cada comida tiene un solo `tipo`.** Si la misma combinación es desayuno y merienda, son dos comidas; el plato no se duplica.
+- **Alimento es todo lo que se puede medir y tiene nutrientes**, también una bebida o un envasado. Que lleve plato depende de cómo se comió, no del alimento.
+- **El plato es simbólico: representa cuánto comiste, no la vajilla.** Si repetís, cambia la cantidad en el registro y el plato queda igual:
+  - Plato "chuleta + ½ taza de arroz" y repetiste → en `registro_medida`, chuleta × 2 y taza de arroz × 1.
+  - Tomaste dos vasos de leche → vaso de leche × 2.
+- **Cada registro tiene un solo momento**, y un día puede tener varios registros del mismo, por ejemplo dos snacks.
 - **Todo se pesa crudo, salvo las legumbres, que se pesan de lata y escurridas.** Los valores de `alimento` corresponden a ese estado (carne cruda, papa cruda, lentejas de lata).
 - **`carbohidratos_disponibles_g` es el total menos la fibra.** En USDA es el nutriente 205 menos el 291.
 - **La capacidad de un recipiente se mide con agua, una sola vez y siempre al mismo nivel (al ras).** Ponés el recipiente vacío en la balanza, apretás tara y lo llenás: con agua, cada gramo es un ml.

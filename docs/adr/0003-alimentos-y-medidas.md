@@ -74,10 +74,29 @@ $$
 2. **Se muestran gramos redondeados, no porcentajes.** Con 176 g por día: ~44 g por comida con 4 comidas y ~59 g con 3.
 3. **Pasarse de la parte de una comida no es un error:** una toma grande no se desperdicia ([Trommelen](../fuentes/calculo-energetico.md#trommelen-2023)).
 
+### 4. Alimento, plato y registro
+
+1. **Alimento es todo lo que se puede medir y tiene nutrientes**, también una bebida o un envasado. Lleva **una sola categoría**, que dice qué es. Las bebidas van en `bebida`, sin el momento del día.
+2. **El plato es un conjunto de medidas con nombre** (`plato_medida`): una comida, una bebida o las dos juntas. Lleva uno o varios momentos (`plato_momento`). No guarda metas ni si es para un día de entrenamiento: eso es del día.
+3. **El registro es lo que se comió:** fecha, momento y, opcionalmente, el plato. Sus cantidades van en `registro_medida`, copiadas del plato al anotarlo. Editar el plato no cambia el historial, y borrarlo tampoco: el registro queda sin plato, con sus cantidades. Un día puede tener varios registros del mismo momento, por ejemplo dos snacks.
+4. **Que algo lleve plato depende de cómo se comió, no del alimento:** la banana va en el panqueque o sola.
+5. **Hay ocho momentos:** desayuno, media mañana, almuerzo, merienda, cena, snack, pre entreno y post entreno. Los tres últimos no tienen un lugar fijo en el día. Cada comida lleva uno solo: si el almuerzo es lo que se come antes de entrenar, sigue siendo almuerzo.
+
+| Lo que se comió | Plato | `registro_medida` |
+|---|---|---|
+| Panqueque, y la leche sumada en el momento | Panqueque con banana | huevo × 2, clara × 2, banana × 1, taza de leche × 1 |
+| Alfajor | — | alfajor × 1 |
+
 ## Alternativas descartadas
 
 | Alternativa | Por qué no |
 |---|---|
+| Tabla `comida` (un plato + un vaso) | Obliga a tener un plato, y cambiar una cantidad pide otro plato |
+| Tabla `bebida` | Repite una `medida`: el vaso es una medida más del plato o del registro |
+| Tabla de combos, o platos dentro de platos | Un plato ya guarda la combinación. El costo: editar el panqueque no cambia el combo que lo copia |
+| Columna `tipo` en `plato` (plato, bebida, combo) | Nadie la usa todavía: el momento y el nombre alcanzan para encontrarlo |
+| Varias categorías por alimento (`alimento_categoria`) | Ningún alimento necesita dos hoy. Se puede sumar después |
+| Categoría "ultraprocesado" | Dice cuánto se procesó, no qué es: la Coca es una bebida y un ultraprocesado |
 | Cargar los gramos de cada alimento en cada recipiente | Mucho trabajo, y la precisión que gana no cambia el resultado |
 | Marcar las medidas como "estimadas" hasta pesarlas | Todo es aproximado: la marca no informa e invita a pesar todo |
 | Medir las cucharas con agua | Incómodo; el tipo alcanza |

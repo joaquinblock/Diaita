@@ -1,6 +1,6 @@
 # ADR 0005: Acceso a la base y migraciones: interfaz `Database` por mensajes, `schema_version` y restricciones en SQL
 
-- **Estado:** aceptada
+- **Estado:** reemplazada por [0006](0006-android-nativo.md)
 - **Fecha:** 2026-12-01
 - **Origen:** [ticket 9](../stories/9-base-sqlite-y-esquema.md)
 

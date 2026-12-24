@@ -1,6 +1,6 @@
 # ADR 0001: Gasto energético
 
-- **Estado:** aceptada
+- **Estado:** aceptada. El [0007](0007-historial-de-peso-y-objetivo.md) reemplaza el pesaje del día (punto 2), cuándo se reinicia la ventana (4.2), la EMA (4.3 y 6.4) y que el % de grasa no se guarde (5.1.1)
 - **Fecha:** 2026-11-29
 
 ## Resumen
@@ -29,7 +29,7 @@ Health Connect primero; si no está, lo carga el usuario en Nutrición. Nutrici�
 | Dato | Con Health Connect | Sin Health Connect |
 |---|---|---|
 | Peso | `WeightRecord`, de la balanza vía la app del fabricante | El usuario lo carga a mano |
-| Edad, sexo, altura, trabajo, objetivo | — | Perfil, cargado una vez |
+| Fecha de nacimiento (de ahí sale la edad), sexo, altura, trabajo, objetivo | — | Perfil, cargado una vez |
 | Comida | — | Diario de la app |
 | Sesiones (gimnasio, running, caminata, pádel) | `ExerciseSessionRecord` y `PlannedExerciseSessionRecord`, más el JSON de la app de entrenamiento | Tarjetas del salvavidas de Nutrición |
 | Pasos | `StepsRecord`: solo los bloques de caminata (punto 3.3) | No se cargan; la caminata va como tarjeta con su duración |
