@@ -26,6 +26,22 @@ val tazaDeEjemplo = Recipiente(
     capacidadMl = 300.0,
 )
 
+val rangoDeEjemplo = RangoTamano(
+    idRangoTamano = 1,
+    idAlimento = 1,
+    nombre = "Grande (N° 2)",
+    pesoMinG = 54.0,
+    pesoMaxG = 62.0,
+    fuente = "SENASA: 54 a 61.9 g con cáscara",
+)
+
+val panquequeDeEjemplo = Plato(
+    idPlato = 1,
+    slug = "panqueque-banana",
+    nombre = "Panqueque con banana",
+    nota = null,
+)
+
 val huevoGrandeDeEjemplo = Medida(
     idMedida = 1,
     slug = "huevo-grande-entero",

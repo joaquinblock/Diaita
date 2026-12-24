@@ -1,32 +1,23 @@
 package com.diaita.alimentos
 
-import androidx.room.Room
-import androidx.room.execSQL
-import androidx.room.useWriterConnection
-import androidx.sqlite.SQLiteException
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.diaita.base.DiaitaDatabase
+import com.diaita.base.FK_ROTA
+import com.diaita.base.crearBaseEnMemoria
+import com.diaita.base.ejecutar
+import com.diaita.base.verificarRechazo
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
-private const val FK_ROTA = "FOREIGN KEY constraint failed"
 private const val ID_INEXISTENTE = 99
 
 @RunWith(RobolectricTestRunner::class)
 class AlimentosDaoTest {
     private val medidaConTaza = huevoGrandeDeEjemplo.copy(idMedida = 2, slug = "otra", idRecipiente = 1)
 
-    private val base = Room
-        .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), DiaitaDatabase::class.java)
-        .setDriver(BundledSQLiteDriver())
-        .build()
+    private val base = crearBaseEnMemoria()
     private val dao = base.alimentosDao()
 
     @After
@@ -85,8 +76,34 @@ class AlimentosDaoTest {
         insertar(tazaDeEjemplo)
         insertar(medidaConTaza)
 
-        verificarRechazo(FK_ROTA) { ejecutar("DELETE FROM alimento WHERE id_alimento = 1") }
-        verificarRechazo(FK_ROTA) { ejecutar("DELETE FROM recipiente WHERE id_recipiente = 1") }
+        verificarRechazo(FK_ROTA) { base.ejecutar("DELETE FROM alimento WHERE id_alimento = 1") }
+        verificarRechazo(FK_ROTA) { base.ejecutar("DELETE FROM recipiente WHERE id_recipiente = 1") }
+    }
+
+    @Test
+    fun `guarda rangos cerrados y abiertos`() {
+        val abierto = rangoDeEjemplo.copy(idRangoTamano = 2, pesoMinG = 62.0, pesoMaxG = null)
+        insertar(huevoDeEjemplo)
+
+        insertar(rangoDeEjemplo)
+        insertar(abierto)
+
+        assertEquals(listOf(rangoDeEjemplo, abierto), runBlocking { dao.leerRangos() })
+    }
+
+    @Test
+    fun `rechaza un rango de un alimento que no existe`() {
+        verificarRechazo(FK_ROTA) { insertar(rangoDeEjemplo.copy(idAlimento = ID_INEXISTENTE)) }
+    }
+
+    @Test
+    fun `borrar un alimento borra sus rangos`() {
+        insertar(huevoDeEjemplo)
+        insertar(rangoDeEjemplo)
+
+        base.ejecutar("DELETE FROM alimento WHERE id_alimento = 1")
+
+        assertEquals(emptyList<RangoTamano>(), runBlocking { dao.leerRangos() })
     }
 
     private fun insertar(alimento: Alimento) = runBlocking { dao.insertarAlimentos(listOf(alimento)) }
@@ -95,11 +112,5 @@ class AlimentosDaoTest {
 
     private fun insertar(medida: Medida) = runBlocking { dao.insertarMedidas(listOf(medida)) }
 
-    private fun ejecutar(sql: String) = runBlocking { base.useWriterConnection { it.execSQL(sql) } }
-
-    private fun verificarRechazo(mensaje: String, accion: () -> Unit) {
-        val error = assertThrows(SQLiteException::class.java) { accion() }
-
-        assertTrue("el error fue: ${error.message}", error.message.orEmpty().contains(mensaje))
-    }
+    private fun insertar(rango: RangoTamano) = runBlocking { dao.insertarRangos(listOf(rango)) }
 }

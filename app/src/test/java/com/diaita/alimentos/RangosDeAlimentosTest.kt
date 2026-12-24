@@ -48,6 +48,33 @@ class RangosDeAlimentosTest {
         assertEquals(1.0, huevoGrandeDeEjemplo.copy(factorComestible = 1.0).factorComestible, 0.0)
     }
 
+    @Test
+    fun `los pesos de un rango tienen que ser mayores que 0`() {
+        verificarRechazo("peso_min_g tiene que ser mayor que 0: 0.0") { rangoDeEjemplo.copy(pesoMinG = 0.0) }
+        verificarRechazo("peso_max_g tiene que ser mayor que 0: 0.0") { rangoDeEjemplo.copy(pesoMaxG = 0.0) }
+    }
+
+    @Test
+    fun `el mínimo de un rango no puede pasar al máximo`() {
+        verificarRechazo("peso_min_g no puede ser mayor que peso_max_g: 63.0 y 62.0") {
+            rangoDeEjemplo.copy(pesoMinG = 63.0)
+        }
+    }
+
+    @Test
+    fun `un rango sin ningún peso no es válido`() {
+        verificarRechazo("el rango necesita peso_min_g o peso_max_g") {
+            rangoDeEjemplo.copy(pesoMinG = null, pesoMaxG = null)
+        }
+    }
+
+    @Test
+    fun `la cantidad de una medida en un plato tiene que ser mayor que 0`() {
+        verificarRechazo("cantidad tiene que ser mayor que 0: 0.0") {
+            PlatoMedida(idPlato = 1, idMedida = 1, cantidad = 0.0)
+        }
+    }
+
     private fun verificarRechazo(mensaje: String, crear: () -> Unit) {
         val error = assertThrows(IllegalArgumentException::class.java) { crear() }
 

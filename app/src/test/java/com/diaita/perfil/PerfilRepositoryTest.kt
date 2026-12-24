@@ -1,8 +1,6 @@
 package com.diaita.perfil
 
-import androidx.room.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.diaita.base.DiaitaDatabase
+import com.diaita.base.crearBaseEnMemoria
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -12,7 +10,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 // Robolectric simula Android en la PC; la base es real, en memoria.
 @RunWith(RobolectricTestRunner::class)
@@ -25,10 +22,7 @@ class PerfilRepositoryTest {
         trabajo = Trabajo.EN_MOVIMIENTO,
     )
 
-    private val base = Room
-        .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), DiaitaDatabase::class.java)
-        .setDriver(BundledSQLiteDriver())
-        .build()
+    private val base = crearBaseEnMemoria()
     private val repository = PerfilRepository(base.perfilDao())
 
     @After

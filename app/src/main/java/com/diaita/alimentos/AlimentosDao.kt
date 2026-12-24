@@ -4,11 +4,17 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 
-/** Las consultas de las tablas de comida. */
+/** Las consultas del catálogo: qué alimentos hay y cómo se miden. */
 @Dao
 interface AlimentosDao {
     @Insert
     suspend fun insertarAlimentos(alimentos: List<Alimento>)
+
+    @Insert
+    suspend fun insertarRangos(rangos: List<RangoTamano>)
+
+    @Query("SELECT * FROM rango_tamano ORDER BY id_rango_tamano")
+    suspend fun leerRangos(): List<RangoTamano>
 
     @Insert
     suspend fun insertarRecipientes(recipientes: List<Recipiente>)
