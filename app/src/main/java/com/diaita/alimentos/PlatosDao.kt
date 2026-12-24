@@ -24,4 +24,8 @@ interface PlatosDao {
 
     @Query("SELECT * FROM plato_momento ORDER BY id_plato, momento")
     suspend fun leerMomentos(): List<PlatoMomento>
+
+    /** `null` si el plato no tiene medidas. */
+    @Query("SELECT * FROM v_plato_nutricion WHERE id_plato = :idPlato")
+    suspend fun leerNutricion(idPlato: Int): PlatoNutricion?
 }
