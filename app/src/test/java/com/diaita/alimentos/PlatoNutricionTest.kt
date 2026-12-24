@@ -14,26 +14,6 @@ private const val UN_DECIMAL = 0.05
 /** Los valores esperados son los de `vista_plato_calculado.csv`, a un decimal. */
 @RunWith(RobolectricTestRunner::class)
 class PlatoNutricionTest {
-    private val clara = huevoDeEjemplo.copy(
-        idAlimento = 2,
-        slug = "clara-huevo",
-        caloriasKcal = 52.0,
-        proteinasG = 10.7,
-        grasasG = 0.0,
-        carbohidratosDisponiblesG = 2.36,
-        azucaresG = null,
-        fibraG = 0.0,
-    )
-    private val banana = huevoDeEjemplo.copy(
-        idAlimento = 5,
-        slug = "banana",
-        caloriasKcal = 89.0,
-        proteinasG = 1.09,
-        grasasG = 0.33,
-        carbohidratosDisponiblesG = 20.24,
-        azucaresG = 12.23,
-        fibraG = 2.6,
-    )
     private val avena = huevoDeEjemplo.copy(
         idAlimento = 6,
         slug = "avena",
@@ -43,20 +23,6 @@ class PlatoNutricionTest {
         carbohidratosDisponiblesG = 56.67,
         azucaresG = 1.0,
         fibraG = 11.0,
-    )
-
-    private val claraGrande = huevoGrandeDeEjemplo.copy(
-        idMedida = 3,
-        slug = "clara-grande",
-        idAlimento = 2,
-        factorComestible = 0.58,
-    )
-    private val bananaConCascara = huevoGrandeDeEjemplo.copy(
-        idMedida = 8,
-        slug = "banana-con-cascara",
-        idAlimento = 5,
-        cantidad = 172.0,
-        factorComestible = 0.64,
     )
     private val tazaDeAvena = huevoGrandeDeEjemplo.copy(
         idMedida = 12,
@@ -82,7 +48,7 @@ class PlatoNutricionTest {
     @Test
     fun `panqueque con banana, con los azúcares de la clara pendientes`() {
         cargarCatalogo()
-        armarPlato(huevoGrandeDeEjemplo to 2.0, claraGrande to 2.0, bananaConCascara to 1.0)
+        armarPlato(huevoGrandeDeEjemplo to 2.0, claraGrandeDeEjemplo to 2.0, bananaConCascaraDeEjemplo to 1.0)
 
         verificarNutricion(343.7, Nutrientes(347.6, 28.8, 13.8, 25.5, 14.0, 2.9))
     }
@@ -90,7 +56,7 @@ class PlatoNutricionTest {
     @Test
     fun `panqueque Quaker, con media taza de avena`() {
         cargarCatalogo()
-        armarPlato(huevoGrandeDeEjemplo to 2.0, tazaDeAvena to 0.5, bananaConCascara to 1.0)
+        armarPlato(huevoGrandeDeEjemplo to 2.0, tazaDeAvena to 0.5, bananaConCascaraDeEjemplo to 1.0)
 
         verificarNutricion(290.9, Nutrientes(439.3, 24.1, 17.0, 46.0, 14.4, 7.3))
     }
@@ -98,7 +64,7 @@ class PlatoNutricionTest {
     @Test
     fun `un nutriente pendiente en todo el plato queda en null, no en 0`() {
         cargarCatalogo()
-        armarPlato(claraGrande to 2.0)
+        armarPlato(claraGrandeDeEjemplo to 2.0)
 
         assertNull(leerNutricion()?.nutrientes?.azucaresG)
     }
@@ -130,8 +96,8 @@ class PlatoNutricionTest {
     }
 
     private fun cargarCatalogo() = cargar(
-        listOf(huevoDeEjemplo, clara, banana, avena),
-        listOf(huevoGrandeDeEjemplo, claraGrande, bananaConCascara, tazaDeAvena),
+        listOf(huevoDeEjemplo, claraDeEjemplo, bananaDeEjemplo, avena),
+        listOf(huevoGrandeDeEjemplo, claraGrandeDeEjemplo, bananaConCascaraDeEjemplo, tazaDeAvena),
     )
 
     private fun cargar(alimentos: List<Alimento>, medidas: List<Medida>) = runBlocking {

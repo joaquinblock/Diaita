@@ -125,9 +125,10 @@ erDiagram
 ```mermaid
 flowchart LR
     A["alimento<br/>kcal c/100"] --> M["medida<br/>cantidad × factor_comestible"]
-    M --> PM["plato_medida<br/>× cantidad"]
+    M --> VM["v_medida_nutricion<br/>lo que aporta una medida"]
+    VM --> PM["plato_medida<br/>× cantidad"]
     PM --> VP["v_plato_nutricion<br/>suma del plato"]
-    M --> RM["registro_medida<br/>× cantidad"]
+    VM --> RM["registro_medida<br/>× cantidad"]
     RM --> VR["v_registro_nutricion<br/>suma del registro"]
     VR --> VD["v_dia_nutricion<br/>suma de los registros de la fecha"]
 ```

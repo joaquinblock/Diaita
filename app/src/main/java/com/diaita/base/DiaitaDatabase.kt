@@ -6,6 +6,7 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.diaita.alimentos.Alimento
 import com.diaita.alimentos.AlimentosDao
+import com.diaita.alimentos.DiaNutricion
 import com.diaita.alimentos.Medida
 import com.diaita.alimentos.MedidaNutricion
 import com.diaita.alimentos.Plato
@@ -17,6 +18,7 @@ import com.diaita.alimentos.RangoTamano
 import com.diaita.alimentos.Recipiente
 import com.diaita.alimentos.Registro
 import com.diaita.alimentos.RegistroMedida
+import com.diaita.alimentos.RegistroNutricion
 import com.diaita.alimentos.RegistrosDao
 import com.diaita.perfil.Perfil
 import com.diaita.perfil.PerfilDao
@@ -36,7 +38,12 @@ import java.time.LocalDate
         Registro::class,
         RegistroMedida::class,
     ],
-    views = [MedidaNutricion::class, PlatoNutricion::class],
+    views = [
+        MedidaNutricion::class,
+        PlatoNutricion::class,
+        RegistroNutricion::class,
+        DiaNutricion::class,
+    ],
     version = 1,
     exportSchema = false,
 )

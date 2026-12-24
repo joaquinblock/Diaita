@@ -52,3 +52,40 @@ val huevoGrandeDeEjemplo = Medida(
     factorComestible = 0.88,
     verificada = true,
 )
+
+val claraDeEjemplo = huevoDeEjemplo.copy(
+    idAlimento = 2,
+    slug = "clara-huevo",
+    caloriasKcal = 52.0,
+    proteinasG = 10.7,
+    grasasG = 0.0,
+    carbohidratosDisponiblesG = 2.36,
+    azucaresG = null,
+    fibraG = 0.0,
+)
+
+val claraGrandeDeEjemplo = huevoGrandeDeEjemplo.copy(
+    idMedida = 3,
+    slug = "clara-grande",
+    idAlimento = 2,
+    factorComestible = 0.58,
+)
+
+val bananaDeEjemplo = huevoDeEjemplo.copy(
+    idAlimento = 5,
+    slug = "banana",
+    caloriasKcal = 89.0,
+    proteinasG = 1.09,
+    grasasG = 0.33,
+    carbohidratosDisponiblesG = 20.24,
+    azucaresG = 12.23,
+    fibraG = 2.6,
+)
+
+val bananaConCascaraDeEjemplo = huevoGrandeDeEjemplo.copy(
+    idMedida = 8,
+    slug = "banana-con-cascara",
+    idAlimento = 5,
+    cantidad = 172.0,
+    factorComestible = 0.64,
+)
