@@ -11,6 +11,10 @@ enum class Sexo { HOMBRE, MUJER }
 /** Qué tan exigente es el trabajo: define el gasto de un día sin entrenar. */
 enum class Trabajo { SENTADO, DE_PIE, EN_MOVIMIENTO, PESADO }
 
+// Públicos: los usan el Repository, al guardar, y el formulario, al escribir.
+val EDADES_VALIDAS = 18..100
+val ALTURAS_VALIDAS_CM = 100..250
+
 private const val ID_UNICO = 1
 
 /** No tiene el peso: cambia seguido y sale de los pesajes (ADR 0007). */
