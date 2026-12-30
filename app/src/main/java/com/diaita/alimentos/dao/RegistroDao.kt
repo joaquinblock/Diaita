@@ -6,23 +6,15 @@ import androidx.room.Query
 import com.diaita.alimentos.dbviews.DiaNutricion
 import com.diaita.alimentos.dbviews.RegistroNutricion
 import com.diaita.alimentos.model.Registro
-import com.diaita.alimentos.model.RegistroMedida
 import java.time.LocalDate
 
-/** Las consultas de lo que se comió. */
 @Dao
-interface RegistrosDao {
+interface RegistroDao {
     @Insert
-    suspend fun insertarRegistros(registros: List<Registro>)
-
-    @Insert
-    suspend fun insertarMedidas(medidas: List<RegistroMedida>)
+    suspend fun insertar(registros: List<Registro>)
 
     @Query("SELECT * FROM registro ORDER BY id_registro")
-    suspend fun leerRegistros(): List<Registro>
-
-    @Query("SELECT * FROM registro_medida ORDER BY id_registro, id_medida")
-    suspend fun leerMedidas(): List<RegistroMedida>
+    suspend fun leer(): List<Registro>
 
     /** `null` si el registro no tiene medidas. */
     @Query("SELECT * FROM v_registro_nutricion WHERE id_registro = :idRegistro")

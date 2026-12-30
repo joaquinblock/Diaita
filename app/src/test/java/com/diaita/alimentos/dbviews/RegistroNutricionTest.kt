@@ -53,12 +53,11 @@ class RegistroNutricionTest {
     )
 
     private val base = crearBaseEnMemoria()
-    private val dao = base.registrosDao()
 
     @Before
     fun cargarCatalogo() = runBlocking {
-        base.alimentosDao().insertarAlimentos(listOf(huevoDeEjemplo, claraDeEjemplo, bananaDeEjemplo, leche))
-        base.alimentosDao().insertarMedidas(
+        base.alimentoDao().insertar(listOf(huevoDeEjemplo, claraDeEjemplo, bananaDeEjemplo, leche))
+        base.medidaDao().insertar(
             listOf(huevoGrandeDeEjemplo, claraGrandeDeEjemplo, bananaConCascaraDeEjemplo, tazaDeLeche),
         )
     }
@@ -95,8 +94,8 @@ class RegistroNutricionTest {
     @Test
     fun `cambiar el plato no cambia lo que ya se comió`() {
         runBlocking {
-            base.platosDao().insertarPlatos(listOf(panquequeDeEjemplo))
-            base.platosDao().insertarMedidas(listOf(PlatoMedida(idPlato = 1, idMedida = 1, cantidad = 1.0)))
+            base.platoDao().insertar(listOf(panquequeDeEjemplo))
+            base.platoMedidaDao().insertar(listOf(PlatoMedida(idPlato = 1, idMedida = 1, cantidad = 1.0)))
         }
         anotar(1, hoy, huevoGrandeDeEjemplo to 1.0, idPlato = 1)
 
@@ -126,13 +125,15 @@ class RegistroNutricionTest {
         vararg partes: Pair<Medida, Double>,
         idPlato: Int? = null,
     ) = runBlocking {
-        dao.insertarRegistros(listOf(Registro(idRegistro, fecha, Momento.DESAYUNO, idPlato)))
-        dao.insertarMedidas(partes.map { (medida, cantidad) -> RegistroMedida(idRegistro, medida.idMedida, cantidad) })
+        base.registroDao().insertar(listOf(Registro(idRegistro, fecha, Momento.DESAYUNO, idPlato)))
+        base.registroMedidaDao().insertar(
+            partes.map { (medida, cantidad) -> RegistroMedida(idRegistro, medida.idMedida, cantidad) },
+        )
     }
 
-    private fun leerRegistro(idRegistro: Int) = runBlocking { dao.leerNutricion(idRegistro)?.nutrientes }
+    private fun leerRegistro(idRegistro: Int) = runBlocking { base.registroDao().leerNutricion(idRegistro)?.nutrientes }
 
-    private fun leerDia(fecha: LocalDate) = runBlocking { dao.leerNutricionDelDia(fecha)?.nutrientes }
+    private fun leerDia(fecha: LocalDate) = runBlocking { base.registroDao().leerNutricionDelDia(fecha)?.nutrientes }
 
     private fun verificarCaloriasDelDia(esperadas: Double, fecha: LocalDate) =
         assertEquals(esperadas, checkNotNull(leerDia(fecha)?.caloriasKcal), UN_DECIMAL)

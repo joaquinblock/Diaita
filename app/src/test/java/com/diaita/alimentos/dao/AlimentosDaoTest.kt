@@ -30,7 +30,6 @@ class AlimentosDaoTest {
     private val medidaConTaza = huevoGrandeDeEjemplo.copy(idMedida = 2, slug = "otra", idRecipiente = 1)
 
     private val base = crearBaseEnMemoria()
-    private val dao = base.alimentosDao()
 
     @After
     fun cerrarBase() = base.close()
@@ -42,9 +41,9 @@ class AlimentosDaoTest {
         insertar(huevoGrandeDeEjemplo)
         insertar(medidaConTaza)
 
-        assertEquals(listOf(huevoDeEjemplo), runBlocking { dao.leerAlimentos() })
-        assertEquals(listOf(tazaDeEjemplo), runBlocking { dao.leerRecipientes() })
-        assertEquals(listOf(huevoGrandeDeEjemplo, medidaConTaza), runBlocking { dao.leerMedidas() })
+        assertEquals(listOf(huevoDeEjemplo), runBlocking { base.alimentoDao().leer() })
+        assertEquals(listOf(tazaDeEjemplo), runBlocking { base.recipienteDao().leer() })
+        assertEquals(listOf(huevoGrandeDeEjemplo, medidaConTaza), runBlocking { base.medidaDao().leer() })
     }
 
     @Test
@@ -60,7 +59,7 @@ class AlimentosDaoTest {
 
         insertar(pendiente)
 
-        assertEquals(listOf(pendiente), runBlocking { dao.leerAlimentos() })
+        assertEquals(listOf(pendiente), runBlocking { base.alimentoDao().leer() })
     }
 
     @Test
@@ -100,7 +99,7 @@ class AlimentosDaoTest {
         insertar(rangoDeEjemplo)
         insertar(abierto)
 
-        assertEquals(listOf(rangoDeEjemplo, abierto), runBlocking { dao.leerRangos() })
+        assertEquals(listOf(rangoDeEjemplo, abierto), runBlocking { base.rangoTamanoDao().leer() })
     }
 
     @Test
@@ -115,14 +114,14 @@ class AlimentosDaoTest {
 
         base.ejecutar("DELETE FROM alimento WHERE id_alimento = 1")
 
-        assertEquals(emptyList<RangoTamano>(), runBlocking { dao.leerRangos() })
+        assertEquals(emptyList<RangoTamano>(), runBlocking { base.rangoTamanoDao().leer() })
     }
 
-    private fun insertar(alimento: Alimento) = runBlocking { dao.insertarAlimentos(listOf(alimento)) }
+    private fun insertar(alimento: Alimento) = runBlocking { base.alimentoDao().insertar(listOf(alimento)) }
 
-    private fun insertar(recipiente: Recipiente) = runBlocking { dao.insertarRecipientes(listOf(recipiente)) }
+    private fun insertar(recipiente: Recipiente) = runBlocking { base.recipienteDao().insertar(listOf(recipiente)) }
 
-    private fun insertar(medida: Medida) = runBlocking { dao.insertarMedidas(listOf(medida)) }
+    private fun insertar(medida: Medida) = runBlocking { base.medidaDao().insertar(listOf(medida)) }
 
-    private fun insertar(rango: RangoTamano) = runBlocking { dao.insertarRangos(listOf(rango)) }
+    private fun insertar(rango: RangoTamano) = runBlocking { base.rangoTamanoDao().insertar(listOf(rango)) }
 }

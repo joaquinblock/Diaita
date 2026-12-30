@@ -43,7 +43,6 @@ class PlatoNutricionTest {
     )
 
     private val base = crearBaseEnMemoria()
-    private val dao = base.platosDao()
 
     @After
     fun cerrarBase() = base.close()
@@ -112,17 +111,19 @@ class PlatoNutricionTest {
     )
 
     private fun cargar(alimentos: List<Alimento>, medidas: List<Medida>) = runBlocking {
-        base.alimentosDao().insertarAlimentos(alimentos)
-        base.alimentosDao().insertarMedidas(medidas)
+        base.alimentoDao().insertar(alimentos)
+        base.medidaDao().insertar(medidas)
     }
 
     private fun armarPlato(vararg partes: Pair<Medida, Double>) = runBlocking {
         val idPlato = panquequeDeEjemplo.idPlato
-        dao.insertarPlatos(listOf(panquequeDeEjemplo))
-        dao.insertarMedidas(partes.map { (medida, cantidad) -> PlatoMedida(idPlato, medida.idMedida, cantidad) })
+        base.platoDao().insertar(listOf(panquequeDeEjemplo))
+        base.platoMedidaDao().insertar(
+            partes.map { (medida, cantidad) -> PlatoMedida(idPlato, medida.idMedida, cantidad) },
+        )
     }
 
-    private fun leerNutricion() = runBlocking { dao.leerNutricion(panquequeDeEjemplo.idPlato) }
+    private fun leerNutricion() = runBlocking { base.platoDao().leerNutricion(panquequeDeEjemplo.idPlato) }
 
     private fun verificarNutricion(pesoNeto: Double, esperados: Nutrientes) {
         val nutricion = checkNotNull(leerNutricion())
