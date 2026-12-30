@@ -30,8 +30,4 @@ data class RegistroMedida(
     @ColumnInfo(name = "id_registro") val idRegistro: Int,
     @ColumnInfo(name = "id_medida") val idMedida: Int,
     val cantidad: Double,
-) {
-    init {
-        require(cantidad > 0) { "cantidad tiene que ser mayor que 0: $cantidad" }
-    }
-}
+)

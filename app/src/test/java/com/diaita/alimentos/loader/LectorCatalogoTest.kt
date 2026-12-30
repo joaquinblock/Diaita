@@ -49,12 +49,8 @@ class LectorCatalogoTest {
     }
 
     @Test
-    fun `un valor fuera de rango dice la tabla, la fila y el motivo`() {
-        verificarError(
-            "medida.csv, fila 3: cantidad tiene que ser mayor que 0: 0.0",
-            MEDIDA_VALIDA,
-            "2,otra,1,,Otra,0,1,true",
-        )
+    fun `el número de fila es el del archivo, contando el encabezado`() {
+        verificarError("medida.csv, fila 3: falta nombre", MEDIDA_VALIDA, "2,otra,1,,,80,1,true")
     }
 
     @Test

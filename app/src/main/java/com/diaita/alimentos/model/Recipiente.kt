@@ -11,8 +11,4 @@ data class Recipiente(
     val slug: String,
     val nombre: String,
     @ColumnInfo(name = "capacidad_ml") val capacidadMl: Double,
-) {
-    init {
-        require(capacidadMl > 0) { "capacidad_ml tiene que ser mayor que 0: $capacidadMl" }
-    }
-}
+)

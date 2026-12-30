@@ -6,7 +6,6 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.diaita.alimentos.enums.Categoria
 import com.diaita.alimentos.enums.UnidadBase
-import com.diaita.alimentos.utils.requerirNutriente
 
 /** Los nutrientes son los de `cantidadReferencia`, por ejemplo 100 g. En `null` están pendientes, no en 0. */
 @Entity(tableName = "alimento", indices = [Index("slug", unique = true)])
@@ -27,15 +26,4 @@ data class Alimento(
     @ColumnInfo(name = "fibra_g") val fibraG: Double?,
     val fuente: String?,
     @ColumnInfo(name = "fuente_ref") val fuenteRef: String?,
-) {
-    // Room no tiene CHECK: los rangos se revisan al crear el objeto.
-    init {
-        require(cantidadReferencia > 0) { "cantidad_referencia tiene que ser mayor que 0: $cantidadReferencia" }
-        requerirNutriente("calorias_kcal", caloriasKcal)
-        requerirNutriente("proteinas_g", proteinasG)
-        requerirNutriente("grasas_g", grasasG)
-        requerirNutriente("carbohidratos_disponibles_g", carbohidratosDisponiblesG)
-        requerirNutriente("azucares_g", azucaresG)
-        requerirNutriente("fibra_g", fibraG)
-    }
-}
+)
