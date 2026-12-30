@@ -21,6 +21,27 @@ Desde Git Bash, cada comando lleva adelante `JAVA_HOME="/c/Program Files/Android
 - `./gradlew lintDebug`: Android Lint.
 - `./gradlew installDebug`: instala la app en el emulador o el celular conectado.
 
+## Arquitectura
+
+MVVM en tres capas: **View** (Compose y ViewModel) → **Domain** (UseCase, solo si hace falta) → **Data** (Repository y DataSource).
+
+- **View:** pantallas en Jetpack Compose. El ViewModel expone el estado con Flow y no conoce Room ni Health Connect.
+- **Domain:** un UseCase (el "service") solo cuando hay que juntar varios Repository. Ejemplo: el gasto del día necesita perfil y peso. Si no, el ViewModel usa el Repository directo. Los cálculos son funciones puras.
+- **Data:** Repository hay siempre. Lo que cambia es si debajo hay DataSource:
+  - **Una sola fuente:** el Repository usa el DAO directo, como `PerfilRepository`.
+  - **Más de una fuente:** una clase DataSource por fuente, y el Repository las coordina. Ejemplo, el peso: `HealthConnectDataSource` y `RoomDataSource`.
+- **Inyección de dependencias:** Hilt.
+
+### Errores
+
+- Repository, DataSource y UseCase devuelven `AppResult`: `Success(data)` o `Error(code)`. No lanzan excepciones propias.
+- `AppErrorCode` es un solo enum para toda la app, y suma un código recién cuando se usa. No hay uno por librería: el ViewModel se enteraría de qué hay abajo.
+- El `try/catch` va en la clase que usa la librería. Atrapa la excepción concreta (`SQLiteException`), la loguea completa con `Log.e` y devuelve el código.
+- Si un método `suspend` atrapa algo más genérico, como `Exception`, antes relanza `CancellationException`: tragarla rompe la cancelación de las corrutinas.
+- Que un dato no exista todavía no es un error: es `Success(null)`.
+- El texto que ve el usuario lo elige la View según el código.
+- El Repository valida antes de guardar, con cada código a la vista: `if (perfil.alturaCm !in ALTURAS_VALIDAS_CM) return AppResult.Error(AppErrorCode.ALTURA_INVALIDA)`. Los rangos van en el archivo de la entidad, porque el formulario usa los mismos para avisar al escribir.
+
 ## Comentarios
 
 - En este repo, los comentarios de código (`//`, KDoc y `--` en SQL) van **en español**, como excepción a la skill `docs`, que pide inglés.
