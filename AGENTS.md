@@ -32,6 +32,28 @@ MVVM en tres capas: **View** (Compose y ViewModel) → **Domain** (UseCase, solo
   - **Más de una fuente:** una clase DataSource por fuente, y el Repository las coordina. Ejemplo, el peso: `HealthConnectDataSource` y `RoomDataSource`.
 - **Inyección de dependencias:** Hilt.
 
+### Carpetas
+
+Por funcionalidad (`alimentos/`, `perfil/`, `gasto/`), y adentro por capa. Los tests copian la misma estructura.
+
+| Carpeta | Qué va |
+|---|---|
+| `model/` | Entidades de Room y clases de dominio, sin funciones, enums ni constantes sueltas |
+| `enums/` | Todos los enums, uno por archivo |
+| `constants/` | Rangos válidos, coeficientes y textos fijos: `PerfilConstants.kt`, `BasalConstants.kt` |
+| `dao/` | Las consultas de Room |
+| `dbviews/` | Las vistas de la base (`@DatabaseView`). No son las pantallas |
+| `loader/` | Lectura y carga de los CSV |
+| `repository/` | Los Repository |
+| `domain/usecases/` | Los UseCase, que juntan varios Repository |
+| `domain/helpers/` | Funciones puras con los cálculos, como `calcularBasal` y `calcularEdad`. No usan ningún Repository |
+| `utils/` | Formato y ayudas técnicas, como `formatearKcal` |
+
+- **Una clase por archivo, y el archivo se llama igual que ella.** `PlatoMedida` va en `PlatoMedida.kt`, no adentro de `Plato.kt`.
+- Queda `private` en su archivo solo el detalle técnico que nadie más usa, como el `TAG` de los logs o el formato del CSV.
+- Una carpeta se crea recién cuando tiene algo adentro.
+- Lo que usa toda la app va en `base/`: `database/`, `enums/` y `error/`.
+
 ### Errores
 
 - Repository, DataSource y UseCase devuelven `AppResult`: `Success(data)` o `Error(code)`. No lanzan excepciones propias.
@@ -40,7 +62,7 @@ MVVM en tres capas: **View** (Compose y ViewModel) → **Domain** (UseCase, solo
 - Si un método `suspend` atrapa algo más genérico, como `Exception`, antes relanza `CancellationException`: tragarla rompe la cancelación de las corrutinas.
 - Que un dato no exista todavía no es un error: es `Success(null)`.
 - El texto que ve el usuario lo elige la View según el código.
-- El Repository valida antes de guardar, con cada código a la vista: `if (perfil.alturaCm !in ALTURAS_VALIDAS_CM) return AppResult.Error(AppErrorCode.ALTURA_INVALIDA)`. Los rangos van en el archivo de la entidad, porque el formulario usa los mismos para avisar al escribir.
+- El Repository valida antes de guardar, con cada código a la vista: `if (perfil.alturaCm !in ALTURAS_VALIDAS_CM) return AppResult.Error(AppErrorCode.ALTURA_INVALIDA)`. Los rangos van en `constants/`, porque el formulario usa los mismos para avisar al escribir.
 
 ## Comentarios
 
