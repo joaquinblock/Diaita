@@ -1,6 +1,6 @@
 ---
 paths:
-  - app/src/main/java/com/diaita/alimentos/*Nutricion.kt
+  - app/src/main/java/com/diaita/alimentos/dbviews/*.kt
 ---
 
 # Vistas de nutrición
