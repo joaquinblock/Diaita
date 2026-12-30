@@ -32,13 +32,12 @@ class RegistrosDaoTest {
     private val dosHuevos = RegistroMedida(idRegistro = 1, idMedida = 1, cantidad = 2.0)
 
     private val base = crearBaseEnMemoria()
-    private val dao = base.registrosDao()
 
     @Before
     fun cargarHuevoYPanqueque() = runBlocking {
-        base.alimentosDao().insertarAlimentos(listOf(huevoDeEjemplo))
-        base.alimentosDao().insertarMedidas(listOf(huevoGrandeDeEjemplo))
-        base.platosDao().insertarPlatos(listOf(panquequeDeEjemplo))
+        base.alimentoDao().insertar(listOf(huevoDeEjemplo))
+        base.medidaDao().insertar(listOf(huevoGrandeDeEjemplo))
+        base.platoDao().insertar(listOf(panquequeDeEjemplo))
     }
 
     @After
@@ -112,11 +111,11 @@ class RegistrosDaoTest {
         verificarRechazo(FK_ROTA) { insertar(dosHuevos.copy(idMedida = ID_INEXISTENTE)) }
     }
 
-    private fun insertar(registro: Registro) = runBlocking { dao.insertarRegistros(listOf(registro)) }
+    private fun insertar(registro: Registro) = runBlocking { base.registroDao().insertar(listOf(registro)) }
 
-    private fun insertar(medida: RegistroMedida) = runBlocking { dao.insertarMedidas(listOf(medida)) }
+    private fun insertar(medida: RegistroMedida) = runBlocking { base.registroMedidaDao().insertar(listOf(medida)) }
 
-    private fun leerRegistros() = runBlocking { dao.leerRegistros() }
+    private fun leerRegistros() = runBlocking { base.registroDao().leer() }
 
-    private fun leerMedidas() = runBlocking { dao.leerMedidas() }
+    private fun leerMedidas() = runBlocking { base.registroMedidaDao().leer() }
 }

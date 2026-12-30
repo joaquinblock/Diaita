@@ -27,13 +27,12 @@ class PlatosDaoTest {
     private val enLaMerienda = PlatoMomento(idPlato = 1, momento = Momento.MERIENDA)
 
     private val base = crearBaseEnMemoria()
-    private val dao = base.platosDao()
 
     @Before
     fun cargarHuevoYPanqueque() = runBlocking {
-        base.alimentosDao().insertarAlimentos(listOf(huevoDeEjemplo))
-        base.alimentosDao().insertarMedidas(listOf(huevoGrandeDeEjemplo))
-        dao.insertarPlatos(listOf(panquequeDeEjemplo))
+        base.alimentoDao().insertar(listOf(huevoDeEjemplo))
+        base.medidaDao().insertar(listOf(huevoGrandeDeEjemplo))
+        base.platoDao().insertar(listOf(panquequeDeEjemplo))
     }
 
     @After
@@ -45,7 +44,7 @@ class PlatosDaoTest {
         insertar(enElDesayuno)
         insertar(enLaMerienda)
 
-        assertEquals(listOf(panquequeDeEjemplo), runBlocking { dao.leerPlatos() })
+        assertEquals(listOf(panquequeDeEjemplo), runBlocking { base.platoDao().leer() })
         assertEquals(listOf(dosHuevos), leerMedidas())
         assertEquals(listOf(enElDesayuno, enLaMerienda), leerMomentos())
     }
@@ -53,7 +52,7 @@ class PlatosDaoTest {
     @Test
     fun `rechaza un slug repetido`() {
         verificarRechazo("UNIQUE constraint failed: plato.slug") {
-            runBlocking { dao.insertarPlatos(listOf(panquequeDeEjemplo.copy(idPlato = 2))) }
+            runBlocking { base.platoDao().insertar(listOf(panquequeDeEjemplo.copy(idPlato = 2))) }
         }
     }
 
@@ -100,11 +99,11 @@ class PlatosDaoTest {
         verificarRechazo(FK_ROTA) { base.ejecutar("DELETE FROM medida WHERE id_medida = 1") }
     }
 
-    private fun insertar(medida: PlatoMedida) = runBlocking { dao.insertarMedidas(listOf(medida)) }
+    private fun insertar(medida: PlatoMedida) = runBlocking { base.platoMedidaDao().insertar(listOf(medida)) }
 
-    private fun insertar(momento: PlatoMomento) = runBlocking { dao.insertarMomentos(listOf(momento)) }
+    private fun insertar(momento: PlatoMomento) = runBlocking { base.platoMomentoDao().insertar(listOf(momento)) }
 
-    private fun leerMedidas() = runBlocking { dao.leerMedidas() }
+    private fun leerMedidas() = runBlocking { base.platoMedidaDao().leer() }
 
-    private fun leerMomentos() = runBlocking { dao.leerMomentos() }
+    private fun leerMomentos() = runBlocking { base.platoMomentoDao().leer() }
 }

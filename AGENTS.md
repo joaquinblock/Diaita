@@ -30,6 +30,7 @@ MVVM en tres capas: **View** (Compose y ViewModel) → **Domain** (UseCase, solo
 - **Data:** Repository hay siempre. Lo que cambia es si debajo hay DataSource:
   - **Una sola fuente:** el Repository usa el DAO directo, como `PerfilRepository`.
   - **Más de una fuente:** una clase DataSource por fuente, y el Repository las coordina. Ejemplo, el peso: `HealthConnectDataSource` y `RoomDataSource`.
+  - **Una tabla, un DAO y un Repository.** Cada uno escribe solo en su tabla; si hay que escribir en varias, lo coordina un UseCase.
 - **Inyección de dependencias:** Hilt.
 
 ### Carpetas
@@ -62,6 +63,7 @@ Por funcionalidad (`alimentos/`, `perfil/`, `gasto/`), y adentro por capa. Los t
 - Si un método `suspend` atrapa algo más genérico, como `Exception`, antes relanza `CancellationException`: tragarla rompe la cancelación de las corrutinas.
 - Que un dato no exista todavía no es un error: es `Success(null)`.
 - El texto que ve el usuario lo elige la View según el código.
+- Las entidades no validan: nada de `init` con `require`. Room también las crea al leer, y un dato malo haría saltar una excepción en plena lectura.
 - El Repository valida antes de guardar, con cada código a la vista: `if (perfil.alturaCm !in ALTURAS_VALIDAS_CM) return AppResult.Error(AppErrorCode.ALTURA_INVALIDA)`. Los rangos van en `constants/`, porque el formulario usa los mismos para avisar al escribir.
 
 ## Comentarios

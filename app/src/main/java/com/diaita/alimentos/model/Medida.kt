@@ -38,11 +38,4 @@ data class Medida(
     // La parte que se come de lo que se pesa: 1 si ya es neto.
     @ColumnInfo(name = "factor_comestible") val factorComestible: Double,
     val verificada: Boolean,
-) {
-    init {
-        require(cantidad > 0) { "cantidad tiene que ser mayor que 0: $cantidad" }
-        require(factorComestible > 0 && factorComestible <= 1) {
-            "factor_comestible tiene que ser mayor que 0 y hasta 1: $factorComestible"
-        }
-    }
-}
+)

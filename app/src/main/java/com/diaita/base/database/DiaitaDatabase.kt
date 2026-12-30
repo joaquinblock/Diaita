@@ -3,9 +3,15 @@ package com.diaita.base.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.diaita.alimentos.dao.AlimentosDao
-import com.diaita.alimentos.dao.PlatosDao
-import com.diaita.alimentos.dao.RegistrosDao
+import com.diaita.alimentos.dao.AlimentoDao
+import com.diaita.alimentos.dao.MedidaDao
+import com.diaita.alimentos.dao.PlatoDao
+import com.diaita.alimentos.dao.PlatoMedidaDao
+import com.diaita.alimentos.dao.PlatoMomentoDao
+import com.diaita.alimentos.dao.RangoTamanoDao
+import com.diaita.alimentos.dao.RecipienteDao
+import com.diaita.alimentos.dao.RegistroDao
+import com.diaita.alimentos.dao.RegistroMedidaDao
 import com.diaita.alimentos.dbviews.DiaNutricion
 import com.diaita.alimentos.dbviews.MedidaNutricion
 import com.diaita.alimentos.dbviews.PlatoNutricion
@@ -49,9 +55,21 @@ import com.diaita.perfil.model.Perfil
 abstract class DiaitaDatabase : RoomDatabase() {
     abstract fun perfilDao(): PerfilDao
 
-    abstract fun alimentosDao(): AlimentosDao
+    abstract fun alimentoDao(): AlimentoDao
 
-    abstract fun platosDao(): PlatosDao
+    abstract fun recipienteDao(): RecipienteDao
 
-    abstract fun registrosDao(): RegistrosDao
+    abstract fun medidaDao(): MedidaDao
+
+    abstract fun rangoTamanoDao(): RangoTamanoDao
+
+    abstract fun platoDao(): PlatoDao
+
+    abstract fun platoMedidaDao(): PlatoMedidaDao
+
+    abstract fun platoMomentoDao(): PlatoMomentoDao
+
+    abstract fun registroDao(): RegistroDao
+
+    abstract fun registroMedidaDao(): RegistroMedidaDao
 }

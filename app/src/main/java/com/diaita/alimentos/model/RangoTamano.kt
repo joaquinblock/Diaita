@@ -28,13 +28,4 @@ data class RangoTamano(
     @ColumnInfo(name = "peso_min_g") val pesoMinG: Double?,
     @ColumnInfo(name = "peso_max_g") val pesoMaxG: Double?,
     val fuente: String?,
-) {
-    init {
-        require(pesoMinG != null || pesoMaxG != null) { "el rango necesita peso_min_g o peso_max_g" }
-        require(pesoMinG == null || pesoMinG > 0) { "peso_min_g tiene que ser mayor que 0: $pesoMinG" }
-        require(pesoMaxG == null || pesoMaxG > 0) { "peso_max_g tiene que ser mayor que 0: $pesoMaxG" }
-        require(pesoMinG == null || pesoMaxG == null || pesoMinG <= pesoMaxG) {
-            "peso_min_g no puede ser mayor que peso_max_g: $pesoMinG y $pesoMaxG"
-        }
-    }
-}
+)
