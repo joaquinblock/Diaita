@@ -27,7 +27,7 @@ class PlatoRepositoryTest {
     }
 
     @Test
-    fun `la nutrición de un plato sin medidas es éxito con null`() {
+    fun `la nutricion de un plato sin medidas es exito con null`() {
         guardarPanqueque()
 
         val nutricion = runBlocking { repository.leerNutricion(panquequeDeEjemplo.idPlato) }

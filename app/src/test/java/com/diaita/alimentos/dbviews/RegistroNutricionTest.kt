@@ -66,7 +66,7 @@ class RegistroNutricionTest {
     fun cerrarBase() = base.close()
 
     @Test
-    fun `el panqueque con banana y una taza de leche suman 503 kcal, en el registro y en el día`() {
+    fun `el panqueque con banana y una taza de leche suman 503 kcal, en el registro y en el dia`() {
         anotar(
             1,
             hoy,
@@ -81,7 +81,7 @@ class RegistroNutricionTest {
     }
 
     @Test
-    fun `el día suma sus registros y no los de otra fecha`() {
+    fun `el dia suma sus registros y no los de otra fecha`() {
         val ayer = hoy.minusDays(1)
         anotar(1, hoy, huevoGrandeDeEjemplo to 1.0)
         anotar(2, hoy, huevoGrandeDeEjemplo to 1.0)
@@ -92,7 +92,7 @@ class RegistroNutricionTest {
     }
 
     @Test
-    fun `cambiar el plato no cambia lo que ya se comió`() {
+    fun `cambiar el plato no cambia lo que ya se comio`() {
         runBlocking {
             base.platoDao().insertar(listOf(panquequeDeEjemplo))
             base.platoMedidaDao().insertar(listOf(PlatoMedida(idPlato = 1, idMedida = 1, cantidad = 1.0)))
@@ -105,7 +105,7 @@ class RegistroNutricionTest {
     }
 
     @Test
-    fun `un nutriente pendiente en todo el registro queda en null, y el día suma los demás`() {
+    fun `un nutriente pendiente en todo el registro queda en null, y el dia suma los demas`() {
         anotar(1, hoy, claraGrandeDeEjemplo to 1.0)
         anotar(2, hoy, tazaDeLeche to 1.0)
 
@@ -115,7 +115,7 @@ class RegistroNutricionTest {
     }
 
     @Test
-    fun `un día sin registros no tiene nutrición`() {
+    fun `un dia sin registros no tiene nutricion`() {
         assertNull(leerDia(hoy))
     }
 

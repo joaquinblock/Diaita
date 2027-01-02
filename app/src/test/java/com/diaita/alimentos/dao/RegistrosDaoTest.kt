@@ -44,7 +44,7 @@ class RegistrosDaoTest {
     fun cerrarBase() = base.close()
 
     @Test
-    fun `un registro guarda su fecha, su momento y lo que se comió`() {
+    fun `un registro guarda su fecha, su momento y lo que se comio`() {
         insertar(desayuno)
         insertar(dosHuevos)
 
@@ -53,7 +53,7 @@ class RegistrosDaoTest {
     }
 
     @Test
-    fun `acepta dos snacks sin plato el mismo día`() {
+    fun `acepta dos snacks sin plato el mismo dia`() {
         val snack = desayuno.copy(momento = Momento.SNACK, idPlato = null)
         val otroSnack = snack.copy(idRegistro = 2)
 
@@ -64,7 +64,7 @@ class RegistrosDaoTest {
     }
 
     @Test
-    fun `borrar el plato deja el registro sin plato y con lo que se comió`() {
+    fun `borrar el plato deja el registro sin plato y con lo que se comio`() {
         insertar(desayuno)
         insertar(dosHuevos)
 
@@ -85,7 +85,7 @@ class RegistrosDaoTest {
     }
 
     @Test
-    fun `no deja borrar una medida que ya se comió`() {
+    fun `no deja borrar una medida que ya se comio`() {
         insertar(desayuno)
         insertar(dosHuevos)
 

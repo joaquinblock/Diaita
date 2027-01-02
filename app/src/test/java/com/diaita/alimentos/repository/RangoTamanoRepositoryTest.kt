@@ -49,12 +49,12 @@ class RangoTamanoRepositoryTest {
     }
 
     @Test
-    fun `el mínimo no puede pasar al máximo`() {
+    fun `el minimo no puede pasar al maximo`() {
         verificarRechazo(rangoDeEjemplo.copy(pesoMinG = 63.0), AppErrorCode.RANGO_TAMANO_INVALIDO)
     }
 
     @Test
-    fun `un rango sin ningún peso no es válido`() {
+    fun `un rango sin ningun peso no es valido`() {
         verificarRechazo(rangoDeEjemplo.copy(pesoMinG = null, pesoMaxG = null), AppErrorCode.RANGO_TAMANO_INVALIDO)
     }
 

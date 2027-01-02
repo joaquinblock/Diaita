@@ -36,7 +36,7 @@ class PerfilRepositoryTest {
     fun cerrarBase() = base.close()
 
     @Test
-    fun `sin perfil cargado, leer devuelve éxito con null`() {
+    fun `sin perfil cargado, leer devuelve exito con null`() {
         assertEquals(AppResult.Success(null), leer())
     }
 
@@ -53,38 +53,38 @@ class PerfilRepositoryTest {
     }
 
     @Test
-    fun `cumplir 18 hoy es válido`() {
+    fun `cumplir 18 hoy es valido`() {
         verificarGuardado(nacidoEl(LocalDate.of(2008, 12, 23)))
     }
 
     @Test
-    fun `cumplir 18 mañana todavía no es válido`() {
+    fun `cumplir 18 maniana todavia no es valido`() {
         verificarRechazo(nacidoEl(LocalDate.of(2008, 12, 24)), AppErrorCode.EDAD_INVALIDA)
     }
 
     @Test
-    fun `tener 100 años es válido hasta el día antes de cumplir 101`() {
+    fun `tener 100 anios es valido hasta el dia antes de cumplir 101`() {
         verificarGuardado(nacidoEl(LocalDate.of(1925, 12, 24)))
     }
 
     @Test
-    fun `cumplir 101 hoy no es válido`() {
+    fun `cumplir 101 hoy no es valido`() {
         verificarRechazo(nacidoEl(LocalDate.of(1925, 12, 23)), AppErrorCode.EDAD_INVALIDA)
     }
 
     @Test
-    fun `una fecha futura no es válida`() {
+    fun `una fecha futura no es valida`() {
         verificarRechazo(nacidoEl(LocalDate.of(2050, 1, 1)), AppErrorCode.EDAD_INVALIDA)
     }
 
     @Test
-    fun `los límites de altura, 100 y 250 cm, son válidos`() {
+    fun `los limites de altura, 100 y 250 cm, son validos`() {
         verificarGuardado(perfil.copy(alturaCm = 100))
         verificarGuardado(perfil.copy(alturaCm = 250))
     }
 
     @Test
-    fun `una altura fuera de los límites no es válida`() {
+    fun `una altura fuera de los limites no es valida`() {
         for (alturaCm in listOf(-1, 0, 99, 251)) {
             verificarRechazo(perfil.copy(alturaCm = alturaCm), AppErrorCode.ALTURA_INVALIDA)
         }
@@ -100,7 +100,7 @@ class PerfilRepositoryTest {
     }
 
     @Test
-    fun `la cancelación de la corrutina no se convierte en un error`() {
+    fun `la cancelacion de la corrutina no se convierte en un error`() {
         val repository = PerfilRepository(DaoQueLanza(CancellationException("pantalla cerrada")))
 
         assertThrows(CancellationException::class.java) { runBlocking { repository.leer() } }
