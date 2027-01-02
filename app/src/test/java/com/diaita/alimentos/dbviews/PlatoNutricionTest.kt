@@ -56,7 +56,7 @@ class PlatoNutricionTest {
     }
 
     @Test
-    fun `panqueque con banana, con los azúcares de la clara pendientes`() {
+    fun `panqueque con banana, con los azucares de la clara pendientes`() {
         cargarCatalogo()
         armarPlato(huevoGrandeDeEjemplo to 2.0, claraGrandeDeEjemplo to 2.0, bananaConCascaraDeEjemplo to 1.0)
 
@@ -99,7 +99,7 @@ class PlatoNutricionTest {
     }
 
     @Test
-    fun `un plato sin medidas no tiene nutrición`() {
+    fun `un plato sin medidas no tiene nutricion`() {
         armarPlato()
 
         assertNull(leerNutricion())

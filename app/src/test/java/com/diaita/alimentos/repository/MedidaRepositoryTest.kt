@@ -48,7 +48,7 @@ class MedidaRepositoryTest {
     }
 
     @Test
-    fun `un factor comestible de 1 es válido`() {
+    fun `un factor comestible de 1 es valido`() {
         verificarGuardado(huevoGrandeDeEjemplo.copy(factorComestible = 1.0))
     }
 

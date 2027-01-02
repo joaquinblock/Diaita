@@ -18,7 +18,7 @@ private const val MEDIDA_VALIDA = "1,huevo-grande,1,,Huevo grande,80,0.88,true"
 
 class LectorCatalogoTest {
     @Test
-    fun `lee el catálogo completo de la app`() {
+    fun `lee el catalogo completo de la app`() {
         assertEquals(59, leerCatalogo("alimento", ::leerAlimentos).size)
         assertEquals(11, leerCatalogo("recipiente", ::leerRecipientes).size)
         assertEquals(46, leerCatalogo("medida", ::leerMedidas).size)
@@ -34,7 +34,7 @@ class LectorCatalogoTest {
     }
 
     @Test
-    fun `un nutriente vacío queda en null, no en 0`() {
+    fun `un nutriente vacio queda en null, no en 0`() {
         val clara = leerCatalogo("alimento", ::leerAlimentos).single { it.slug == "clara-huevo" }
 
         assertNull(clara.azucaresG)
@@ -49,23 +49,23 @@ class LectorCatalogoTest {
     }
 
     @Test
-    fun `el número de fila es el del archivo, contando el encabezado`() {
+    fun `el numero de fila es el del archivo, contando el encabezado`() {
         verificarError("medida.csv, fila 3: falta nombre", MEDIDA_VALIDA, "2,otra,1,,,80,1,true")
     }
 
     @Test
-    fun `un dato obligatorio vacío dice cuál falta`() {
+    fun `un dato obligatorio vacio dice cual falta`() {
         verificarError("medida.csv, fila 2: falta nombre", "1,huevo-grande,1,,,80,0.88,true")
     }
 
     @Test
-    fun `un número o un booleano mal escrito dice la fila`() {
+    fun `un numero o un booleano mal escrito dice la fila`() {
         verificarError("medida.csv, fila 2:", "1,huevo-grande,1,,Huevo grande,ochenta,0.88,true")
         verificarError("medida.csv, fila 2:", "1,huevo-grande,1,,Huevo grande,80,0.88,si")
     }
 
     @Test
-    fun `una categoría que no existe dice la fila`() {
+    fun `una categoria que no existe dice la fila`() {
         val csv = """
             id_alimento,slug,nombre,categoria
             1,flan,Flan,postre

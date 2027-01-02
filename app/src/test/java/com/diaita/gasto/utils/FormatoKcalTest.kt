@@ -17,7 +17,7 @@ class FormatoKcalTest {
     }
 
     @Test
-    fun `el medio redondea siempre para arriba, también si el entero es par`() {
+    fun `el medio redondea siempre para arriba, tambien si el entero es par`() {
         assertEquals("2.011 kcal", formatearKcal(2010.5))
     }
 

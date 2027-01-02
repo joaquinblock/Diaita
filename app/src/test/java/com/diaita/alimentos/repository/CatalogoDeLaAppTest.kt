@@ -24,7 +24,7 @@ class CatalogoDeLaAppTest {
     fun cerrarBase() = base.close()
 
     @Test
-    fun `los cuatro CSV pasan la validación y se guardan`() = runBlocking {
+    fun `los cuatro CSV pasan la validacion y se guardan`() = runBlocking {
         val exito = AppResult.Success(Unit)
 
         assertEquals(exito, AlimentoRepository(base.alimentoDao()).guardar(leerCsv("alimento", ::leerAlimentos)))

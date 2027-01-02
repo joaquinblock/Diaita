@@ -30,7 +30,7 @@ class BasalTest {
     }
 
     @Test
-    fun `con 36 años calcula con la misma ecuación y avisa que puede desviarse`() {
+    fun `con 36 años calcula con la misma ecuacion y avisa que puede desviarse`() {
         val basal = basalDe(perfilConEdad(36))
 
         assertEquals(1928.69784, basal.kcal, TOLERANCIA_KCAL)
@@ -41,12 +41,12 @@ class BasalTest {
     }
 
     @Test
-    fun `con 18 años, la edad mínima, no avisa`() {
+    fun `con 18 años, la edad minima, no avisa`() {
         assertNull(basalDe(perfilConEdad(18)).aviso)
     }
 
     @Test
-    fun `con 100 años, la edad máxima, avisa`() {
+    fun `con 100 años, la edad maxima, avisa`() {
         assertNotNull(basalDe(perfilConEdad(100)).aviso)
     }
 

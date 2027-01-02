@@ -36,7 +36,7 @@ class RegistroRepositoryTest {
     }
 
     @Test
-    fun `sin nada registrado, la nutrición es éxito con null`() {
+    fun `sin nada registrado, la nutricion es exito con null`() {
         assertEquals(AppResult.Success(null), runBlocking { repository.leerNutricion(snack.idRegistro) })
         assertEquals(AppResult.Success(null), runBlocking { repository.leerNutricionDelDia(snack.fecha) })
     }

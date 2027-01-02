@@ -35,7 +35,7 @@ class AlimentoRepositoryTest {
     }
 
     @Test
-    fun `ningún nutriente puede ser negativo`() {
+    fun `ningun nutriente puede ser negativo`() {
         val invalidos = listOf(
             huevoDeEjemplo.copy(caloriasKcal = -1.0),
             huevoDeEjemplo.copy(proteinasG = -1.0),
