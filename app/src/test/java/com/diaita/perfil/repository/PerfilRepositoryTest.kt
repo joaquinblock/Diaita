@@ -58,12 +58,12 @@ class PerfilRepositoryTest {
     }
 
     @Test
-    fun `cumplir 18 mañana todavia no es valido`() {
+    fun `cumplir 18 maniana todavia no es valido`() {
         verificarRechazo(nacidoEl(LocalDate.of(2008, 12, 24)), AppErrorCode.EDAD_INVALIDA)
     }
 
     @Test
-    fun `tener 100 años es valido hasta el dia antes de cumplir 101`() {
+    fun `tener 100 anios es valido hasta el dia antes de cumplir 101`() {
         verificarGuardado(nacidoEl(LocalDate.of(1925, 12, 24)))
     }
 

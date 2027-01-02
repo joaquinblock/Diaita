@@ -26,7 +26,7 @@ class GastoDelDiaTest {
         verificarGasto(Trabajo.PESADO, kcal = 4019.97568, enPantalla = "4.020 kcal")
 
     @Test
-    fun `con 36 años trae el mismo aviso que la basal`() {
+    fun `con 36 anios trae el mismo aviso que la basal`() {
         val perfil = perfilConEdad(36)
 
         val aviso = calcularGastoDelDia(perfil, PESO_DE_EJEMPLO_KG, hoyDeEjemplo).aviso
@@ -36,7 +36,7 @@ class GastoDelDiaTest {
     }
 
     @Test
-    fun `con 35 años no trae aviso`() {
+    fun `con 35 anios no trae aviso`() {
         assertNull(calcularGastoDelDia(perfilConEdad(35), PESO_DE_EJEMPLO_KG, hoyDeEjemplo).aviso)
     }
 
